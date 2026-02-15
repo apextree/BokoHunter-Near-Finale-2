@@ -1,6 +1,10 @@
-# Project Name
-> Outline a brief description of your project.
-> Live demo [_here_](https://www.example.com). <!-- If you have the project hosted somewhere, include the link here. -->
+# BokoHunter (working title)
+* Our group is composed of Tim, Zunain, Anubhav, Nojan, and Nate.
+* We’re creating a mobile app (working title is BokoHunter, although we’ll probably change it later) that functions as a “game” where people are encouraged to go to certain locations on campus at certain times and take pictures at those locations to share with others. Sort of like Pokemon Go mixed with a university-themed social media platform. People would get in-game rewards for going to these locations and sharing pictures of them there.
+* The audience for this app is Texas State students who either want to get more involved with school events or just want a fun game to play and an experience to share with others.
+* We’re doing this because we think it would be a fun way to get people to be more involved with campus life. This app could encourage people to go to more school events (for example, people could get notified when there is a basketball game and get rewarded for showing up to the game) and explore parts of campus they haven’t been to before.
+
+> Live demo here (N/A)
 
 ## Table of Contents
 * [General Info](#general-information)
