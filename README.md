@@ -34,9 +34,10 @@
 
 
 ## Planned Initial Features
-* Map of campus
-* List of locations on campus that can be accessed
-* Notification for when there’s a new “event” (location to go to)
+* Campus map
+* Location database (list of locations that can be chosen for "events")
+* Event Notice (Notification for when there’s a new “event” (location to go to))
+* Event list (keeps track of events that the user has gone to)
 
 
 
