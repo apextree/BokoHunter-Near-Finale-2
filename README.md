@@ -41,6 +41,9 @@ Personal history tracker that logs all events a user has completed. Shows photos
 
 ### Photo Capture & Upload
 Camera integration allowing users to take photos at event locations and upload them to verify attendance. Photos are geotagged and timestamped to ensure users are actually at the location.
+#### User Stories: 
+1. As a Texas State student attending a campus event, I would like to take photos using the app's camera so that I can document my attendance and share my experience with the BokoHunter community.
+2. As a Texas State student using BokoHunter, I would like my event photos to be automatically geotagged and timestamped when uploaded so that my attendance at the correct location is verified and I can earn points.
 
 ## Technologies Used
 
