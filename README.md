@@ -29,15 +29,24 @@ We believe campus life should be interactive and rewarding. This app addresses l
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
+#### User Stories:
+1. As a developer, I want to configure the React Native environment and implement the basic react-native-maps view, to have a functional canvas centered specifically on the Texas State University campus to build future features upon.
+2. As a developer, I want to render a set of "dummy" event markers using local JSON data, so I can validate the pin styling and interaction design before having a backend database ready.
 
 ### Location Database
 Backend system that stores and manages all campus locations available for events. Administrators can add new locations with coordinates, names, and descriptions. The system validates locations are within campus boundaries.
+#### User Stories:
+1. As a developer I want to validate that location coordinates fall within campus boundaries So that only legitimate campus venues can be added to the database. 
+2. As a developer I want to add new event locations with coordinates, names, and descriptions So that event organizers can select from available campus venues.
 
 ### Event Notifications
 Push notification system that alerts users when new events are created or when events they're interested in are starting soon. Users receive notifications with event details, location, and potential rewards.
 
 ### Event History
 Personal history tracker that logs all events a user has completed. Shows photos taken, points earned, and timestamps for each event. Users can revisit their campus journey and share achievements with friends.
+#### User Stories:
+1. 
+2. 
 
 ### Photo Capture & Upload
 Camera integration allowing users to take photos at event locations and upload them to verify attendance. Photos are geotagged and timestamped to ensure users are actually at the location.
