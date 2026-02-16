@@ -41,12 +41,15 @@ Backend system that stores and manages all campus locations available for events
 
 ### Event Notifications
 Push notification system that alerts users when new events are created or when events they're interested in are starting soon. Users receive notifications with event details, location, and potential rewards.
+#### User Stories:
+1. As a Texas State Student, I would like to receive a push notification when a new event is added to the map, so that I can immediately see opportunities to earn points and not miss out on campus activities.
+2. As a BokoHunter user, I would like to receive a reminder notification 15 minutes before an event starts, so that I have enough time to reach the location and check in for rewards.
 
 ### Event History
 Personal history tracker that logs all events a user has completed. Shows photos taken, points earned, and timestamps for each event. Users can revisit their campus journey and share achievements with friends.
 #### User Stories:
 1. As a user, I want my completed events and earned points to be saved automatically, so that I don't lose my progress when I close the app.
-2. As a user, I want to browse a visual list of my past campus adventures, so that I can see the photos I’ve taken and my total point accumulation.
+2. As a user, I want to browse a visual list of my past campus adventures, so that I can see the photos I have taken and my total point accumulation.
 
 ### Photo Capture & Upload
 Camera integration allowing users to take photos at event locations and upload them to verify attendance. Photos are geotagged and timestamped to ensure users are actually at the location.
