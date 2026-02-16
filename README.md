@@ -91,3 +91,7 @@ Created by [@flynerdpl](https://www.flynerd.pl/) - feel free to contact me!
 <!-- This project is open source and available under the [... License](). -->
 
 <!-- You don't have to include all sections - just the one's relevant to your project -->
+
+##User Stories
+-As a developer I want to add new event locations with coordinates, names, and descriptions So that event organizers can select from available campus venues
+-As a developer I want to validate that location coordinates fall within campus boundaries So that only legitimate campus venues can be added to the database
