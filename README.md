@@ -1,15 +1,22 @@
-# BokoHunter (working title)
-* Our group is composed of Tim, Zunain, Anubhav, Nojan, and Nate.
-* We’re creating a mobile app (working title is BokoHunter, although we’ll probably change it later) that functions as a “game” where people are encouraged to go to certain locations on campus at certain times and take pictures at those locations to share with others. Sort of like Pokemon Go mixed with a university-themed social media platform. People would get in-game rewards for going to these locations and sharing pictures of them there.
-* The audience for this app is Texas State students who either want to get more involved with school events or just want a fun game to play and an experience to share with others.
-* We’re doing this because we think it would be a fun way to get people to be more involved with campus life. This app could encourage people to go to more school events (for example, people could get notified when there is a basketball game and get rewarded for showing up to the game) and explore parts of campus they haven’t been to before.
+# BokoHunter (Working Name)
 
-> Live demo here (N/A)
+**Who we are:**  
+Our team consists of Tim, Zunain, Anubhav, Nojan, and Nate. The BokoHunter team is passionate about fostering campus enagegement through an organic manner and giving rise to a campus culture and atmosphere that is truly unique. 
+
+**What we're creating:**  
+We're building a location-based mobile app that gamifies campus engagement. Think Pokemon Go meets university (hyper-localized) social media. Students visit campus locations, take photos, and earn rewards while discovering events and connecting with their community.
+
+**Who it's for:** 
+Texas State students who want to be more involved in campus life, discover new places and events on campus, or simply enjoy a fun, social gaming experience with their peers.
+
+**Why we're doing this:**  
+We believe campus life should be interactive and rewarding. This app addresses low student engagement by making it fun to attend events, explore campus, and share experiences. When students get notified about a basketball game and earn points for showing up, everyone wins; students have more fun, and the campus community grows stronger.
+
+> Live demo is coming soon
 
 ## Table of Contents
-* [General Info](#general-information)
-* [Technologies Used](#technologies-used)
 * [Features](#features)
+* [Technologies Used](#technologies-used)
 * [Screenshots](#screenshots)
 * [Setup](#setup)
 * [Usage](#usage)
@@ -17,78 +24,117 @@
 * [Room for Improvement](#room-for-improvement)
 * [Acknowledgements](#acknowledgements)
 * [Contact](#contact)
-<!-- * [License](#license) -->
 
+## Features
 
-## General Information
-- Provide general information about your project here.
-- What problem does it (intend to) solve?
-- What is the purpose of your project?
-- Why did you undertake it?
-<!-- You don't have to answer all the questions - just the ones relevant to your project. -->
+### Campus Map
+Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
+
+### Location Database
+Backend system that stores and manages all campus locations available for events. Administrators can add new locations with coordinates, names, and descriptions. The system validates locations are within campus boundaries.
+
+### Event Notifications
+Push notification system that alerts users when new events are created or when events they're interested in are starting soon. Users receive notifications with event details, location, and potential rewards.
+
+### Event History
+Personal history tracker that logs all events a user has completed. Shows photos taken, points earned, and timestamps for each event. Users can revisit their campus journey and share achievements with friends.
+
+### Photo Capture & Upload
+Camera integration allowing users to take photos at event locations and upload them to verify attendance. Photos are geotagged and timestamped to ensure users are actually at the location.
 
 ## Technologies Used
-- Tech 1 - version 1.0
-- Tech 2 - version 2.0
-- Tech 3 - version 3.0
 
-
-## Planned Initial Features
-* Campus map
-* Location database (list of locations that can be chosen for "events")
-* Event Notice (Notification for when there’s a new “event” (location to go to))
-* Event list (keeps track of events that the user has gone to)
--As a developer I want to add new event locations with coordinates, names, and descriptions So that event organizers can select from available campus venues
--As a developer I want to validate that location coordinates fall within campus boundaries So that only legitimate campus venues can be added to the database
+- [React Native](https://reactnative.dev/) - Cross-platform mobile development framework
+- [Expo](https://expo.dev/) - Development platform and tooling for React Native apps
+- [Node.js](https://nodejs.org/) - Backend server runtime
+- [Firebase](https://firebase.google.com/) or [Supabase](https://supabase.com/) - Authentication, database, and storage
+- [Google Maps API](https://developers.google.com/maps) or [Mapbox](https://www.mapbox.com/) - Interactive campus maps
+- [React Native Maps](https://github.com/react-native-maps/react-native-maps) - Map components for mobile
+- [Firebase Cloud Messaging](https://firebase.google.com/products/cloud-messaging) - Push notifications
 
 
 ## Screenshots
-![Example screenshot](./img/screenshot.png)
-<!-- If you have screenshots you'd like to share, include them here. -->
+### Planned logo for BokoHunter (AI Assisted)
+![Planned Logo](bokohunter-planned-logo.png)
 
 
 ## Setup
-What are the project requirements/dependencies? Where are they listed? A requirements.txt or a Pipfile.lock file perhaps? Where is it located?
 
-Proceed to describe how to install / setup one's local environment / get started with the project.
+**Prerequisites:**
+- Node.js (v18.x or v20.x) and npm
+- Expo CLI: `npm install -g expo-cli`
+- Mobile device with Expo Go app, or iOS/Android emulator
 
 
 ## Usage
-How does one go about using it?
-Provide various use cases and code examples here.
 
-`write-your-code-here`
+**Example:**
+When there's a basketball game at Strahan Arena, you'll receive a notification. Open the app, navigate to the arena using the map, take a photo at the venue, and earn 50 points. Your photo joins the community feed for that event.
+
 
 
 ## Project Status
-Project is: _in progress_ / _complete_ / _no longer being worked on_. If you are no longer working on it, provide reasons why.
+
+Project is: **Planned**
+
+Currently in the planning phase.
 
 
 ## Room for Improvement
-Include areas you believe need improvement / could be improved. Also add TODOs for future development.
+> Will be added as we start the work on the project.
 
-Room for improvement:
-- Improvement to be done 1
-- Improvement to be done 2
 
-To do:
-- Feature to be added 1
-- Feature to be added 2
-
+**To do:**
+- Set up development environment
+- Design database schema
+- Create UI wireframes
+- Implement authentication
+- Build campus map interface
+- Develop photo upload system
+- Create notification service
+- Add user profile features
+- Implement points/rewards system
 
 ## Acknowledgements
 Give credit here.
-- This project was inspired by...
-- This project was based on [this tutorial](https://www.example.com).
-- Many thanks to...
+- This project was inspired by Niantic's Pokemon Go!
 
 
 ## Contact
-Created by [@flynerdpl](https://www.flynerd.pl/) - feel free to contact me!
 
+Created by the BokoHunter Team:
+- Tim
+- Zunain
+- Anubhav
+- Nojan
+- Nate
 
-<!-- Optional -->
-<!-- ## License -->
-<!-- This project is open source and available under the [... License](). -->
+Questions or suggestions? Feel free to reach out @ anubhavforswe@gmail.com!
 
-<!-- You don't have to include all sections - just the one's relevant to your project -->
+## License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+```
+MIT License
+
+Copyright (c) 2026 BokoHunter Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
