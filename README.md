@@ -45,8 +45,8 @@ Push notification system that alerts users when new events are created or when e
 ### Event History
 Personal history tracker that logs all events a user has completed. Shows photos taken, points earned, and timestamps for each event. Users can revisit their campus journey and share achievements with friends.
 #### User Stories:
-1. 
-2. 
+1. As a user, I want my completed events and earned points to be saved automatically, so that I don't lose my progress when I close the app.
+2. As a user, I want to browse a visual list of my past campus adventures, so that I can see the photos I’ve taken and my total point accumulation.
 
 ### Photo Capture & Upload
 Camera integration allowing users to take photos at event locations and upload them to verify attendance. Photos are geotagged and timestamped to ensure users are actually at the location.
