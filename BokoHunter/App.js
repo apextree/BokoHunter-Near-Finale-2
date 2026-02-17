@@ -42,4 +42,23 @@ function SnapchatTopBar() {
   );
 }
 
+function MapScreen() {
+  return (
+    <SafeAreaView style={styles.screenContainer}>
+      <StatusBar style="light" />
+      <SnapchatTopBar />
+      <View style={styles.mapPanel}>
+        <Text style={styles.label}>Campus Map (default home)</Text>
+        <View style={styles.mapPlaceholder}>
+          <Ionicons name="map" size={42} color={colors.maroon} />
+          <Text style={styles.mapTitle}>Texas State Campus Activity Map</Text>
+          <Text style={styles.mapSubtitle}>
+            Pins show live events, quests, and check-in spots.
+          </Text>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 
