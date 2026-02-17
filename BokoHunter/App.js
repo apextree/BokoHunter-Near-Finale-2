@@ -22,3 +22,24 @@ const colors = {
   cloud: '#F6F4F1',
   slate: '#302A2A',
 };
+
+function SnapchatTopBar() {
+  return (
+    <View style={styles.topBar}>
+      <TouchableOpacity style={styles.topButton}>
+        <Ionicons name="person-circle-outline" size={28} color={colors.white} />
+      </TouchableOpacity>
+      <Text style={styles.topTitle}>BokoHunter</Text>
+      <View style={styles.topActions}>
+        <TouchableOpacity style={styles.topButton}>
+          <Ionicons name="search" size={22} color={colors.white} />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.topButton}>
+          <Ionicons name="chatbubble-ellipses-outline" size={22} color={colors.white} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+
