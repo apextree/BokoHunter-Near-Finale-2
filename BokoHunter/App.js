@@ -61,4 +61,56 @@ function MapScreen() {
   );
 }
 
+function RewardsScreen() {
+  return (
+    <SafeAreaView style={styles.screenContainer}>
+      <SnapchatTopBar />
+      <ScrollView contentContainerStyle={styles.scrollArea}>
+        <Text style={styles.label}>Rewards & Badges</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Current Streak: 5 days</Text>
+          <Text style={styles.cardText}>Keep checking into campus events to unlock gold perks.</Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Next Badge: Bobcat Explorer</Text>
+          <Text style={styles.cardText}>Visit 3 new campus locations this week.</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function NotificationsScreen() {
+  return (
+    <SafeAreaView style={styles.screenContainer}>
+      <SnapchatTopBar />
+      <ScrollView contentContainerStyle={styles.scrollArea}>
+        <Text style={styles.label}>Live Event Alerts</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Women’s Soccer @ 7:00 PM</Text>
+          <Text style={styles.cardText}>Check in and share a game-day photo for 250 coins.</Text>
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Sunset Photo Quest</Text>
+          <Text style={styles.cardText}>Take a picture by the river overlook before 6:15 PM.</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function ProfileScreen() {
+  return (
+    <SafeAreaView style={styles.screenContainer}>
+      <SnapchatTopBar />
+      <View style={styles.scrollArea}>
+        <Text style={styles.label}>My Profile</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>@bobcat_hunter</Text>
+          <Text style={styles.cardText}>Level 9 • 1,350 XP • 15 badges earned</Text>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
 
