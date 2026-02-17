@@ -159,3 +159,104 @@ export default function App() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  screenContainer: {
+    flex: 1,
+    backgroundColor: colors.cloud,
+  },
+  topBar: {
+    backgroundColor: colors.maroon,
+    paddingHorizontal: 14,
+    height: 62,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  topButton: {
+    padding: 4,
+  },
+  topActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  topTitle: {
+    color: colors.white,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  mapPanel: {
+    flex: 1,
+    padding: 16,
+  },
+  mapPlaceholder: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 28,
+    marginTop: 12,
+    minHeight: 260,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  mapTitle: {
+    marginTop: 8,
+    color: colors.maroon,
+    fontWeight: '700',
+    fontSize: 20,
+    textAlign: 'center',
+  },
+  mapSubtitle: {
+    marginTop: 8,
+    color: colors.slate,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  label: {
+    color: colors.maroon,
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  scrollArea: {
+    padding: 16,
+    gap: 12,
+  },
+  card: {
+    backgroundColor: colors.white,
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E7DFCC',
+  },
+  cardTitle: {
+    color: colors.maroon,
+    fontWeight: '700',
+    fontSize: 16,
+  },
+  cardText: {
+    marginTop: 6,
+    color: colors.slate,
+    lineHeight: 20,
+  },
+  centerMapIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    marginTop: -16,
+    backgroundColor: '#6D1A1C',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderColor: colors.white,
+    borderWidth: 2,
+  },
+  centerMapIconActive: {
+    backgroundColor: colors.gold,
+  },
+});
