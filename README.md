@@ -82,11 +82,11 @@ If you just cloned/imported this repo, follow these steps from scratch.
 
 Install these on your machine:
 
-- **Node.js 20 LTS** (recommended)
+- **Node.js 20 LTS** (We use Node.js, using older versions might give compatibility issues)
 - **npm** (comes with Node)
 - **Git**
 - Optional but recommended:
-  - **Expo Go** app on your phone (iOS/Android)
+  - **Expo Go** app on your phone (iOS/Android) (Please note that we use SDK 54 in the project, so your app will need to have the same SDK version)
   - **Android Studio** (for Android emulator)
   - **Xcode** (for iOS simulator on macOS)
 
