@@ -5,7 +5,7 @@ import { Entypo, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import FeedScreen from '../../screens/Feed/FeedScreen';
 import RewardsScreen from '../../screens/Rewards/RewardsScreen';
 import MapScreen from '../../screens/Map/MapScreen';
-import AlertsScreen from '../../screens/Alerts/AlertsScreen';
+import NotificationsScreen from '../../screens/Notifications/NotificationsScreen';
 import ProfileScreen from '../../screens/Profile/ProfileScreen';
 import { colors } from '../../theme/colors';
 
@@ -37,7 +37,7 @@ export default function RootNavigator() {
       <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Rewards" component={RewardsScreen} />
       <Tab.Screen name="Map" component={MapScreen} />
-      <Tab.Screen name="Alerts" component={AlertsScreen} />
+      <Tab.Screen name="Alerts" component={NotificationsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

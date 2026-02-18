@@ -1,13 +1,12 @@
 import React from 'react';
-import {colors} from './src/theme/colors'
+import {colors} from '../theme/colors';
 
-import { Entypo, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
 } from 'react-native';
 
 
