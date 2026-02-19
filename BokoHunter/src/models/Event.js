@@ -4,6 +4,7 @@ export const createEvent = (locationName, pointsEarned, imageUri) => {
         locationName: locationName,
         pointsEarned: pointsEarned,
         imageUri: imageUri,
-        timestamp: new Date().toLocaleDateString(), // in case id and timestamp become different
+        timestamp: new Date().toISOString(), // in case id and timestamp become different
+        formattedDate: new Date().toLocaleDateString(),
     };
 };
