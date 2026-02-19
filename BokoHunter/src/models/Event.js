@@ -1,7 +1,9 @@
-const Event = {
-    id: Date.now.toString(), // might be better to add more to this ID later to ensure uniqueness
-    locationName: null,
-    pointsEarned: null,
-    imageUri: null,
-    timestamp: new Date().toLocaleDateString(), // in case id and timestamp become different
+export const createEvent = (locationName, pointsEarned, imageUri) => {
+    return {
+        id: Date.now.toString(), // might be better to add more to this ID later to ensure uniqueness
+        locationName: locationName,
+        pointsEarned: pointsEarned,
+        imageUri: imageUri,
+        timestamp: new Date().toLocaleDateString(), // in case id and timestamp become different
+    };
 };
