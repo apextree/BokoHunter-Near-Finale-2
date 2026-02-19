@@ -59,8 +59,8 @@ Camera integration allowing users to take photos at event locations and upload t
 
 ## Technologies Used
 
-- [React Native](https://reactnative.dev/) - Cross-platform mobile development framework
-- [Expo](https://expo.dev/) - Development platform and tooling for React Native apps
+- [React Native](https://reactnative.dev/) - Cross-platform mobile development framework (Current version uses react native 0.84)
+- [Expo](https://expo.dev/) - Development platform and tooling for React Native apps (Current version uses SDK 54)
 - [Node.js](https://nodejs.org/) - Backend server runtime
 - [Firebase](https://firebase.google.com/) or [Supabase](https://supabase.com/) - Authentication, database, and storage
 - [Google Maps API](https://developers.google.com/maps) or [Mapbox](https://www.mapbox.com/) - Interactive campus maps
@@ -73,12 +73,116 @@ Camera integration allowing users to take photos at event locations and upload t
 ![Planned Logo](bokohunter-planned-logo.png)
 
 
-## Setup
 
-**Prerequisites:**
-- Node.js (v18.x or v20.x) and npm
-- Expo CLI: `npm install -g expo-cli`
-- Mobile device with Expo Go app, or iOS/Android emulator
+## Getting Started (First-time setup)
+
+If you just cloned/imported this repo, follow these steps from scratch.
+
+### 1) Prerequisites
+
+Install these on your machine:
+
+- **Node.js 20 LTS** (We use Node.js, using older versions might give compatibility issues)
+- **npm** (comes with Node)
+- **Git**
+- Optional but recommended:
+  - **Expo Go** app on your phone (iOS/Android) (Please note that we use SDK 54 in the project, so your app will need to have the same SDK version)
+  - **Android Studio** (for Android emulator)
+  - **Xcode** (for iOS simulator on macOS)
+
+Check installed versions:
+
+```bash
+node -v
+npm -v
+```
+
+### 2) Clone the repository
+
+
+### 3) Install dependencies
+
+```bash
+npm install
+```
+
+### 4) Start the Expo development server
+
+```bash
+npm run start
+```
+(This opens the Expo Dev Tools/terminal session with options to launch on device/simulator/web.)
+
+
+## Run the app using the Expo Go app, iOS or android simulator.
+
+
+### Another option is to try the Web preview
+
+```bash
+npm run web
+```
+
+---
+
+## Available Scripts
+
+From `BokoHunter/`:
+
+- `npm run start` → Start Expo dev server
+- `npm run android` → Launch on Android
+- `npm run ios` → Launch on iOS (macOS only)
+- `npm run web` → Run web build
+
+---
+
+## Project Structure
+
+```
+BokoHunter/
+├─ App.js
+├─ app.json
+├─ babel.config.js
+├─ package.json
+└─ assets/
+   ├─ icon.png
+   ├─ splash.png
+   ├─ adaptive-icon.png
+   └─ favicon.png
+```
+
+---
+
+## Expo Notes
+
+- This app is configured for **Expo SDK 54**.
+- Most configuration is in `app.json`.
+- Babel setup is in `babel.config.js` (includes `react-native-reanimated/plugin`).
+
+---
+
+## Troubleshooting
+
+### 1) `npm install` fails with 403 / proxy errors
+
+Possible causes:
+- Corporate/network policy blocks npm registry
+- Proxy is required but not configured
+
+Try:
+
+```bash
+npm config get registry
+npm config set registry https://registry.npmjs.org/
+npm cache clean --force
+npm install
+```
+
+### 2) Metro bundler cache issues / stale modules
+
+```bash
+npx expo start -c
+```
 
 
 ## Usage
