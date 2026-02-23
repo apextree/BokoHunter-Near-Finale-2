@@ -106,6 +106,11 @@ npm -v
 npm install
 ```
 
+Note: If you are having trouble running the app because of expo-notifications, please install it with the following command:
+```bash
+npx expo install expo-notifications
+```
+
 ### 4) Start the Expo development server
 
 ```bash
