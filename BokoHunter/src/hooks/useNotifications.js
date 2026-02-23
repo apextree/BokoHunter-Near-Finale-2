@@ -19,6 +19,22 @@ export const useNotifications = () => {
         console.log("Successfully grabbed token:", t);
       })
       .catch(err => console.error("Registration failed:", err));
+
+    // Foreground Listener
+    notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+      console.log('Foreground Arrival:', notification.request.content.title);
+    });
+
+    // Response Listener
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+      const data = response.notification.request.content.data;
+      console.log('User Tapped with Data:', data);
+    });
+
+    return () => {
+      Notifications.removeNotificationSubscription(notificationListener.current);
+      Notifications.removeNotificationSubscription(responseListener.current);
+    };
   }, []);
 
   return token;
