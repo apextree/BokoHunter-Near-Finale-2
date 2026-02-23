@@ -13,7 +13,14 @@ export const UserProvider = ({ children }) => {
   };
 
   const subtractPoints = (points) => {
-    setCurrentPoints(prev => prev - points);
+    setCurrentPoints(prev => {
+      const next = prev - points;
+      if (next < 0) {
+        console.warn('Cannot subtract points; would go negative');
+        return prev;
+      }
+      return next;
+    });
   };
 
   return (
