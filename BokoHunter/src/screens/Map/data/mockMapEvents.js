@@ -23,4 +23,12 @@ export const mockMapEvents = [
     type: 'photo',
     startTime: '2026-03-03T17:45:00-06:00',
   },
+  {
+    id: 'evt-4',
+    title: 'Student Org Meetup',
+    lat: 29.8902,
+    lng: -97.9392,
+    type: 'club',
+    startTime: '2026-03-04T16:30:00-06:00',
+   },
 ];
