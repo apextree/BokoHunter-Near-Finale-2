@@ -9,5 +9,11 @@ export async function registerForPushNotificationsAsync() {
     throw new Error('Must use physical device for Push Notifications');
   }
 
+  // Permission Check
+  const isGranted = await checkPermissions();
+  if (!isGranted) {
+    throw new Error('Notification permission not granted');
+  }
+
   return null;
 }
