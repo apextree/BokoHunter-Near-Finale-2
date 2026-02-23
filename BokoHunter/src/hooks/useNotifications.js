@@ -11,6 +11,14 @@ export const useNotifications = () => {
   useEffect(() => {
     // Calls service to handle Android OS setup (from NotificationService.js)
     configureAndroidChannels();
+
+    // Fetch the token
+    registerForPushNotificationsAsync()
+      .then(t => {
+        setToken(t);
+        console.log("Successfully grabbed token:", t);
+      })
+      .catch(err => console.error("Registration failed:", err));
   }, []);
 
   return token;
