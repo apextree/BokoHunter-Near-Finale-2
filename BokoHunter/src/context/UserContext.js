@@ -7,6 +7,15 @@ export const UserProvider = ({ children }) => {
   const [currentPoints, setCurrentPoints] = useState(0);
   const [allTimePoints, setAllTimePoints] = useState(0);
 
+  const addPoints = (points) => {
+    setCurrentPoints(prev => prev + points);
+    setAllTimePoints(prev => prev + points);
+  };
+
+  const subtractPoints = (points) => {
+    setCurrentPoints(prev => prev - points);
+  };
+
   return (
     <UserContext.Provider
       value={{
