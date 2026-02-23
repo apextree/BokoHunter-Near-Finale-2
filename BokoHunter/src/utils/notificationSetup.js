@@ -15,5 +15,10 @@ export async function registerForPushNotificationsAsync() {
     throw new Error('Notification permission not granted');
   }
 
-  return null;
+  // Token Retrieval
+  const projectId = Constants?.expoConfig?.extra?.eas?.projectId;
+  if (!projectId) throw new Error('Project ID missing in app.json');
+
+  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  return token;
 }
