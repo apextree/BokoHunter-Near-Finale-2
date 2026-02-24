@@ -6,8 +6,8 @@ export const EventProvider = ({ children }) => {
   const [pastEvents, setPastEvents] = useState([]);
 
   //helpers
-  const addEvent = (e) => setPastEvents(prev => [...prev, e]);
-  const removeEvent = (id) => setPastEvents(prev => prev.filter(e => e.id !== id));
+  const addEvent = (event) => setPastEvents(prev => [...prev, event]);
+  const removeEvent = (id) => setPastEvents(prev => prev.filter(event => event.id !== id));
   
   return (
     <EventContext.Provider
