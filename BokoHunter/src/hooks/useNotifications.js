@@ -17,6 +17,11 @@ export const useNotifications = () => {
       .then(t => {
         setToken(t);
         console.log("Successfully grabbed token:", t);
+        
+        // Only sync if we have both the token and a logged-in user
+        if (userId && t) {
+          savePushToken(userId, t);
+        }
       })
       .catch(err => console.error("Registration failed:", err));
 
@@ -35,7 +40,7 @@ export const useNotifications = () => {
       notificationListener.current?.remove()
       responseListener.current?.remove();
     };
-  }, []);
+  }, [userId]); // Reacts automatically when user logs in
 
   return token;
 };
