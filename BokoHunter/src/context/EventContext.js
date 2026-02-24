@@ -14,6 +14,8 @@ export const EventProvider = ({ children }) => {
       value={{
         pastEvents,
         setPastEvents,
+        addEvent,
+        removeEvent,
       }}
     >
       {children}
