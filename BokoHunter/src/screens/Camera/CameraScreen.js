@@ -63,9 +63,11 @@ export default function CameraScreen() {
 
   if (capturedPhoto) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <StatusBar style="light" />
-        <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+        <View style={styles.previewContainer}>
+          <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+        </View>
         <View style={styles.reviewBar}>
           <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
             <Ionicons name="close-circle-outline" size={28} color={colors.white} />
@@ -76,36 +78,35 @@ export default function CameraScreen() {
             <Text style={styles.reviewButtonText}>Okay</Text>
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar style="light" />
-      <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
-        <View style={styles.controlsOverlay}>
-          <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
-            <Ionicons name="camera-reverse-outline" size={28} color={colors.white} />
-          </TouchableOpacity>
+      <CameraView style={styles.camera} facing={facing} ref={cameraRef} />
+      <View style={styles.controlsOverlay}>
+        <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
+          <Ionicons name="camera-reverse-outline" size={28} color={colors.white} />
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.captureButton}
-            onPress={takePicture}
-            disabled={capturing}
-            activeOpacity={0.7}
-          >
-            {capturing ? (
-              <ActivityIndicator color={colors.maroon} size="small" />
-            ) : (
-              <View style={styles.captureButtonInner} />
-            )}
-          </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.captureButton}
+          onPress={takePicture}
+          disabled={capturing}
+          activeOpacity={0.7}
+        >
+          {capturing ? (
+            <ActivityIndicator color={colors.maroon} size="small" />
+          ) : (
+            <View style={styles.captureButtonInner} />
+          )}
+        </TouchableOpacity>
 
-          <View style={styles.spacer} />
-        </View>
-      </CameraView>
-    </SafeAreaView>
+        <View style={styles.spacer} />
+      </View>
+    </View>
   );
 }
 
@@ -119,16 +120,16 @@ const styles = StyleSheet.create({
   },
   controlsOverlay: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    bottom: 24,
+    left: 16,
+    right: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 32,
-    paddingBottom: 36,
-    paddingTop: 16,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: 40,
+    backgroundColor: 'rgba(0,0,0,0.25)',
   },
   captureButton: {
     width: 76,
@@ -159,10 +160,16 @@ const styles = StyleSheet.create({
   spacer: {
     width: 48,
   },
-  preview: {
+  previewContainer: {
     flex: 1,
-    resizeMode: 'contain',
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: '#000',
+  },
+  preview: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
   },
   reviewBar: {
     flexDirection: 'row',
