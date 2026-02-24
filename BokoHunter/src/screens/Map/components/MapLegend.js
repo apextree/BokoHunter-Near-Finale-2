@@ -10,19 +10,35 @@ const colors = {
 
 export default function MapLegend() {
   return (
-    <View style={styles.container}>
-      {markerLegendItems.map((type) => (
-        <View key={type} style={styles.item}>
-          <View
-            style={[
-              styles.dot,
-              { backgroundColor: getMarkerColorByType(type) },
-            ]}
-          />
-          <Text style={styles.label}>{capitalize(type)}</Text>
-        </View>
-      ))}
-    </View>
+    <View style={styles.mapContainer}>
+  <MapView
+    style={styles.map}
+    initialRegion={{
+      latitude: 29.8883,
+      longitude: -97.9384,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }}
+    onPress={() => setSelectedEventId(null)}
+  >
+    {events.map((event) => (
+      <Marker
+        key={event.id}
+        coordinate={{ latitude: event.lat, longitude: event.lng }}
+        title={event.title}
+        description={event.type}
+        pinColor={
+          event.id === selectedEventId
+            ? colors.gold
+            : getMarkerColorByType(event.type)
+        }
+        onPress={() => setSelectedEventId(event.id)}
+      />
+    ))}
+  </MapView>
+
+  <MapLegend />
+</View>
   );
 }
 
@@ -44,6 +60,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 8,
+    right: 12,
+    zIndex: 10,      // helps on Android
+    elevation: 10,   // helps on Android
   },
   item: {
     flexDirection: 'row',
@@ -61,4 +80,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
+ mapContainer: {
+  flex: 1,
+  position: 'relative',
+},
+map: {
+  ...StyleSheet.absoluteFillObject,
+  borderRadius: 16,
+},
+
+
 });
