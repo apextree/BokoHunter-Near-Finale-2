@@ -1,15 +1,19 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState('back');
+  const [capturedPhoto, setCapturedPhoto] = useState(null);
+  const [capturing, setCapturing] = useState(false);
   const cameraRef = useRef(null);
+  const navigation = useNavigation();
 
   if (!permission) {
     return <View style={styles.container} />;
@@ -34,14 +38,71 @@ export default function CameraScreen() {
     setFacing(current => (current === 'back' ? 'front' : 'back'));
   }
 
+  async function takePicture() {
+    if (!cameraRef.current || capturing) return;
+    setCapturing(true);
+    try {
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 1,
+        skipProcessing: false,
+      });
+      setCapturedPhoto(photo);
+    } finally {
+      setCapturing(false);
+    }
+  }
+
+  function handleRetake() {
+    setCapturedPhoto(null);
+  }
+
+  function handleOkay() {
+    setCapturedPhoto(null);
+    navigation.navigate('Map');
+  }
+
+  if (capturedPhoto) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar style="light" />
+        <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+        <View style={styles.reviewBar}>
+          <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
+            <Ionicons name="close-circle-outline" size={28} color={colors.white} />
+            <Text style={styles.reviewButtonText}>Retake</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.okayButton} onPress={handleOkay}>
+            <Ionicons name="checkmark-circle-outline" size={28} color={colors.white} />
+            <Text style={styles.reviewButtonText}>Okay</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
       <CameraView style={styles.camera} facing={facing} ref={cameraRef}>
-        <View style={styles.buttonContainer}>
+        <View style={styles.controlsOverlay}>
           <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
-            <Ionicons name="camera-reverse-outline" size={32} color={colors.white} />
+            <Ionicons name="camera-reverse-outline" size={28} color={colors.white} />
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.captureButton}
+            onPress={takePicture}
+            disabled={capturing}
+            activeOpacity={0.7}
+          >
+            {capturing ? (
+              <ActivityIndicator color={colors.maroon} size="small" />
+            ) : (
+              <View style={styles.captureButtonInner} />
+            )}
+          </TouchableOpacity>
+
+          <View style={styles.spacer} />
         </View>
       </CameraView>
     </SafeAreaView>
@@ -51,51 +112,104 @@ export default function CameraScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.maroon,
+    backgroundColor: '#000',
   },
   camera: {
     flex: 1,
   },
-  buttonContainer: {
-    flex: 1,
+  controlsOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
-    backgroundColor: 'transparent',
-    margin: 24,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 32,
+    paddingBottom: 36,
+    paddingTop: 16,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  captureButton: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 4,
+    borderColor: 'rgba(255,255,255,0.5)',
+  },
+  captureButtonInner: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: 'rgba(0,0,0,0.15)',
   },
   flipButton: {
-    position: 'absolute',
-    bottom: 20,
-    right: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: 'rgba(109, 26, 28, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.white,
+  },
+  spacer: {
+    width: 48,
+  },
+  preview: {
+    flex: 1,
+    resizeMode: 'contain',
+    backgroundColor: '#000',
+  },
+  reviewBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingVertical: 20,
+    paddingBottom: 36,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+  },
+  retakeButton: {
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+  },
+  okayButton: {
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+  },
+  reviewButtonText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 4,
   },
   permissionContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
+    backgroundColor: colors.maroon,
   },
   permissionText: {
     fontSize: 18,
-    color: colors.maroon,
+    color: colors.white,
     marginTop: 16,
     marginBottom: 24,
     textAlign: 'center',
   },
   permissionButton: {
-    backgroundColor: colors.maroon,
+    backgroundColor: colors.gold,
     paddingHorizontal: 32,
     paddingVertical: 12,
     borderRadius: 8,
   },
   permissionButtonText: {
-    color: colors.white,
+    color: colors.maroon,
     fontSize: 16,
     fontWeight: '600',
   },
