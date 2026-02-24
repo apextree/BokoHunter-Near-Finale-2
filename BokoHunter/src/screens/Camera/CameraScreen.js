@@ -165,18 +165,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#000',
+    padding: 16,
   },
   preview: {
     width: '100%',
     height: '100%',
     resizeMode: 'contain',
+    borderRadius: 12,
   },
   reviewBar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    paddingVertical: 20,
-    paddingBottom: 36,
+    paddingVertical: 16,
     backgroundColor: 'rgba(0,0,0,0.9)',
   },
   retakeButton: {
