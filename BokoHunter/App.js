@@ -24,7 +24,9 @@ Notifications.setNotificationHandler({
 
 export default function App() {
   // Calls useNotifications from hooks (ADDED)
-  const expoPushToken = useNotifications();
+  // Current setup uses a null placeholder to prevent database errors and unauthorized sync attempts while the authentication system is under development.
+  // TODO: Replace null with actual userId to enable reactive token sync.
+  const expoPushToken = useNotifications(null);
 
   return (
     <UserProvider>
