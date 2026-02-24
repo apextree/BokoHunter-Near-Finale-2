@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
 
-export const useNotifications = () => {
+export const useNotifications = (userId) => {
   const [token, setToken] = useState(null);
   const notificationListener = useRef();
   const responseListener = useRef();
