@@ -25,34 +25,36 @@ export default function MapScreen() {
       <SnapchatTopBar />
 
       <View style={styles.mapPanel}>
-        <Text style={styles.label}>Campus Map (default home)</Text>
+  <MapView
+    style={styles.map}
+    initialRegion={{
+      latitude: 29.8883,
+      longitude: -97.9384,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }}
+    onPress={() => setSelectedEventId(null)}
+  >
+    {events.map((event) => (
+      <Marker
+        key={String(event.id)}
+        coordinate={{ latitude: event.lat, longitude: event.lng }}
+        title={event.title}
+        description={event.type}
+        pinColor={
+          event.id === selectedEventId
+            ? colors.gold
+            : getMarkerColorByType(event.type)
+        }
+        onPress={() => setSelectedEventId(event.id)}
+      />
+    ))}
+  </MapView>
 
-        <MapView
-          style={styles.map}
-          initialRegion={{
-            latitude: 29.8883,
-            longitude: -97.9384,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          }}
-          onPress={() => setSelectedEventId(null)}
-        >
-          <MapLegend />
-
-          {events.map((event) => (
-            <Marker
-              key={event.id}
-              coordinate={{ latitude: event.lat, longitude: event.lng }}
-              title={event.title}
-              description={event.type}
-              pinColor={event.id === selectedEventId ? colors.gold : getMarkerColorByType(event.type)}
-              onPress={() => setSelectedEventId(event.id)}
-            />
-          ))}
-        </MapView>
-
-        <SelectedEventCard event={selectedEvent} />
-      </View>
+  {/* overlay legend OUTSIDE MapView */}
+  <MapLegend />
+  <SelectedEventCard event={selectedEvent} />
+</View>
     </SafeAreaView>
   );
 }

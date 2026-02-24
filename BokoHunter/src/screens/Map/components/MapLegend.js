@@ -44,6 +44,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: 8,
+    right: 12,
+    zIndex: 10,      // helps on Android
+    elevation: 10,   // helps on Android
   },
   item: {
     flexDirection: 'row',
@@ -61,4 +64,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
+ mapContainer: {
+  flex: 1,
+  position: 'relative',
+},
+map: {
+  ...StyleSheet.absoluteFillObject,
+  borderRadius: 16,
+},
+
+
 });
