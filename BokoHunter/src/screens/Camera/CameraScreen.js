@@ -54,6 +54,20 @@ export default function CameraScreen() {
     }
   }
 
+
+  async function savePhoto() {
+    if (!capturedPhoto) return;
+
+    let currentPermission = mediaPermission;
+    if (!currentPermission?.granted) {
+      currentPermission = await requestMediaPermission();
+      if (!currentPermission?.granted) return;
+    }
+
+    await MediaLibrary.saveToLibraryAsync(capturedPhoto.uri);
+  }
+
+
   function handleRetake() {
     setCapturedPhoto(null);
   }
