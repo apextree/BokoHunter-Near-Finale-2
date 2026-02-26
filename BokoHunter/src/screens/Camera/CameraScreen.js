@@ -83,6 +83,9 @@ export default function CameraScreen() {
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
           <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto}>
+            <Ionicons name="download-outline" size={22} color={colors.white} />
+          </TouchableOpacity>
         </View>
         <View style={styles.reviewBar}>
           <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
@@ -182,6 +185,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#000',
     padding: 20,
+    position: 'relative',
+  },
+  downloadButton: {
+    position: 'absolute',
+    top: 28,
+    right: 28,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(109, 26, 28, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   preview: {
     width: '100%',
