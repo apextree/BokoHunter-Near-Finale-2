@@ -97,7 +97,7 @@ export default function CameraScreen() {
 
   if (capturedPhoto) {
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
           <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
@@ -123,7 +123,7 @@ export default function CameraScreen() {
             <Text style={styles.reviewButtonText}>Okay</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   },
   downloadButton: {
     position: 'absolute',
-    top: 28,
+    bottom: 28,
     right: 28,
     width: 40,
     height: 40,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   savedToast: {
     position: 'absolute',
-    top: 76,
+    bottom: 76,
     right: 20,
     flexDirection: 'row',
     alignItems: 'center',
