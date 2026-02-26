@@ -1,5 +1,5 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import React, { useState, useRef, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
@@ -14,8 +14,20 @@ export default function CameraScreen() {
   const [facing, setFacing] = useState('back');
   const [capturedPhoto, setCapturedPhoto] = useState(null);
   const [capturing, setCapturing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
   const navigation = useNavigation();
+
+  const showSavedToast = useCallback(() => {
+    toastOpacity.setValue(1);
+    Animated.timing(toastOpacity, {
+      toValue: 0,
+      duration: 1500,
+      delay: 800,
+      useNativeDriver: true,
+    }).start();
+  }, [toastOpacity]);
 
   if (!permission) {
     return <View style={styles.container} />;
@@ -56,15 +68,21 @@ export default function CameraScreen() {
 
 
   async function savePhoto() {
-    if (!capturedPhoto) return;
+    if (!capturedPhoto || saving) return;
+    setSaving(true);
 
-    let currentPermission = mediaPermission;
-    if (!currentPermission?.granted) {
-      currentPermission = await requestMediaPermission();
-      if (!currentPermission?.granted) return;
+    try {
+      let currentPermission = mediaPermission;
+      if (!currentPermission?.granted) {
+        currentPermission = await requestMediaPermission();
+        if (!currentPermission?.granted) return;
+      }
+
+      await MediaLibrary.saveToLibraryAsync(capturedPhoto.uri);
+      showSavedToast();
+    } finally {
+      setSaving(false);
     }
-
-    await MediaLibrary.saveToLibraryAsync(capturedPhoto.uri);
   }
 
 
@@ -83,9 +101,17 @@ export default function CameraScreen() {
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
           <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
-          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto}>
-            <Ionicons name="download-outline" size={22} color={colors.white} />
+          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <Ionicons name="download-outline" size={22} color={colors.white} />
+            )}
           </TouchableOpacity>
+          <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
+            <Ionicons name="checkmark-circle" size={16} color={colors.white} />
+            <Text style={styles.savedToastText}>Saved</Text>
+          </Animated.View>
         </View>
         <View style={styles.reviewBar}>
           <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
@@ -197,6 +223,23 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(109, 26, 28, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  savedToast: {
+    position: 'absolute',
+    top: 76,
+    right: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+    gap: 4,
+  },
+  savedToastText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '600',
   },
   preview: {
     width: '100%',
