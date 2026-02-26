@@ -101,25 +101,25 @@ export default function CameraScreen() {
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
           <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
-          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
-            {saving ? (
-              <ActivityIndicator size="small" color={colors.white} />
-            ) : (
-              <Ionicons name="download-outline" size={22} color={colors.white} />
-            )}
-          </TouchableOpacity>
           <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
-            <Ionicons name="checkmark-circle" size={16} color={colors.white} />
-            <Text style={styles.savedToastText}>Saved</Text>
+            <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
+            <Text style={styles.savedToastText}>Saved to gallery</Text>
           </Animated.View>
         </View>
         <View style={styles.reviewBar}>
           <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
-            <Ionicons name="close-circle-outline" size={28} color={colors.white} />
+            <Ionicons name="close" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Retake</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.maroon} />
+            ) : (
+              <Ionicons name="download-outline" size={20} color={colors.maroon} />
+            )}
+          </TouchableOpacity>
           <TouchableOpacity style={styles.okayButton} onPress={handleOkay}>
-            <Ionicons name="checkmark-circle-outline" size={28} color={colors.white} />
+            <Ionicons name="checkmark" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Okay</Text>
           </TouchableOpacity>
         </View>
@@ -210,65 +210,73 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#000',
-    padding: 20,
-    position: 'relative',
-  },
-  downloadButton: {
-    position: 'absolute',
-    bottom: 28,
-    right: 28,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(109, 26, 28, 0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  savedToast: {
-    position: 'absolute',
-    bottom: 76,
-    right: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 14,
-    gap: 4,
-  },
-  savedToastText: {
-    color: colors.white,
-    fontSize: 12,
-    fontWeight: '600',
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   preview: {
     width: '100%',
     height: '100%',
     resizeMode: 'contain',
-    borderRadius: 12,
+    borderRadius: 10,
+  },
+  savedToast: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.gold,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 5,
+  },
+  savedToastText: {
+    color: colors.maroon,
+    fontSize: 12,
+    fontWeight: '700',
   },
   reviewBar: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 16,
-    backgroundColor: 'rgba(0,0,0,0.9)',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    backgroundColor: '#000',
+    gap: 16,
   },
   retakeButton: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
     paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
   },
   okayButton: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
     paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
+  },
+  downloadButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.gold,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   reviewButtonText: {
     color: colors.white,
     fontSize: 14,
     fontWeight: '600',
-    marginTop: 4,
   },
   permissionContainer: {
     flex: 1,
