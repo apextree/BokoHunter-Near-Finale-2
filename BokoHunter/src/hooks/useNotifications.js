@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
+import { savePushToken } from '../services/NotificationService';
+import { handleNotificationTap } from '../utils/NotificationRouter';
 
 export const useNotifications = (userId) => {
   const [token, setToken] = useState(null);
@@ -34,6 +36,7 @@ export const useNotifications = (userId) => {
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
       const data = response.notification.request.content.data;
       console.log('User Tapped with Data:', data);
+      handleNotificationTap(response);
     });
 
     return () => {
