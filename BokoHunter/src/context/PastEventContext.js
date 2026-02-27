@@ -8,9 +8,10 @@ const PastEventContext = createContext(null);
 export const PastEventProvider = ({ children }) => {
   const [pastEvents, setPastEvents] = useState([]);
 
-  // load stored events on mount
-  useEffect(() => {
-    const load = async () => {
+    //helpers
+  const addEvent = (event) => setPastEvents(prev => [...prev, event]);
+  const removeEvent = (id) => setPastEvents(prev => prev.filter(event => event.id !== id));
+  const loadEvents = async () => {
       try {
         const json = await AsyncStorage.getItem(STORAGE_KEY);
         if (json) {
@@ -20,26 +21,23 @@ export const PastEventProvider = ({ children }) => {
         console.warn('Failed to load past events', e);
       }
     };
-
-    load();
+  const saveEvent = async () => {
+      try {
+        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(pastEvents));
+      } catch (e) {
+        console.warn('Failed to save event to storage', e);
+      }
+    };
+  
+  // load stored events on mount
+  useEffect(() => {
+    loadEvents();
   }, []);
 
   // write events back to storage whenever they change
   useEffect(() => {
-    const save = async () => {
-      try {
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(pastEvents));
-      } catch (e) {
-        console.warn('Failed to save event(s) to storage', e);
-      }
-    };
-
-    save();
+    saveEvent();
   }, [pastEvents]);
-
-  //helpers
-  const addEvent = (event) => setPastEvents(prev => [...prev, event]);
-  const removeEvent = (id) => setPastEvents(prev => prev.filter(event => event.id !== id));
   
   return (
     <PastEventContext.Provider
