@@ -28,6 +28,14 @@ export const PastEventProvider = ({ children }) => {
         console.warn('Failed to save event to storage', e);
       }
     };
+  const clearAllEvents = async () => {
+      try {
+        await AsyncStorage.removeItem(STORAGE_KEY);
+        setPastEvents([]);
+      } catch (e) {
+        console.warn('Failed to clear past events from storage', e);
+      }
+  };
   
   // load stored events on mount
   useEffect(() => {
