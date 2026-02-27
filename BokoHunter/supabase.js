@@ -12,3 +12,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: false,
   },
 });
+
+export const isValidTxStateEmail = (email) => {
+  return email.endsWith('@txstate.edu') || email.endsWith('@students.txstate.edu');
+};
