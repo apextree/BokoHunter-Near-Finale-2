@@ -3,9 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = '@past_events';
 
-const EventContext = createContext(null);
+const PastEventContext = createContext(null);
 
-export const EventProvider = ({ children }) => {
+export const PastEventProvider = ({ children }) => {
   const [pastEvents, setPastEvents] = useState([]);
 
   //helpers
@@ -13,7 +13,7 @@ export const EventProvider = ({ children }) => {
   const removeEvent = (id) => setPastEvents(prev => prev.filter(event => event.id !== id));
   
   return (
-    <EventContext.Provider
+    <PastEventContext.Provider
       value={{
         pastEvents,
         setPastEvents,
@@ -22,8 +22,8 @@ export const EventProvider = ({ children }) => {
       }}
     >
       {children}
-    </EventContext.Provider>
+    </PastEventContext.Provider>
   );
 };
 
-export default EventContext;
+export default PastEventContext;
