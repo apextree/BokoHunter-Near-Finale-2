@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
+import { savePushToken } from '../services/NotificationService';
+import { handleNotificationTap } from '../utils/NotificationRouter';
 
-export const useNotifications = () => {
+export const useNotifications = (userId) => {
   const [token, setToken] = useState(null);
   const notificationListener = useRef();
   const responseListener = useRef();
@@ -17,6 +19,11 @@ export const useNotifications = () => {
       .then(t => {
         setToken(t);
         console.log("Successfully grabbed token:", t);
+        
+        // Only sync if we have both the token and a logged-in user
+        if (userId && t) {
+          savePushToken(userId, t);
+        }
       })
       .catch(err => console.error("Registration failed:", err));
 
@@ -29,13 +36,14 @@ export const useNotifications = () => {
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
       const data = response.notification.request.content.data;
       console.log('User Tapped with Data:', data);
+      handleNotificationTap(response);
     });
 
     return () => {
       notificationListener.current?.remove()
       responseListener.current?.remove();
     };
-  }, []);
+  }, [userId]); // Reacts automatically when user logs in
 
   return token;
 };

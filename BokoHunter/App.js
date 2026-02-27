@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as Notifications from 'expo-notifications'; // ADDED-Nojan
 import { useNotifications } from './src/hooks/useNotifications'; // ADDED-Nojan
 import RootNavigator from './src/app/navigation/RootNavigation';
+import { navigationRef } from './src/utils/NavigationRef';
 import { UserProvider } from './src/context/UserContext';
 import { PastEventProvider } from './src/context/PastEventContext';
 
@@ -24,12 +25,14 @@ Notifications.setNotificationHandler({
 
 export default function App() {
   // Calls useNotifications from hooks (ADDED)
-  const expoPushToken = useNotifications();
+  // Current setup uses a null placeholder to prevent database errors and unauthorized sync attempts while the authentication system is under development.
+  // TODO: Replace null with actual userId to enable reactive token sync.
+  const expoPushToken = useNotifications(null);
 
   return (
     <UserProvider>
       <PastEventProvider>
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
           <RootNavigator />
         </NavigationContainer>
       </PastEventProvider>
