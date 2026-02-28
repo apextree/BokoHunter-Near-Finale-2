@@ -120,10 +120,12 @@ export default function CameraScreen() {
 
   function handleRetake() {
     setCapturedPhoto(null);
+    setPhotoLocation(null);
   }
 
   function handleOkay() {
     setCapturedPhoto(null);
+    setPhotoLocation(null);
     navigation.navigate('Map');
   }
 
