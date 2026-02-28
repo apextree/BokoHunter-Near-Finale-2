@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
-import { savePushToken } from '../services/NotificationService';
+import { savePushToken } from '../services/UserService';
 import { handleNotificationTap } from '../utils/NotificationRouter';
 
 export const useNotifications = (userId) => {
