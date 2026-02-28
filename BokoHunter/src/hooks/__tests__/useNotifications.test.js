@@ -132,6 +132,26 @@ describe('Notification Triggers – useNotifications', () => {
         });
     });
 
+    // ─── Trigger: Token Sync ───
+    describe('token sync trigger', () => {
+        it('triggers savePushToken when userId is provided and token is retrieved', async () => {
+            renderHook(() => useNotifications('user-123'));
+
+            // Flush the resolved promise chain (multiple microtasks)
+            await new Promise(resolve => setTimeout(resolve, 0));
+
+            expect(savePushToken).toHaveBeenCalledWith('user-123', 'ExponentPushToken[test]');
+        });
+
+        it('does NOT trigger savePushToken when userId is null', async () => {
+            renderHook(() => useNotifications(null));
+
+            await waitFor(() => {
+                expect(registerForPushNotificationsAsync).toHaveBeenCalled();
+            });
+            expect(savePushToken).not.toHaveBeenCalled();
+        });
+    });
 
     // ─── Trigger: Cleanup ───
     describe('cleanup triggers', () => {
@@ -148,3 +168,4 @@ describe('Notification Triggers – useNotifications', () => {
             expect(removeResponse).toHaveBeenCalled();
         });
     });
+});
