@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import React, { useState, useRef, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as MediaLibrary from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,11 +10,24 @@ import { colors } from '../../theme/colors';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
+  const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions();
   const [facing, setFacing] = useState('back');
   const [capturedPhoto, setCapturedPhoto] = useState(null);
   const [capturing, setCapturing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
   const navigation = useNavigation();
+
+  const showSavedToast = useCallback(() => {
+    toastOpacity.setValue(1);
+    Animated.timing(toastOpacity, {
+      toValue: 0,
+      duration: 1500,
+      delay: 800,
+      useNativeDriver: true,
+    }).start();
+  }, [toastOpacity]);
 
   if (!permission) {
     return <View style={styles.container} />;
@@ -52,6 +66,26 @@ export default function CameraScreen() {
     }
   }
 
+
+  async function savePhoto() {
+    if (!capturedPhoto || saving) return;
+    setSaving(true);
+
+    try {
+      let currentPermission = mediaPermission;
+      if (!currentPermission?.granted) {
+        currentPermission = await requestMediaPermission();
+        if (!currentPermission?.granted) return;
+      }
+
+      await MediaLibrary.saveToLibraryAsync(capturedPhoto.uri);
+      showSavedToast();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+
   function handleRetake() {
     setCapturedPhoto(null);
   }
@@ -63,22 +97,33 @@ export default function CameraScreen() {
 
   if (capturedPhoto) {
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
           <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+          <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
+            <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
+            <Text style={styles.savedToastText}>Saved to gallery</Text>
+          </Animated.View>
         </View>
         <View style={styles.reviewBar}>
           <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
-            <Ionicons name="close-circle-outline" size={28} color={colors.white} />
+            <Ionicons name="close" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Retake</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
+            {saving ? (
+              <ActivityIndicator size="small" color={colors.maroon} />
+            ) : (
+              <Ionicons name="download-outline" size={20} color={colors.maroon} />
+            )}
+          </TouchableOpacity>
           <TouchableOpacity style={styles.okayButton} onPress={handleOkay}>
-            <Ionicons name="checkmark-circle-outline" size={28} color={colors.white} />
+            <Ionicons name="checkmark" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Okay</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -165,36 +210,73 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#000',
-    padding: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   preview: {
     width: '100%',
     height: '100%',
     resizeMode: 'contain',
-    borderRadius: 12,
+    borderRadius: 10,
+  },
+  savedToast: {
+    position: 'absolute',
+    bottom: 16,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.gold,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 5,
+  },
+  savedToastText: {
+    color: colors.maroon,
+    fontSize: 12,
+    fontWeight: '700',
   },
   reviewBar: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 16,
-    backgroundColor: 'rgba(0,0,0,0.9)',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    backgroundColor: '#000',
+    gap: 16,
   },
   retakeButton: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
     paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
   },
   okayButton: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
     paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
+  },
+  downloadButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.gold,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   reviewButtonText: {
     color: colors.white,
     fontSize: 14,
     fontWeight: '600',
-    marginTop: 4,
   },
   permissionContainer: {
     flex: 1,

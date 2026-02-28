@@ -5,8 +5,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as Notifications from 'expo-notifications'; // ADDED-Nojan
 import { useNotifications } from './src/hooks/useNotifications'; // ADDED-Nojan
 import RootNavigator from './src/app/navigation/RootNavigation';
+import { navigationRef } from './src/utils/NavigationRef';
 import { UserProvider } from './src/context/UserContext';
-import { EventProvider } from './src/context/EventContext';
+import { PastEventProvider } from './src/context/PastEventContext';
 
 const Tab = createBottomTabNavigator(); 
 
@@ -30,11 +31,11 @@ export default function App() {
 
   return (
     <UserProvider>
-      <EventProvider>
-        <NavigationContainer>
+      <PastEventProvider>
+        <NavigationContainer ref={navigationRef}>
           <RootNavigator />
         </NavigationContainer>
-      </EventProvider>
+      </PastEventProvider>
     </UserProvider>
   );
 }
