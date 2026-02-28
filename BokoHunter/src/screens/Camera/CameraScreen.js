@@ -66,11 +66,33 @@ export default function CameraScreen() {
     if (!cameraRef.current || capturing) return;
     setCapturing(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({
-        quality: 1,
-        skipProcessing: false,
-      });
+      const [photo, location] = await Promise.all([
+        cameraRef.current.takePictureAsync({
+          quality: 1,
+          skipProcessing: false,
+        }),
+        locationPermission
+          ? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+          : Promise.resolve(null),
+      ]);
+
+      const geoData = location
+        ? {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            altitude: location.coords.altitude,
+            timestamp: location.timestamp,
+          }
+        : null;
+
       setCapturedPhoto(photo);
+      setPhotoLocation(geoData);
+
+      if (geoData) {
+        console.log('Photo geotagged:', geoData);
+      } else {
+        console.warn('Location unavailable — photo saved without geotag.');
+      }
     } finally {
       setCapturing(false);
     }
