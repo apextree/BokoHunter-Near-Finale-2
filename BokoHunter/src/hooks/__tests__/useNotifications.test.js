@@ -27,3 +27,38 @@ jest.mock('../../services/UserService', () => ({
 jest.mock('../../utils/NotificationRouter', () => ({
     handleNotificationTap: jest.fn(),
 }));
+
+describe('Notification Triggers – useNotifications', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        registerForPushNotificationsAsync.mockResolvedValue('ExponentPushToken[test]');
+    });
+
+    // ─── Trigger: Mount ───
+    describe('mount triggers', () => {
+        it('triggers Android channel configuration on mount', () => {
+            renderHook(() => useNotifications(null));
+            expect(configureAndroidChannels).toHaveBeenCalledTimes(1);
+        });
+
+        it('triggers push token registration on mount', () => {
+            renderHook(() => useNotifications(null));
+            expect(registerForPushNotificationsAsync).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    // ─── Trigger: Cleanup ───
+    describe('cleanup triggers', () => {
+        it('triggers listener removal on unmount', () => {
+            const removeForeground = jest.fn();
+            const removeResponse = jest.fn();
+            Notifications.addNotificationReceivedListener.mockReturnValue({ remove: removeForeground });
+            Notifications.addNotificationResponseReceivedListener.mockReturnValue({ remove: removeResponse });
+
+            const { unmount } = renderHook(() => useNotifications(null));
+            unmount();
+
+            expect(removeForeground).toHaveBeenCalled();
+            expect(removeResponse).toHaveBeenCalled();
+        });
+    });
