@@ -3,7 +3,16 @@
     "name": "BokoHunter",
     "slug": "bokohunter",
     "version": "1.0.0",
-    "plugins": ["expo-notifications"],
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "BokoHunter needs your location to geotag photos.",
+          "locationWhenInUsePermission": "BokoHunter needs your location to geotag photos."
+        }
+      ]
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
