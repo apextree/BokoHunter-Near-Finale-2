@@ -1,7 +1,8 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
+import * as Location from 'expo-location';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,8 +12,10 @@ import { colors } from '../../theme/colors';
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions();
+  const [locationPermission, setLocationPermission] = useState(null);
   const [facing, setFacing] = useState('back');
   const [capturedPhoto, setCapturedPhoto] = useState(null);
+  const [photoLocation, setPhotoLocation] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const [saving, setSaving] = useState(false);
   const toastOpacity = useRef(new Animated.Value(0)).current;
