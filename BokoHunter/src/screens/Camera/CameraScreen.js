@@ -22,6 +22,13 @@ export default function CameraScreen() {
   const cameraRef = useRef(null);
   const navigation = useNavigation();
 
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      setLocationPermission(status === 'granted');
+    })();
+  }, []);
+
   const showSavedToast = useCallback(() => {
     toastOpacity.setValue(1);
     Animated.timing(toastOpacity, {
