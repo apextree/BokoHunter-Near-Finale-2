@@ -1,7 +1,8 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator, Animated } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
+import * as Location from 'expo-location';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,13 +12,22 @@ import { colors } from '../../theme/colors';
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [mediaPermission, requestMediaPermission] = MediaLibrary.usePermissions();
+  const [locationPermission, setLocationPermission] = useState(null);
   const [facing, setFacing] = useState('back');
   const [capturedPhoto, setCapturedPhoto] = useState(null);
+  const [photoLocation, setPhotoLocation] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const [saving, setSaving] = useState(false);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
   const navigation = useNavigation();
+
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      setLocationPermission(status === 'granted');
+    })();
+  }, []);
 
   const showSavedToast = useCallback(() => {
     toastOpacity.setValue(1);
@@ -56,11 +66,33 @@ export default function CameraScreen() {
     if (!cameraRef.current || capturing) return;
     setCapturing(true);
     try {
-      const photo = await cameraRef.current.takePictureAsync({
-        quality: 1,
-        skipProcessing: false,
-      });
+      const [photo, location] = await Promise.all([
+        cameraRef.current.takePictureAsync({
+          quality: 1,
+          skipProcessing: false,
+        }),
+        locationPermission
+          ? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+          : Promise.resolve(null),
+      ]);
+
+      const geoData = location
+        ? {
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+            altitude: location.coords.altitude,
+            timestamp: location.timestamp,
+          }
+        : null;
+
       setCapturedPhoto(photo);
+      setPhotoLocation(geoData);
+
+      if (geoData) {
+        console.log('Photo geotagged:', geoData);
+      } else {
+        console.warn('Location unavailable — photo saved without geotag.');
+      }
     } finally {
       setCapturing(false);
     }
@@ -88,10 +120,12 @@ export default function CameraScreen() {
 
   function handleRetake() {
     setCapturedPhoto(null);
+    setPhotoLocation(null);
   }
 
   function handleOkay() {
     setCapturedPhoto(null);
+    setPhotoLocation(null);
     navigation.navigate('Map');
   }
 
