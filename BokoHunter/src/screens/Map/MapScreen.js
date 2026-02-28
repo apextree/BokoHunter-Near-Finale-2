@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import MapView, { Marker } from 'react-native-maps';
-import { View, Text, StyleSheet } from 'react-native';
+import MapView, { Heatmap, Marker } from 'react-native-maps';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -9,10 +9,14 @@ import SelectedEventCard from './components/SelectedEventCard';
 import MapLegend from './components/MapLegend';
 import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function MapScreen() {
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
+  const [showHeatmap, setShowHeatmap] = useState(true);
+  const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
 
   const selectedEvent = useMemo(
     () => events.find((event) => event.id === selectedEventId) ?? null,
@@ -25,6 +29,14 @@ export default function MapScreen() {
       <SnapchatTopBar />
 
       <View style={styles.mapPanel}>
+        <View style={styles.mapHeaderRow}>
+          <Text style={styles.label}>Campus Map (mock)</Text>
+          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
+            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
+            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
+          </TouchableOpacity>
+        </View>
+
   <MapView
     style={styles.map}
     initialRegion={{
@@ -35,6 +47,19 @@ export default function MapScreen() {
     }}
     onPress={() => setSelectedEventId(null)}
   >
+
+    {showHeatmap && (
+            <Heatmap
+              points={heatPoints}
+              radius={36}
+              opacity={0.65}
+              gradient={{
+                colors: ['#D9EEF7', '#88D4F2', '#C9A227', '#E47A33', '#A21517'],
+                startPoints: [0.05, 0.25, 0.45, 0.65, 0.9],
+                colorMapSize: 256,
+              }}
+            />
+          )}
     {events.map((event) => (
       <Marker
         key={String(event.id)}
@@ -77,4 +102,20 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 16,
   },
+  heatToggle: {
+    backgroundColor: colors.maroon,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  heatToggleText: { color: colors.white, fontSize: 12, fontWeight: '700' },
+  mapView: { flex: 1, borderRadius: 16 },
+  selectedCard: { backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E7DFCC' },
+  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
+  cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
+  cardText: { marginTop: 6, color: colors.slate },
 });
+
