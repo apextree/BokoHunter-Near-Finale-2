@@ -110,8 +110,29 @@ describe('Notification Triggers – useNotifications', () => {
             expect(handleNotificationTap).toHaveBeenCalledWith(fakeResponse);
         });
 
+        it('tap callback passes the full response payload to the router', () => {
+            renderHook(() => useNotifications(null));
 
             const tapCallback = Notifications.addNotificationResponseReceivedListener.mock.calls[0][0];
+            const payload = {
+                notification: {
+                    request: {
+                        content: {
+                            data: { type: 'GO_TO_MAP', lat: 29.42, lng: -98.49 },
+                        },
+                    },
+                },
+            };
+            tapCallback(payload);
+
+            // Verify the ENTIRE payload was forwarded, not just parts of it
+            const passedArg = handleNotificationTap.mock.calls[0][0];
+            expect(passedArg.notification.request.content.data.type).toBe('GO_TO_MAP');
+            expect(passedArg.notification.request.content.data.lat).toBe(29.42);
+        });
+    });
+
+
     // ─── Trigger: Cleanup ───
     describe('cleanup triggers', () => {
         it('triggers listener removal on unmount', () => {
