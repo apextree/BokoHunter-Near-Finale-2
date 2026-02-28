@@ -47,6 +47,45 @@ describe('Notification Triggers – useNotifications', () => {
         });
     });
 
+    // ─── Trigger: Foreground Notification Arrival ───
+    describe('foreground trigger', () => {
+        it('registers a listener for foreground notification arrivals', () => {
+            renderHook(() => useNotifications(null));
+
+            expect(Notifications.addNotificationReceivedListener).toHaveBeenCalledTimes(1);
+            const callback = Notifications.addNotificationReceivedListener.mock.calls[0][0];
+            expect(typeof callback).toBe('function');
+        });
+
+        it('foreground callback receives the notification payload', () => {
+            const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+            renderHook(() => useNotifications(null));
+
+    // ─── Trigger: Notification Tap (User Response) ───
+    describe('tap trigger', () => {
+        it('tap callback extracts payload data and calls handleNotificationTap', () => {
+            renderHook(() => useNotifications(null));
+
+            // Simulate user tapping a notification
+            const tapCallback = Notifications.addNotificationResponseReceivedListener.mock.calls[0][0];
+            const fakeResponse = {
+                notification: {
+                    request: {
+                        content: {
+                            title: 'New Reward!',
+                            body: 'You earned 50 points',
+                            data: { type: 'GO_TO_REWARDS', points: 50 },
+                        },
+                    },
+                },
+            };
+            tapCallback(fakeResponse);
+
+            expect(handleNotificationTap).toHaveBeenCalledWith(fakeResponse);
+        });
+
+
+            const tapCallback = Notifications.addNotificationResponseReceivedListener.mock.calls[0][0];
     // ─── Trigger: Cleanup ───
     describe('cleanup triggers', () => {
         it('triggers listener removal on unmount', () => {
