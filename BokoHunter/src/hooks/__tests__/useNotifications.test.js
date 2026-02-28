@@ -61,8 +61,34 @@ describe('Notification Triggers – useNotifications', () => {
             const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
             renderHook(() => useNotifications(null));
 
+            // Simulate a foreground notification arriving
+            const foregroundCallback = Notifications.addNotificationReceivedListener.mock.calls[0][0];
+            const fakeNotification = {
+                request: {
+                    content: {
+                        title: 'Boko Alert',
+                        body: 'Event near you!',
+                        data: { type: 'GO_TO_EVENT', eventId: '42' },
+                    },
+                },
+            };
+            foregroundCallback(fakeNotification);
+
+            expect(consoleSpy).toHaveBeenCalledWith('Foreground Arrival:', 'Boko Alert');
+            consoleSpy.mockRestore();
+        });
+    });
+
     // ─── Trigger: Notification Tap (User Response) ───
     describe('tap trigger', () => {
+        it('registers a listener for notification tap responses', () => {
+            renderHook(() => useNotifications(null));
+
+            expect(Notifications.addNotificationResponseReceivedListener).toHaveBeenCalledTimes(1);
+            const callback = Notifications.addNotificationResponseReceivedListener.mock.calls[0][0];
+            expect(typeof callback).toBe('function');
+        });
+
         it('tap callback extracts payload data and calls handleNotificationTap', () => {
             renderHook(() => useNotifications(null));
 
