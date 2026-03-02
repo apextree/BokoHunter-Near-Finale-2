@@ -50,7 +50,7 @@ export default function CameraScreen() {
         <View style={styles.permissionContainer}>
           <Ionicons name="camera-outline" size={64} color={colors.maroon} />
           <Text style={styles.permissionText}>Camera permission is required</Text>
-          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <TouchableOpacity testID="permission-button" style={styles.permissionButton} onPress={requestPermission}>
             <Text style={styles.permissionButtonText}>Grant Permission</Text>
           </TouchableOpacity>
         </View>
@@ -134,25 +134,25 @@ export default function CameraScreen() {
       <SafeAreaView style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
-          <Image source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+          <Image testID="photo-preview" source={{ uri: capturedPhoto.uri }} style={styles.preview} />
           <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
             <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
             <Text style={styles.savedToastText}>Saved to gallery</Text>
           </Animated.View>
         </View>
         <View style={styles.reviewBar}>
-          <TouchableOpacity style={styles.retakeButton} onPress={handleRetake}>
+          <TouchableOpacity testID="retake-button" style={styles.retakeButton} onPress={handleRetake}>
             <Ionicons name="close" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Retake</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
+          <TouchableOpacity testID="save-button" style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
             {saving ? (
               <ActivityIndicator size="small" color={colors.maroon} />
             ) : (
               <Ionicons name="download-outline" size={20} color={colors.maroon} />
             )}
           </TouchableOpacity>
-          <TouchableOpacity style={styles.okayButton} onPress={handleOkay}>
+          <TouchableOpacity testID="okay-button" style={styles.okayButton} onPress={handleOkay}>
             <Ionicons name="checkmark" size={18} color={colors.white} />
             <Text style={styles.reviewButtonText}>Okay</Text>
           </TouchableOpacity>
@@ -164,13 +164,14 @@ export default function CameraScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <CameraView style={styles.camera} facing={facing} ref={cameraRef} />
+      <CameraView testID="camera-view" style={styles.camera} facing={facing} ref={cameraRef} />
       <View style={styles.controlsOverlay}>
-        <TouchableOpacity style={styles.flipButton} onPress={toggleCameraFacing}>
+        <TouchableOpacity testID="flip-button" style={styles.flipButton} onPress={toggleCameraFacing}>
           <Ionicons name="camera-reverse-outline" size={28} color={colors.white} />
         </TouchableOpacity>
 
         <TouchableOpacity
+          testID="capture-button"
           style={styles.captureButton}
           onPress={takePicture}
           disabled={capturing}
