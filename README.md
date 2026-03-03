@@ -27,6 +27,16 @@ We believe campus life should be interactive and rewarding. This app addresses l
 
 ## Features
 
+## Sprint 1
+### Contributions
+Nate: "Research and set up backend for base for project, photo storage, and txst authentication"
+*Jira task: Nate- Research Supabase and backend.
+  * BA-105, Bitbucket
+*Jira task: Nate- Create Supbase project in Supabase Dashboard
+  * BA-90, Bitbucket
+*Jira task: Nate- Add Txstate ID Authentication and Create photos table in Supabase with columns (id, user_id, event_id, image_url, timestamp, coordinates)
+  * BA-97, Bitbucket
+
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
