@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
+import UserContext from '../../context/UserContext';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
+  const { currentPoints } = useContext(UserContext);
+  const { allTimePoints } = useContext(UserContext);
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <SnapchatTopBar />
@@ -13,7 +17,7 @@ export default function ProfileScreen() {
         <Text style={styles.label}>My Profile</Text>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>@bobcat_hunter</Text>
-          <Text style={styles.cardText}>Level 9 • 1,350 XP • 15 badges earned</Text>
+          <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
         </View>
       </View>
     </SafeAreaView>
