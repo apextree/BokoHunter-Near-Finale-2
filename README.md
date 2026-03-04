@@ -73,18 +73,18 @@ Anubhav: Developed the full camera feature including live preview, photo capture
 
 ### Zunain: Initialized the expo/react application, added a demo version of campus map, added event markers, and custom styling.
 
-1. BA-12: Initialize the Expo/React Native app and create the UI for the application and add tabs
-Link: https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9
+1. Jira Task : Initialize the Expo/React Native app and create the UI for the application and add tabs
+[BA-12](https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9)
 
 
-2. BA-110: Create heatmap data model and mock UI screen
-Link: https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9
+2. Jira Task : Create heatmap data model and mock UI screen
+Link: [BA-110](https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9)
 
-3. BA-14: Add custom styling to the map for events
-Link: https://cs3398-europa-s26.atlassian.net/browse/BA-14?atlOrigin=eyJpIjoiN2E5ZjIzZmM3MDBmNGUzMDk0ZjU3MTAxMjdhMDRmNDciLCJwIjoiaiJ9
+3. Jira Task : Add custom styling to the map for events
+[BA-14](https://cs3398-europa-s26.atlassian.net/browse/BA-14?atlOrigin=eyJpIjoiN2E5ZjIzZmM3MDBmNGUzMDk0ZjU3MTAxMjdhMDRmNDciLCJwIjoiaiJ9)
 
-4. BA-13: Create file structure for map files and lock mock map data file and add dummy map to the app.
-Link: https://cs3398-europa-s26.atlassian.net/browse/BA-13?atlOrigin=eyJpIjoiODdhNTA0NDdhYWI1NDNkMGE5ZjNkNzg0MTI3N2UxNmUiLCJwIjoiaiJ9
+4. Jira Task: Create file structure for map files and lock mock map data file and add dummy map to the app.
+[BA-13](https://cs3398-europa-s26.atlassian.net/browse/BA-13?atlOrigin=eyJpIjoiODdhNTA0NDdhYWI1NDNkMGE5ZjNkNzg0MTI3N2UxNmUiLCJwIjoiaiJ9)
 
 
 ## Next Steps for Sprint 2
