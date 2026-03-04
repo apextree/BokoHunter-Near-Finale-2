@@ -66,6 +66,11 @@ Nate: Further expand backend database for geo location and other features. Creat
 * **Auth Integration:** Link the Expo push tokens to actual `userIds` once the Supabase Auth module is finalized.
 * **Deep Linking:** Update the notification router to parse `photoId` data to open the Map at specific pin locations.
 
+Tim:  
+- Work on UI for past and current events.  
+- Work on logic for adding current events to the server
+- Add more properties to events (such as the type of event).
+
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
