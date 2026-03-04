@@ -37,11 +37,26 @@ Nate: "Research and set up backend for base for project, photo storage, and txst
 3.Jira task: Nate- Add Txstate ID Authentication and Create photos table in Supabase with columns (id, user_id, event_id, image_url, timestamp, coordinates)
 [BA-97](https://cs3398-europa-s26.atlassian.net/browse/BA-97?atlOrigin=eyJpIjoiNmFhNGEyZGY5MTJkNGE2NzhiYWI1NmRiNDlmZGE5ZTkiLCJwIjoiaiJ9)
 
+#### **Nojan Devkota**: "Integrated end-to-end notification infrastructure, including Firebase configuration, hardware permissions, background routing, and automated unit testing."
 
+* **Jira Task: BA-61 - Configure firebase cloud messaging**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-61?atlOrigin=eyJpIjoiOWQwNDdiZGMzMDlhNGIxZWE3YTAyY2VmYWY0NzNkYjkiLCJwIjoiaiJ9) | [Bitbucket Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/3b0cb9c8c98a8e68b5adb495154a3ba0df9fc743)
+* **Jira Task: BA-62 - Implement frontend notification permissions**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-62?atlOrigin=eyJpIjoiY2YzOGI2OTRmZWZjNDZlY2IxMTRiNjYyYTk0NzA4ODEiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/14282be209f2760e7a335092e88986055f94d47a)
+* **Jira Task: BA-65 - Unit test notification payload and lifecycle**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-65?atlOrigin=eyJpIjoiZjU0MDE4ZDBjYWQzNDQ4NDhjNzU5ZTM0YzFmZDQzYWIiLCJwIjoiaiJ9) | [Bitbucket Pull Request #7](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/7)
+* **Jira Task: BA-66 - Design push notification payload and routing**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-66?atlOrigin=eyJpIjoiY2NjM2ZhNmJlNjhiNDJiZWE2N2ZmM2E2NTRiZDM3NGIiLCJwIjoiaiJ9) | [Bitbucket Pull Request #3](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/3)
+* **Jira Task: BA-67 - Persist expo push tokens in backend**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-67?atlOrigin=eyJpIjoiNGRmYWI5Y2FiYTQzNDZmMzhhMTE4MDllMTMxYjAwYmIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/%7B%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/dc007cf7c433e8ed8f9e5e392b010398e227164b)
 
 ## Next Steps for Sprint 2
 
 Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
+
+#### **Nojan**:
+* **Auth Integration:** Link the Expo push tokens to actual `userIds` once the Supabase Auth module is finalized.
+* **Deep Linking:** Update the notification router to parse `photoId` data to open the Map at specific pin locations.
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
