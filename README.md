@@ -70,6 +70,28 @@ Anubhav: Developed the full camera feature including live preview, photo capture
    * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-56?atlOrigin=eyJpIjoiYWMxODE4MWE4ZGFlNGUzZDllMWMxNDJmYjI4MzdhMDIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/b236aeb59f04a71a2b9536fe7f76bc9b7b976957)
 
 
+<<<<<<< Updated upstream
+=======
+
+### Zunain: Initialized the expo/react application, added a demo version of campus map, added event markers, and custom styling.
+
+1. BA-12: Initialize the Expo/React Native app and create the UI for the application and add tabs
+Link: https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9
+
+
+2. BA-110: Create heatmap data model and mock UI screen
+Link: https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9
+
+3. BA-14: Add custom styling to the map for events
+Link: https://cs3398-europa-s26.atlassian.net/browse/BA-14?atlOrigin=eyJpIjoiN2E5ZjIzZmM3MDBmNGUzMDk0ZjU3MTAxMjdhMDRmNDciLCJwIjoiaiJ9
+
+4. BA-13: Create file structure for map files and lock mock map data file and add dummy map to the app.
+Link: https://cs3398-europa-s26.atlassian.net/browse/BA-13?atlOrigin=eyJpIjoiODdhNTA0NDdhYWI1NDNkMGE5ZjNkNzg0MTI3N2UxNmUiLCJwIjoiaiJ9
+
+
+
+
+>>>>>>> Stashed changes
 ## Next Steps for Sprint 2
 
 Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
@@ -87,6 +109,26 @@ Anubhav:
 - Implement Photo Upload Flow with Title, Tags, and Description Input
 - Integrate Supabase Storage and Database for Feed Photo Uploads
 
+<<<<<<< Updated upstream
+=======
+
+### Zunain:
+
+1. Make the map functionable and integrate actual event data in the map.
+
+2. Improve the UI of the map.
+
+3. Add security algorithms for proper check-in functionality.
+
+4. Implement an algorithm for user content curation and connect map data with it.
+
+
+
+Anubhav: 
+- Implement Photo Upload Flow with Title, Tags, and Description Input
+- Integrate Supabase Storage and Database for Feed Photo Uploads
+
+>>>>>>> Stashed changes
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
