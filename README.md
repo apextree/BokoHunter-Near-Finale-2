@@ -31,11 +31,17 @@ We believe campus life should be interactive and rewarding. This app addresses l
 ### Contributions
 Nate: "Research and set up backend for base for project, photo storage, and txst authentication"
 1.Jira task: Nate- Research Supabase and backend.
-  * BA-105, Bitbucket
+[BA-105](https://cs3398-europa-s26.atlassian.net/browse/BA-105?atlOrigin=eyJpIjoiZjBjMWYwN2RkOWNkNDQwNGFkOWQzOTVmYTU2MWViMTUiLCJwIjoiaiJ9)
 2.Jira task: Nate- Create Supbase project in Supabase Dashboard
-  * BA-90, Bitbucket
+[BA-90](https://cs3398-europa-s26.atlassian.net/browse/BA-90?atlOrigin=eyJpIjoiM2NkMWE4ZTk1NDE5NDg3MDk4N2YyMTRhMjRhMTY5YjEiLCJwIjoiaiJ9)
 3.Jira task: Nate- Add Txstate ID Authentication and Create photos table in Supabase with columns (id, user_id, event_id, image_url, timestamp, coordinates)
-  * BA-97, Bitbucket
+[BA-97](https://cs3398-europa-s26.atlassian.net/browse/BA-97?atlOrigin=eyJpIjoiNmFhNGEyZGY5MTJkNGE2NzhiYWI1NmRiNDlmZGE5ZTkiLCJwIjoiaiJ9)
+
+
+
+## Next Steps for Sprint 2
+
+Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
