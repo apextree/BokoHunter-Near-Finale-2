@@ -57,6 +57,18 @@ Tim: Created data model for past events, created context for user and past event
 4. Jira task: Implement basic local persistence [BA-72](https://cs3398-europa-s26.atlassian.net/browse/BA-72?atlOrigin=eyJpIjoiNjQ3M2U4ZjRhNjI4NDRjYWI2N2U2YmRhMDdmYjYzZmEiLCJwIjoiaiJ9)  
 5. Jira task: Test Event Saving [BA-109](https://cs3398-europa-s26.atlassian.net/browse/BA-109?atlOrigin=eyJpIjoiODJkMGM3Yjc3ZTg5NDQzMGIzYzM5ZTQ0YzI2NjlhYmMiLCJwIjoiaiJ9)  
 
+Anubhav: Developed the full camera feature including live preview, photo capture with geotagging, media permissions, photo review/confirmation screen, and unit test support.
+* Jira Task: BA-52 - Implement Camera Component with Live Preview
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-51?atlOrigin=eyJpIjoiZTdmNzNhMmE2M2Q4NDZkZWFkYzU3MzVkOGRmYjllZWUiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/338d25478fca82c509154c788fc343363c60eac0)
+* Jira Task: BA-55 - Build Photo Preview and Confirmation Screen
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-55?atlOrigin=eyJpIjoiYjYwNzNmYmYyZDBiNDllY2IyYzkyZjBkZmYxY2I1YmMiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/8e421045399a7098db81cb5c8a16f9f1418ea6e7)
+* Jira Task: BA-53 - Set Up Camera Library and Permissions
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-53?atlOrigin=eyJpIjoiY2NlYjExMDFmYjVlNDllOGI2YzU5MTI5M2JhOTg2NGQiLCJwIjoiaiJ9) | [Bitbucket Pull Request #2](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/2)
+* Jira Task: BA-114 - Implement GeoTagging in Images with location permission
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-114?atlOrigin=eyJpIjoiMTMwMjQzZTZmYWM3NDdjOGIxMDBjMjhhODUxMDMzYjEiLCJwIjoiaiJ9) | [Bitbucket Pull Request #6](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/6)
+* Jira Task: BA-56 - Write Unit Tests for Camera Functionality
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-56?atlOrigin=eyJpIjoiYWMxODE4MWE4ZGFlNGUzZDllMWMxNDJmYjI4MzdhMDIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/b236aeb59f04a71a2b9536fe7f76bc9b7b976957)
+
 
 ## Next Steps for Sprint 2
 
@@ -70,6 +82,10 @@ Tim:
 - Work on UI for past and current events.  
 - Work on logic for adding current events to the server
 - Add more properties to events (such as the type of event).
+
+Anubhav: 
+- Implement Photo Upload Flow with Title, Tags, and Description Input
+- Integrate Supabase Storage and Database for Feed Photo Uploads
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
