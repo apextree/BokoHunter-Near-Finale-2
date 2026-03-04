@@ -50,6 +50,14 @@ Nate: "Research and set up backend for base for project, photo storage, and txst
 * **Jira Task: BA-67 - Persist expo push tokens in backend**
     * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-67?atlOrigin=eyJpIjoiNGRmYWI5Y2FiYTQzNDZmMzhhMTE4MDllMTMxYjAwYmIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/%7B%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/dc007cf7c433e8ed8f9e5e392b010398e227164b)
 
+Tim: Created data model for past events, created context for user and past event data, and implemented local persistence  
+1. Jira task: Define Event data model [BA-69](https://cs3398-europa-s26.atlassian.net/browse/BA-69?atlOrigin=eyJpIjoiYmI1YmViM2NlM2U3NGZjM2JhZDlhNGExMmQ5YzBjMzgiLCJwIjoiaiJ9)  
+2. Jira task: Create point variables and implement logic [BA-70](https://cs3398-europa-s26.atlassian.net/browse/BA-70?atlOrigin=eyJpIjoiNWEyZjE2ZDljOTAxNDk1ZGJhMDRjYjg3M2FlYjkyZWYiLCJwIjoiaiJ9)  
+3. Jira task: Build function for saving events [BA-71](https://cs3398-europa-s26.atlassian.net/browse/BA-71?atlOrigin=eyJpIjoiYzA3MWFlYmRhYWIwNGVhNGIxNzljZjg0MDBiOTE5MTMiLCJwIjoiaiJ9)  
+4. Jira task: Implement basic local persistence [BA-72](https://cs3398-europa-s26.atlassian.net/browse/BA-72?atlOrigin=eyJpIjoiNjQ3M2U4ZjRhNjI4NDRjYWI2N2U2YmRhMDdmYjYzZmEiLCJwIjoiaiJ9)  
+5. Jira task: Test Event Saving [BA-109](https://cs3398-europa-s26.atlassian.net/browse/BA-109?atlOrigin=eyJpIjoiODJkMGM3Yjc3ZTg5NDQzMGIzYzM5ZTQ0YzI2NjlhYmMiLCJwIjoiaiJ9)  
+
+
 ## Next Steps for Sprint 2
 
 Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
