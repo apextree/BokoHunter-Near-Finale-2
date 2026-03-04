@@ -70,8 +70,6 @@ Anubhav: Developed the full camera feature including live preview, photo capture
    * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-56?atlOrigin=eyJpIjoiYWMxODE4MWE4ZGFlNGUzZDllMWMxNDJmYjI4MzdhMDIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/b236aeb59f04a71a2b9536fe7f76bc9b7b976957)
 
 
-<<<<<<< Updated upstream
-=======
 
 ### Zunain: Initialized the expo/react application, added a demo version of campus map, added event markers, and custom styling.
 
@@ -89,9 +87,6 @@ Link: https://cs3398-europa-s26.atlassian.net/browse/BA-14?atlOrigin=eyJpIjoiN2E
 Link: https://cs3398-europa-s26.atlassian.net/browse/BA-13?atlOrigin=eyJpIjoiODdhNTA0NDdhYWI1NDNkMGE5ZjNkNzg0MTI3N2UxNmUiLCJwIjoiaiJ9
 
 
-
-
->>>>>>> Stashed changes
 ## Next Steps for Sprint 2
 
 Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
@@ -109,8 +104,7 @@ Anubhav:
 - Implement Photo Upload Flow with Title, Tags, and Description Input
 - Integrate Supabase Storage and Database for Feed Photo Uploads
 
-<<<<<<< Updated upstream
-=======
+
 
 ### Zunain:
 
@@ -128,7 +122,6 @@ Anubhav:
 - Implement Photo Upload Flow with Title, Tags, and Description Input
 - Integrate Supabase Storage and Database for Feed Photo Uploads
 
->>>>>>> Stashed changes
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
