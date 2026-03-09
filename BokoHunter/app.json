@@ -3,6 +3,16 @@
     "name": "BokoHunter",
     "slug": "bokohunter",
     "version": "1.0.0",
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "BokoHunter needs your location to geotag photos.",
+          "locationWhenInUsePermission": "BokoHunter needs your location to geotag photos."
+        }
+      ]
+    ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,7 +21,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -26,6 +38,12 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "375d0d0d-9b92-4cad-9c2c-8202236e50c2"
+      }
+    },
+    "owner": "nojan-devkota"
   }
 }

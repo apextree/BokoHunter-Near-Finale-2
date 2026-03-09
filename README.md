@@ -27,6 +27,101 @@ We believe campus life should be interactive and rewarding. This app addresses l
 
 ## Features
 
+## Sprint 1
+### Contributions
+Nate: "Research and set up backend for base for project, photo storage, and txst authentication"
+1.Jira task: Nate- Research Supabase and backend.
+[BA-105](https://cs3398-europa-s26.atlassian.net/browse/BA-105?atlOrigin=eyJpIjoiZjBjMWYwN2RkOWNkNDQwNGFkOWQzOTVmYTU2MWViMTUiLCJwIjoiaiJ9)
+2.Jira task: Nate- Create Supbase project in Supabase Dashboard
+[BA-90](https://cs3398-europa-s26.atlassian.net/browse/BA-90?atlOrigin=eyJpIjoiM2NkMWE4ZTk1NDE5NDg3MDk4N2YyMTRhMjRhMTY5YjEiLCJwIjoiaiJ9)
+3.Jira task: Nate- Add Txstate ID Authentication and Create photos table in Supabase with columns (id, user_id, event_id, image_url, timestamp, coordinates)
+[BA-97](https://cs3398-europa-s26.atlassian.net/browse/BA-97?atlOrigin=eyJpIjoiNmFhNGEyZGY5MTJkNGE2NzhiYWI1NmRiNDlmZGE5ZTkiLCJwIjoiaiJ9)
+
+#### **Nojan Devkota**: "Integrated end-to-end notification infrastructure, including Firebase configuration, hardware permissions, background routing, and automated unit testing."
+
+* **Jira Task: BA-61 - Configure firebase cloud messaging**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-61?atlOrigin=eyJpIjoiOWQwNDdiZGMzMDlhNGIxZWE3YTAyY2VmYWY0NzNkYjkiLCJwIjoiaiJ9) | [Bitbucket Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/3b0cb9c8c98a8e68b5adb495154a3ba0df9fc743)
+* **Jira Task: BA-62 - Implement frontend notification permissions**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-62?atlOrigin=eyJpIjoiY2YzOGI2OTRmZWZjNDZlY2IxMTRiNjYyYTk0NzA4ODEiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/14282be209f2760e7a335092e88986055f94d47a)
+* **Jira Task: BA-65 - Unit test notification payload and lifecycle**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-65?atlOrigin=eyJpIjoiZjU0MDE4ZDBjYWQzNDQ4NDhjNzU5ZTM0YzFmZDQzYWIiLCJwIjoiaiJ9) | [Bitbucket Pull Request #7](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/7)
+* **Jira Task: BA-66 - Design push notification payload and routing**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-66?atlOrigin=eyJpIjoiY2NjM2ZhNmJlNjhiNDJiZWE2N2ZmM2E2NTRiZDM3NGIiLCJwIjoiaiJ9) | [Bitbucket Pull Request #3](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/3)
+* **Jira Task: BA-67 - Persist expo push tokens in backend**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-67?atlOrigin=eyJpIjoiNGRmYWI5Y2FiYTQzNDZmMzhhMTE4MDllMTMxYjAwYmIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/%7B%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/dc007cf7c433e8ed8f9e5e392b010398e227164b)
+
+Tim: Created data model for past events, created context for user and past event data, and implemented local persistence  
+1. Jira task: Define Event data model [BA-69](https://cs3398-europa-s26.atlassian.net/browse/BA-69?atlOrigin=eyJpIjoiYmI1YmViM2NlM2U3NGZjM2JhZDlhNGExMmQ5YzBjMzgiLCJwIjoiaiJ9)  
+2. Jira task: Create point variables and implement logic [BA-70](https://cs3398-europa-s26.atlassian.net/browse/BA-70?atlOrigin=eyJpIjoiNWEyZjE2ZDljOTAxNDk1ZGJhMDRjYjg3M2FlYjkyZWYiLCJwIjoiaiJ9)  
+3. Jira task: Build function for saving events [BA-71](https://cs3398-europa-s26.atlassian.net/browse/BA-71?atlOrigin=eyJpIjoiYzA3MWFlYmRhYWIwNGVhNGIxNzljZjg0MDBiOTE5MTMiLCJwIjoiaiJ9)  
+4. Jira task: Implement basic local persistence [BA-72](https://cs3398-europa-s26.atlassian.net/browse/BA-72?atlOrigin=eyJpIjoiNjQ3M2U4ZjRhNjI4NDRjYWI2N2U2YmRhMDdmYjYzZmEiLCJwIjoiaiJ9)  
+5. Jira task: Test Event Saving [BA-109](https://cs3398-europa-s26.atlassian.net/browse/BA-109?atlOrigin=eyJpIjoiODJkMGM3Yjc3ZTg5NDQzMGIzYzM5ZTQ0YzI2NjlhYmMiLCJwIjoiaiJ9)  
+
+Anubhav: Developed the full camera feature including live preview, photo capture with geotagging, media permissions, photo review/confirmation screen, and unit test support.
+* Jira Task: BA-52 - Implement Camera Component with Live Preview
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-51?atlOrigin=eyJpIjoiZTdmNzNhMmE2M2Q4NDZkZWFkYzU3MzVkOGRmYjllZWUiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/338d25478fca82c509154c788fc343363c60eac0)
+* Jira Task: BA-55 - Build Photo Preview and Confirmation Screen
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-55?atlOrigin=eyJpIjoiYjYwNzNmYmYyZDBiNDllY2IyYzkyZjBkZmYxY2I1YmMiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/8e421045399a7098db81cb5c8a16f9f1418ea6e7)
+* Jira Task: BA-53 - Set Up Camera Library and Permissions
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-53?atlOrigin=eyJpIjoiY2NlYjExMDFmYjVlNDllOGI2YzU5MTI5M2JhOTg2NGQiLCJwIjoiaiJ9) | [Bitbucket Pull Request #2](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/2)
+* Jira Task: BA-114 - Implement GeoTagging in Images with location permission
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-114?atlOrigin=eyJpIjoiMTMwMjQzZTZmYWM3NDdjOGIxMDBjMjhhODUxMDMzYjEiLCJwIjoiaiJ9) | [Bitbucket Pull Request #6](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/6)
+* Jira Task: BA-56 - Write Unit Tests for Camera Functionality
+   * [Jira Ticket](https://cs3398-europa-s26.atlassian.net/browse/BA-56?atlOrigin=eyJpIjoiYWMxODE4MWE4ZGFlNGUzZDllMWMxNDJmYjI4MzdhMDIiLCJwIjoiaiJ9) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/b236aeb59f04a71a2b9536fe7f76bc9b7b976957)
+
+
+
+### Zunain: Initialized the expo/react application, added a demo version of campus map, added event markers, and custom styling.
+
+1. Jira Task : Initialize the Expo/React Native app and create the UI for the application and add tabs
+[BA-12](https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9)
+
+
+2. Jira Task : Create heatmap data model and mock UI screen
+Link: [BA-110](https://cs3398-europa-s26.atlassian.net/browse/BA-110?atlOrigin=eyJpIjoiMDE3OTYwMWM0ZWIzNDIwMThiOWE2MTZkZmI4ZjM2NjkiLCJwIjoiaiJ9)
+
+3. Jira Task : Add custom styling to the map for events
+[BA-14](https://cs3398-europa-s26.atlassian.net/browse/BA-14?atlOrigin=eyJpIjoiN2E5ZjIzZmM3MDBmNGUzMDk0ZjU3MTAxMjdhMDRmNDciLCJwIjoiaiJ9)
+
+4. Jira Task: Create file structure for map files and lock mock map data file and add dummy map to the app.
+[BA-13](https://cs3398-europa-s26.atlassian.net/browse/BA-13?atlOrigin=eyJpIjoiODdhNTA0NDdhYWI1NDNkMGE5ZjNkNzg0MTI3N2UxNmUiLCJwIjoiaiJ9)
+
+
+## Next Steps for Sprint 2
+
+Nate: Further expand backend database for geo location and other features. Create UI for txstate login to go with backend verification. 
+
+#### **Nojan**:
+* **Auth Integration:** Link the Expo push tokens to actual `userIds` once the Supabase Auth module is finalized.
+* **Deep Linking:** Update the notification router to parse `photoId` data to open the Map at specific pin locations.
+
+Tim:  
+- Work on UI for past and current events.  
+- Work on logic for adding current events to the server
+- Add more properties to events (such as the type of event).
+
+Anubhav: 
+- Implement Photo Upload Flow with Title, Tags, and Description Input
+- Integrate Supabase Storage and Database for Feed Photo Uploads
+
+
+
+### Zunain:
+
+1. Make the map functionable and integrate actual event data in the map.
+
+2. Improve the UI of the map.
+
+3. Add security algorithms for proper check-in functionality.
+
+4. Implement an algorithm for user content curation and connect map data with it.
+
+
+
+Anubhav: 
+- Implement Photo Upload Flow with Title, Tags, and Description Input
+- Integrate Supabase Storage and Database for Feed Photo Uploads
+
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
@@ -104,6 +199,11 @@ npm -v
 
 ```bash
 npm install
+```
+
+Note: If you are having trouble running the app because of expo-notifications, please install it with the following command:
+```bash
+npx expo install expo-notifications
 ```
 
 ### 4) Start the Expo development server

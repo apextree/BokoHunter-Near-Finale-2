@@ -1,50 +1,121 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useMemo, useState } from 'react';
+import MapView, { Heatmap, Marker } from 'react-native-maps';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
-
+import { useMapEvents } from './hooks/useMapEvents';
+import SelectedEventCard from './components/SelectedEventCard';
+import MapLegend from './components/MapLegend';
+import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function MapScreen() {
+  const events = useMapEvents();
+  const [selectedEventId, setSelectedEventId] = useState(null);
+  const [showHeatmap, setShowHeatmap] = useState(true);
+  const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
+
+  const selectedEvent = useMemo(
+    () => events.find((event) => event.id === selectedEventId) ?? null,
+    [events, selectedEventId]
+  );
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <StatusBar style="light" />
       <SnapchatTopBar />
+
       <View style={styles.mapPanel}>
-        <Text style={styles.label}>Campus Map (default home)</Text>
-        <View style={styles.mapPlaceholder}>
-          <Ionicons name="map" size={42} color={colors.maroon} />
-          <Text style={styles.mapTitle}>Texas State Campus Activity Map</Text>
-          <Text style={styles.mapSubtitle}>Pins show live events, quests, and check-in spots.</Text>
+        <View style={styles.mapHeaderRow}>
+          <Text style={styles.label}>Campus Map (mock)</Text>
+          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
+            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
+            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
+          </TouchableOpacity>
         </View>
-      </View>
+
+  <MapView
+    style={styles.map}
+    initialRegion={{
+      latitude: 29.8883,
+      longitude: -97.9384,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01,
+    }}
+    onPress={() => setSelectedEventId(null)}
+  >
+
+    {showHeatmap && Platform.OS === 'android' && (
+            <Heatmap
+              points={heatPoints}
+              radius={36}
+              opacity={0.65}
+              gradient={{
+                colors: ['#D9EEF7', '#88D4F2', '#C9A227', '#E47A33', '#A21517'],
+                startPoints: [0.05, 0.25, 0.45, 0.65, 0.9],
+                colorMapSize: 256,
+              }}
+            />
+          )}
+    {events.map((event) => (
+      <Marker
+        key={String(event.id)}
+        coordinate={{ latitude: event.lat, longitude: event.lng }}
+        title={event.title}
+        description={event.type}
+        pinColor={
+          event.id === selectedEventId
+            ? colors.gold
+            : getMarkerColorByType(event.type)
+        }
+        onPress={() => setSelectedEventId(event.id)}
+      />
+    ))}
+  </MapView>
+
+  {/* overlay legend OUTSIDE MapView */}
+  <MapLegend />
+  <SelectedEventCard event={selectedEvent} />
+</View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   screenContainer: { flex: 1, backgroundColor: colors.cloud },
-  mapPanel: { flex: 1, padding: 16 },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
-  mapPlaceholder: {
-    backgroundColor: colors.white,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 28,
-    marginTop: 12,
-    minHeight: 260,
+  mapPanel: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 0,
   },
-    mapTitle: {
-    marginTop: 8,
+  label: {
     color: colors.maroon,
-    fontWeight: '700',
-    fontSize: 20,
-    textAlign: 'center',
+    fontSize: 22,
+    fontWeight: '800',
+    marginBottom: 10,
   },
-  mapSubtitle: { marginTop: 8, color: colors.slate, textAlign: 'center', lineHeight: 20 },
+  map: {
+    flex: 1,
+    borderRadius: 16,
+  },
+  heatToggle: {
+    backgroundColor: colors.maroon,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  heatToggleText: { color: colors.white, fontSize: 12, fontWeight: '700' },
+  mapView: { flex: 1, borderRadius: 16 },
+  selectedCard: { backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E7DFCC' },
+  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
+  cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
+  cardText: { marginTop: 6, color: colors.slate },
 });
+
