@@ -42,8 +42,8 @@ export default function MapScreen() {
     initialRegion={{
       latitude: 29.8883,
       longitude: -97.9384,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
+      latitudeDelta: 0.005,
+      longitudeDelta: 0.005,
     }}
     onPress={() => setSelectedEventId(null)}
   >
