@@ -16,7 +16,31 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 
+const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event'];
+const SCREEN_HEIGHT = Dimensions.get('window').height;
+
 export default function CreatePostScreen() {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const { photoUri } = route.params;
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [selectedTags, setSelectedTags] = useState([]);
+
+  function toggleTag(tag) {
+    setSelectedTags(prev =>
+      prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag],
+    );
+  }
+
+  const canSubmit = title.trim().length > 0;
+
+  function handleShare() {
+    console.log({ title, description, tags: selectedTags, photoUri });
+    navigation.goBack();
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
