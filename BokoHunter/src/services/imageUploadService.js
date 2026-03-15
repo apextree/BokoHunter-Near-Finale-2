@@ -29,7 +29,11 @@ export async function uploadImage(uri) {
       return { success: false, error: uploadError.message };
     }
 
-    return { success: true, filePath };
+    const { data: urlData } = supabase.storage
+    .from(BUCKET_NAME)
+    .getPublicUrl(filePath);
+    
+    return { success: true, publicUrl: urlData.publicUrl };
   } catch (error) {
     return { success: false, error: error.message };
   }
