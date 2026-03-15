@@ -11,3 +11,26 @@ async function uriToBlob(uri) {
   const response = await fetch(uri);
   return await response.blob();
 }
+
+export async function uploadImage(uri) {
+  try {
+    const blob = await uriToBlob(uri);
+    const fileName = generateFileName('jpg');
+    const filePath = `uploads/${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(filePath, blob, {
+        contentType: 'image/jpeg',
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return { success: false, error: uploadError.message };
+    }
+
+    return { success: true, filePath };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+}
