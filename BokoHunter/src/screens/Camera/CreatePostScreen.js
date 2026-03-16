@@ -25,6 +25,7 @@ export default function CreatePostScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { photoUri } = route.params;
+  const { addPost } = usePosts();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
