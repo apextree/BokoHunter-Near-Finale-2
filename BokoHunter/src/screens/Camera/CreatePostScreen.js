@@ -15,6 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
+import { usePosts } from '../../context/PostContext';
+
 
 const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event'];
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -37,8 +39,16 @@ export default function CreatePostScreen() {
   const canSubmit = title.trim().length > 0;
 
   function handleShare() {
-    console.log({ title, description, tags: selectedTags, photoUri });
-    navigation.goBack();
+    const post = {
+      imageUri: photoUri,
+      title: title.trim(),
+      description: description.trim(),
+      tags: selectedTags,
+      studentName: 'You',
+    };
+    console.log(post);
+    addPost(post);
+    navigation.getParent()?.navigate('Feed');
   }
 
   return (
