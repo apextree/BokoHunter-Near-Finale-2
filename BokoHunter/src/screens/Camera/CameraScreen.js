@@ -124,7 +124,9 @@ export default function CameraScreen() {
   }
 
   function handleOkay() {
-    navigation.navigate('CreatePost', { photoUri: capturedPhoto.uri });
+    setCapturedPhoto(null);
+    setPhotoLocation(null);
+    navigation.navigate('Map');
   }
 
   if (capturedPhoto) {

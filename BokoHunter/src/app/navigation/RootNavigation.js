@@ -1,28 +1,16 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Entypo, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import FeedScreen from '../../screens/Feed/FeedScreen';
 import RewardsScreen from '../../screens/Rewards/RewardsScreen';
 import MapScreen from '../../screens/Map/MapScreen';
 import CameraScreen from '../../screens/Camera/CameraScreen';
-import CreatePostScreen from '../../screens/Camera/CreatePostScreen';
 import NotificationsScreen from '../../screens/Notifications/NotificationsScreen';
 import ProfileScreen from '../../screens/Profile/ProfileScreen';
 import { colors } from '../../theme/colors';
 
 const Tab = createBottomTabNavigator();
-const CameraStack = createNativeStackNavigator();
-
-function CameraStackNavigator() {
-  return (
-    <CameraStack.Navigator screenOptions={{ headerShown: false }}>
-      <CameraStack.Screen name="CameraMain" component={CameraScreen} />
-      <CameraStack.Screen name="CreatePost" component={CreatePostScreen} />
-    </CameraStack.Navigator>
-  );
-}
 
 export default function RootNavigator() {
   return (
@@ -50,7 +38,7 @@ export default function RootNavigator() {
    >
       <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Rewards" component={RewardsScreen} />
-      <Tab.Screen name="Camera" component={CameraStackNavigator} />
+      <Tab.Screen name="Camera" component={CameraScreen} />
       <Tab.Screen name="Map" component={MapScreen} />
       <Tab.Screen name="Alerts" component={NotificationsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
