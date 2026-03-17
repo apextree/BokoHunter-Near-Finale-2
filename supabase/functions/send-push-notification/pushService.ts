@@ -62,3 +62,26 @@ function buildMessages(
     channelId: "alerts", // Android channel in NotificationService.js
   }));
 }
+
+/**
+ * Sends a single batch of messages to the Expo Push API.
+ */
+async function sendBatch(messages: ExpoPushMessage[]): Promise<ExpoPushTicket[]> {
+  const response = await fetch(EXPO_PUSH_URL, {
+    method: "POST",
+    headers: {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(messages),
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Expo Push API returned ${response.status}: ${text}`);
+  }
+
+  const result = await response.json();
+  return result.data as ExpoPushTicket[];
+}
