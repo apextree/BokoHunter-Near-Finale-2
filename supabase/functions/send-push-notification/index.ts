@@ -42,4 +42,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const { title, body, data, targetUserIds } = validation.payload;
+
+    // ── 2. Fetch tokens ───────────────────────────────────────────
+    const tokens = targetUserIds
+      ? await getTokensByUserIds(targetUserIds)
+       : await getAllTokens();
+
+    if (tokens.length === 0) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "No users with push tokens found. Zero notifications sent.",
+          ticketCount: 0,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
 });
