@@ -56,5 +56,23 @@ export async function getTokensByUserIds(userIds: string[]): Promise<string[]> {
     .filter((token) => token.length > 0);
 }
 
+/**
+ * Fetches ALL Expo push tokens from the profiles table (broadcast mode).
+ * Filters out rows where expo_push_token is null/empty.
+ */
+export async function getAllTokens(): Promise<string[]> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, expo_push_token")
+    .not("expo_push_token", "is", null);
+
+  if (error) {
+    throw new Error(`Failed to fetch tokens: ${error.message}`);
+  }
+
   return (data as ProfileRow[])
+    .map((row) => row.expo_push_token)
+    .filter((token) => token.length > 0);
 }
