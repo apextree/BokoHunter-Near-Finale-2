@@ -59,4 +59,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
+    // ── 3. Send notifications ─────────────────────────────────────
+    const result = await sendPushNotifications(tokens, title, body, data);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: `Dispatched ${result.ticketCount} notification(s).`,
+        ticketCount: result.ticketCount,
+        tickets: result.tickets,
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  } catch (err) {
+    console.error("[send-push-notification] Unhandled error:", err);
+
+    const message = err instanceof Error ? err.message : "Internal server error";
+    return new Response(
+      JSON.stringify({ error: message }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
+  }
 });
