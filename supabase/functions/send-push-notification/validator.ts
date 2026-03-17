@@ -53,4 +53,14 @@ export function validateRequest(body: unknown): ValidationResult {
       return { valid: false, error: "Every item in 'targetUserIds' must be a string." };
     }
   }
+
+  return {
+    valid: true,
+    payload: {
+      title: (title as string).trim(),
+      body: (notifBody as string).trim(),
+      data: data as Record<string, unknown> | undefined,
+      targetUserIds: targetUserIds as string[] | undefined,
+    },
+  };
 }
