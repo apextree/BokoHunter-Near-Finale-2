@@ -18,3 +18,27 @@ export interface ValidationResult {
   error?: string;
   payload?: PushNotificationRequest;
 }
+
+/**
+ * Validates the raw request body and returns a typed payload or an error.
+ */
+export function validateRequest(body: unknown): ValidationResult {
+  if (!body || typeof body !== "object") {
+    return { valid: false, error: "Request body must be a JSON object." };
+  }
+
+  const { title, body: notifBody, data, targetUserIds } =
+    body as Record<string, unknown>;
+
+  if (!title || typeof title !== "string" || title.trim().length === 0) {
+    return { valid: false, error: "'title' is required and must be a non-empty string." };
+  }
+
+  if (!notifBody || typeof notifBody !== "string" || notifBody.trim().length === 0) {
+    return { valid: false, error: "'body' is required and must be a non-empty string." };
+  }
+
+  if (data !== undefined && (typeof data !== "object" || Array.isArray(data))) {
+    return { valid: false, error: "'data' must be a JSON object if provided." };
+  }
+}
