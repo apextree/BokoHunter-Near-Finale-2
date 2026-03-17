@@ -32,3 +32,33 @@ export interface PushResult {
   ticketCount: number;
   tickets: ExpoPushTicket[];
 }
+
+/**
+ * Splits an array into chunks of the given size.
+ */
+function chunk<T>(arr: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < arr.length; i += size) {
+    chunks.push(arr.slice(i, i + size));
+  }
+  return chunks;
+}
+
+/**
+ * Builds Expo push messages from tokens and notification content.
+ */
+function buildMessages(
+  tokens: string[],
+  title: string,
+  body: string,
+  data?: Record<string, unknown>
+): ExpoPushMessage[] {
+  return tokens.map((token) => ({
+    to: token,
+    title,
+    body,
+    data,
+    sound: "default" as const,
+    channelId: "alerts", // Android channel in NotificationService.js
+  }));
+}
