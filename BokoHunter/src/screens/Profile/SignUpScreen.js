@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { Ionicons } from '@expo/vector-icons';
@@ -57,7 +57,21 @@ export default function SignUpScreen() {
           secureTextEntry
         />
 
-      </ScrollView>
+        <TouchableOpacity
+            style={{
+            backgroundColor: colors.gold,
+            paddingVertical: 14,
+            borderRadius: 52,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginTop: 8,
+        }}
+>
+  <Text style={{ color: colors.maroon, fontWeight: '800' }}>
+    Create Account
+  </Text>
+</TouchableOpacity>
+    </ScrollView>
     </SafeAreaView>
   );
 }
