@@ -4,12 +4,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { Ionicons } from '@expo/vector-icons';
 import FloatingInput from './FloatingInput';
+import { isValidTxStateEmail } from '../../../supabase';
 
 export default function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+const validate = () => {
+  if (!email.trim()) {
+    console.log('error: email is empty');
+    return false;
+  }
+  if (!isValidTxStateEmail(email.trim().toLowerCase())) {
+    console.log('error: invalid email domain');
+    return false;
+  }
+  console.log('email valid!');
+  return true;
+};
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud }}>
@@ -58,6 +72,7 @@ export default function SignUpScreen() {
         />
 
         <TouchableOpacity
+            onPress={validate}
             style={{
             backgroundColor: colors.gold,
             paddingVertical: 14,
