@@ -85,3 +85,29 @@ async function sendBatch(messages: ExpoPushMessage[]): Promise<ExpoPushTicket[]>
   const result = await response.json();
   return result.data as ExpoPushTicket[];
 }
+
+/**
+ * Sends push notifications to all provided tokens, automatically
+ * batching into chunks of 100 per Expo's recommendation.
+ */
+export async function sendPushNotifications(
+  tokens: string[],
+  title: string,
+  body: string,
+  data?: Record<string, unknown>
+): Promise<PushResult> {
+  const messages = buildMessages(tokens, title, body, data);
+  const batches = chunk(messages, BATCH_SIZE);
+
+  const allTickets: ExpoPushTicket[] = [];
+
+  for (const batch of batches) {
+    const tickets = await sendBatch(batch);
+    allTickets.push(...tickets);
+  }
+
+  return {
+    ticketCount: allTickets.length,
+    tickets: allTickets,
+  };
+}
