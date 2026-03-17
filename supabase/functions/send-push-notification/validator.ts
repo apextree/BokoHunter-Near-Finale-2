@@ -41,4 +41,16 @@ export function validateRequest(body: unknown): ValidationResult {
   if (data !== undefined && (typeof data !== "object" || Array.isArray(data))) {
     return { valid: false, error: "'data' must be a JSON object if provided." };
   }
+
+  if (targetUserIds !== undefined) {
+    if (!Array.isArray(targetUserIds)) {
+      return { valid: false, error: "'targetUserIds' must be an array if provided." };
+    }
+    if (targetUserIds.length === 0) {
+      return { valid: false, error: "'targetUserIds' must not be empty if provided." };
+    }
+    if (!targetUserIds.every((id: unknown) => typeof id === "string")) {
+      return { valid: false, error: "Every item in 'targetUserIds' must be a string." };
+    }
+  }
 }
