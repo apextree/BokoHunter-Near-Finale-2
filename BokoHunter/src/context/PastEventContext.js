@@ -16,6 +16,7 @@ export const PastEventProvider = ({ children }) => {
         const json = await AsyncStorage.getItem(STORAGE_KEY);
         if (json) {
           setPastEvents(JSON.parse(json));
+          console.log('Successfully loaded past events');
         }
       } catch (e) {
         console.warn('Failed to load past events', e);
@@ -24,6 +25,7 @@ export const PastEventProvider = ({ children }) => {
   const saveEvent = async () => {
       try {
         await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(pastEvents));
+        console.log('Successfully saved event');
       } catch (e) {
         console.warn('Failed to save event to storage', e);
       }
