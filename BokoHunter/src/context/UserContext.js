@@ -33,6 +33,7 @@ export const UserProvider = ({ children }) => {
         const data = JSON.parse(json);
         setCurrentPoints(data.currentPoints || 0);
         setAllTimePoints(data.allTimePoints || 0);
+        console.log('Successfully loaded user data');
       }
     } catch (e) {
       console.warn('Failed to load user data', e);
@@ -45,6 +46,7 @@ export const UserProvider = ({ children }) => {
         currentPoints,
         allTimePoints
       }));
+      console.log('Successfully saved user data');
     } catch (e) {
       console.warn('Failed to save user data', e);
     }
