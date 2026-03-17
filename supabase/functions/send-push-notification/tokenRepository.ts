@@ -33,3 +33,28 @@ function getSupabaseAdmin(): SupabaseClient {
 
   return createClient(url, key);
 }
+
+/**
+ * Fetches Expo push tokens for specific users.
+ * Filters out rows where expo_push_token is null/empty.
+ */
+export async function getTokensByUserIds(userIds: string[]): Promise<string[]> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id, expo_push_token")
+    .in("id", userIds)
+    .not("expo_push_token", "is", null);
+
+  if (error) {
+    throw new Error(`Failed to fetch tokens: ${error.message}`);
+  }
+
+  return (data as ProfileRow[])
+    .map((row) => row.expo_push_token)
+    .filter((token) => token.length > 0);
+}
+
+  return (data as ProfileRow[])
+}
