@@ -13,3 +13,23 @@ interface ProfileRow {
   id: string;
   expo_push_token: string;
 }
+
+/**
+ * Creates a Supabase admin client using the auto-injected env vars.
+ * Uses the service-role key to bypass RLS (server-side only).
+ */
+function getSupabaseAdmin(): SupabaseClient {
+  // Production: Supabase auto-injects SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY
+  // Local dev:  CLI reserves SUPABASE_ prefix, so we fall back to SB_ variants
+  const url = Deno.env.get("SUPABASE_URL") ?? Deno.env.get("SB_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SB_SERVICE_ROLE_KEY");
+
+  if (!url || !key) {
+    throw new Error(
+      "Missing Supabase credentials. Set SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY " +
+      "(production) or SB_URL/SB_SERVICE_ROLE_KEY (local dev)."
+    );
+  }
+
+  return createClient(url, key);
+}
