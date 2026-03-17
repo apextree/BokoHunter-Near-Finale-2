@@ -21,4 +21,25 @@ Deno.serve(async (req: Request): Promise<Response> => {
     );
   }
 
+  try {
+    // ── 1. Parse & validate ───────────────────────────────────────
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON in request body." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const validation = validateRequest(rawBody);
+    if (!validation.valid || !validation.payload) {
+      return new Response(
+        JSON.stringify({ error: validation.error }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const { title, body, data, targetUserIds } = validation.payload;
 });
