@@ -11,18 +11,18 @@ export default function SignUpScreen() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [errors, setErrors] = useState({});
 
 const validate = () => {
+    const next = {};
+
   if (!email.trim()) {
-    console.log('error: email is empty');
-    return false;
+    next.email = 'Email is required.';
+  } else if (!isValidTxStateEmail(email.trim().toLowerCase())) {
+    next.email = 'Must be a @txstate.edu email.';
   }
-  if (!isValidTxStateEmail(email.trim().toLowerCase())) {
-    console.log('error: invalid email domain');
-    return false;
-  }
-  console.log('email valid!');
-  return true;
+    setErrors(next);
+  return Object.keys(next).length === 0;
 };
 
   return (
@@ -58,6 +58,11 @@ const validate = () => {
           onChangeText={setEmail}
           keyboardType="email-address"
         />
+        {!!errors.email && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.email}
+            </Text>
+)}
         <FloatingInput
           label="Password"
           value={password}
