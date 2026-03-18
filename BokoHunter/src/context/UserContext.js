@@ -47,6 +47,7 @@ export const UserProvider = ({ children }) => {
         allTimePoints
       }));
       console.log('Successfully saved user data');
+      console.log('Saved data:', { currentPoints, allTimePoints });
     } catch (e) {
       console.warn('Failed to save user data', e);
     }
