@@ -9,6 +9,7 @@ const UserContext = createContext(null);
 export const UserProvider = ({ children }) => {
   const [currentPoints, setCurrentPoints] = useState(0);
   const [allTimePoints, setAllTimePoints] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const addPoints = (points) => {
     setCurrentPoints(prev => prev + points);
@@ -34,6 +35,7 @@ export const UserProvider = ({ children }) => {
         setCurrentPoints(data.currentPoints || 0);
         setAllTimePoints(data.allTimePoints || 0);
         console.log('Successfully loaded user data');
+        setIsLoaded(true);
       }
     } catch (e) {
       console.warn('Failed to load user data', e);
@@ -41,6 +43,8 @@ export const UserProvider = ({ children }) => {
   };
 
   const saveUserData = async () => {
+    if (!isLoaded)
+      return;
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({
         currentPoints,
@@ -61,7 +65,7 @@ export const UserProvider = ({ children }) => {
   // Save user data whenever points change
   React.useEffect(() => {
     saveUserData();
-  }, [currentPoints, allTimePoints]);
+  }, [currentPoints, allTimePoints, isLoaded]);
 
   return (
     <UserContext.Provider
