@@ -18,9 +18,6 @@ export default function ProfileScreen() {
           <Text style={styles.cardTitle}>@bobcat_hunter</Text>
           <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
         </View>
-        <Button title="Add 10 pts" onPress={() => addPoints(10)} />
-        <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
-        <Button title="Reset Points" onPress={() => resetAllPoints()} />
       </View>
     </SafeAreaView>
   );
