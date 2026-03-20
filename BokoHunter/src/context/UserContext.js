@@ -27,6 +27,24 @@ export const UserProvider = ({ children }) => {
     });
   };
 
+  // Point manager
+  const updateUserPoints = async (amount) => {
+    if (!isLoaded)
+      return;
+
+    setCurrentPoints(prev => {
+      if (prev + amount < 0) {
+        console.warn('Cannot update points; would go negative');
+        return prev;
+      }
+      return prev + amount;
+    });
+    if (amount > 0) {
+      setAllTimePoints(prev => prev + amount);
+    }
+    saveUserData();
+  }
+
   const loadUserData = async () => {
     try {
       const json = await AsyncStorage.getItem(STORAGE_KEY);
