@@ -44,7 +44,7 @@ export const UserProvider = ({ children }) => {
         console.warn('Cannot update points; would go negative');
         return prev;
       }
-      return prev + amount;
+      return prev - amount;
     });
 
     saveUserData();
