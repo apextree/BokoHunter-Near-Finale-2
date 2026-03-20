@@ -108,6 +108,7 @@ export const UserProvider = ({ children }) => {
         setAllTimePoints,
         addPoints,
         subtractPoints,
+        resetAllPoints,
         loadUserData,
         saveUserData,
       }}
