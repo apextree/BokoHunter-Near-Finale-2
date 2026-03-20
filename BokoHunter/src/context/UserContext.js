@@ -31,21 +31,13 @@ export const UserProvider = ({ children }) => {
     saveUserData();
   };
 
-  const subtractPoints = (points) => {
-    setCurrentPoints(prev => {
-      const next = prev - points;
-      if (next < 0) {
-        console.warn('Cannot subtract points; would go negative');
-        return prev;
-      }
-      return next;
-    });
-  };
-
-  // Point manager
-  const updateUserPoints = async (amount) => {
+  const subtractPoints = async (amount) => {
     if (!isLoaded)
       return;
+
+    if (amount < 0) {
+      console.warn('Cannot subtract a negative value. Try addPoints function instead.')
+    }
 
     setCurrentPoints(prev => {
       if (prev + amount < 0) {
@@ -54,11 +46,9 @@ export const UserProvider = ({ children }) => {
       }
       return prev + amount;
     });
-    if (amount > 0) {
-      setAllTimePoints(prev => prev + amount);
-    }
+
     saveUserData();
-  }
+  };
 
   const loadUserData = async () => {
     try {
