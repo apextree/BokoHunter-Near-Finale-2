@@ -52,6 +52,14 @@ export const UserProvider = ({ children }) => {
     saveUserData();
   };
 
+  const resetAllPoints = async () => {
+    if (!isLoaded)
+      return;
+    setCurrentPoints(0);
+    setAllTimePoints(0);
+    saveUserData();
+  };
+
   const loadUserData = async () => {
     try {
       const json = await AsyncStorage.getItem(STORAGE_KEY);
