@@ -3,6 +3,8 @@ import { Button, View, Text, StyleSheet, ScrollView } from 'react-native';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
+import PastEventContext from '../../context/PastEventContext';
+import { createPastEvent } from '../../models/PastEvent';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function RewardsScreen() {
   const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
+  const { addEvent } = useContext(PastEventContext);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -34,6 +37,7 @@ export default function RewardsScreen() {
         <Button title="Add 10 pts" onPress={() => addPoints(10)} />
         <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
         <Button title="Reset Points" onPress={() => resetAllPoints()} />
+        <Button title='Add Dummy Event' onPress={() => addEvent(createPastEvent('Test Event', 'This is a test event', 'Test Location', 10, null))} />
       </ScrollView>
     </SafeAreaView>
   );
