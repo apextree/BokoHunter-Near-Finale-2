@@ -11,9 +11,24 @@ export const UserProvider = ({ children }) => {
   const [allTimePoints, setAllTimePoints] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  const addPoints = (points) => {
-    setCurrentPoints(prev => prev + points);
-    setAllTimePoints(prev => prev + points);
+  const addPoints = async (amount) => {
+    if (!isLoaded)
+      return;
+
+    if (amount < 0) {
+      console.warn('Cannot add a negative value. Try subtractPoints function instead.')
+    }
+
+    setCurrentPoints(prev => {
+      if (prev + amount < 0) {
+        console.warn('Cannot update points; would go negative');
+        return prev;
+      }
+      return prev + amount;
+    });
+    setAllTimePoints(prev => prev + amount);
+
+    saveUserData();
   };
 
   const subtractPoints = (points) => {
@@ -68,7 +83,6 @@ export const UserProvider = ({ children }) => {
         currentPoints,
         allTimePoints
       }));
-      console.log('Successfully saved user data');
       console.log('Saved data:', { currentPoints, allTimePoints });
     } catch (e) {
       console.warn('Failed to save user data', e);
