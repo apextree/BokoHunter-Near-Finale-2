@@ -56,6 +56,7 @@ export const PastEventProvider = ({ children }) => {
         setPastEvents,
         addEvent,
         removeEvent,
+        clearAllEvents,
       }}
     >
       {children}
