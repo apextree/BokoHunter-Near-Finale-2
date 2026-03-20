@@ -16,7 +16,8 @@ export const UserProvider = ({ children }) => {
       return;
 
     if (amount < 0) {
-      console.warn('Cannot add a negative value. Try subtractPoints function instead.')
+      console.warn('Cannot add a negative value. Try subtractPoints function instead.');
+      return;
     }
 
     setCurrentPoints(prev => {
@@ -36,7 +37,8 @@ export const UserProvider = ({ children }) => {
       return;
 
     if (amount < 0) {
-      console.warn('Cannot subtract a negative value. Try addPoints function instead.')
+      console.warn('Cannot subtract a negative value. Try addPoints function instead.');
+      return;
     }
 
     setCurrentPoints(prev => {
