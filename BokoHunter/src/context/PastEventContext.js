@@ -46,7 +46,7 @@ export const PastEventProvider = ({ children }) => {
 
   // write events back to storage whenever they change
   useEffect(() => {
-    saveEvent();
+    saveEvents();
   }, [pastEvents]);
   
   return (
