@@ -42,7 +42,7 @@ export const UserProvider = ({ children }) => {
     }
 
     setCurrentPoints(prev => {
-      if (prev + amount < 0) {
+      if (prev - amount < 0) {
         console.warn('Cannot update points; would go negative');
         return prev;
       }
