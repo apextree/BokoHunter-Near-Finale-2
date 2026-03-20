@@ -1,13 +1,16 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useContext } from 'react';
+import { Button, View, Text, StyleSheet, ScrollView } from 'react-native';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
+import UserContext from '../../context/UserContext';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 
 export default function RewardsScreen() {
+  const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <SnapchatTopBar />
@@ -21,6 +24,14 @@ export default function RewardsScreen() {
           <Text style={styles.cardTitle}>Next Badge: Bobcat Explorer</Text>
           <Text style={styles.cardText}>Visit 3 new campus locations this week.</Text>
         </View>
+        <Text style={styles.label}>My Stats</Text>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Profile: @bobcat_hunter</Text>
+          <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
+        </View>
+        <Button title="Add 10 pts" onPress={() => addPoints(10)} />
+        <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
+        <Button title="Reset Points" onPress={() => resetAllPoints()} />
       </ScrollView>
     </SafeAreaView>
   );
