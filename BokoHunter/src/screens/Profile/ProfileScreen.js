@@ -7,7 +7,7 @@ import UserContext from '../../context/UserContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  const { currentPoints, allTimePoints, addPoints } = useContext(UserContext);
+  const { currentPoints, allTimePoints, addPoints, subtractPoints } = useContext(UserContext);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -19,6 +19,7 @@ export default function ProfileScreen() {
           <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
         </View>
         <Button title="Add 10 pts" onPress={() => addPoints(10)} />
+        <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
       </View>
     </SafeAreaView>
   );
