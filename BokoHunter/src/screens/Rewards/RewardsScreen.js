@@ -33,21 +33,23 @@ export default function RewardsScreen() {
           <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
         </View>
         <Text style={styles.label}>Event History</Text>
-        <FlatList
-        data={pastEvents}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.eventItem}>
-            <View>
-              <Text style={styles.eventDesc}>{item.description}</Text>
-              <Text style={styles.eventTime}>{item.timestamp}</Text>
+        <ScrollView horizontal={true}>
+          <FlatList
+          data={pastEvents}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.eventItem}>
+              <View>
+                <Text style={styles.eventDesc}>{item.description}</Text>
+                <Text style={styles.eventTime}>{item.timestamp}</Text>
+              </View>
+              <Text style={[styles.amount, { color: item.amount > 0 ? 'green' : 'red' }]}>
+                {item.amount > 0 ? `+${item.amount}` : item.amount}
+              </Text>
             </View>
-            <Text style={[styles.amount, { color: item.amount > 0 ? 'green' : 'red' }]}>
-              {item.amount > 0 ? `+${item.amount}` : item.amount}
-            </Text>
-          </View>
-        )}
-      />
+          )}
+          />
+        </ScrollView>
         <Text style={styles.label}>Buttons for testing</Text>
         <Button title="Add 10 pts" onPress={() => addPoints(10)} />
         <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
