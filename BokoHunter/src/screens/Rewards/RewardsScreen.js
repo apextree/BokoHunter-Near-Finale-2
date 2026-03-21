@@ -33,7 +33,6 @@ export default function RewardsScreen() {
           <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
         </View>
         <Text style={styles.label}>Event History</Text>
-        // List of past events. If it looks like it isn't showing newer events, that's just because it's a flatlist.
         <FlatList
         data={pastEvents}
         keyExtractor={(item) => item.id}
