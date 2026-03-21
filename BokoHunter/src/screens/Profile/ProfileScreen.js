@@ -1,7 +1,8 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useContext } from 'react';
+import { Button, View, Text, StyleSheet, ScrollView } from 'react-native';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
+import UserContext from '../../context/UserContext';
 import SignUpScreen from './SignUpScreen';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
