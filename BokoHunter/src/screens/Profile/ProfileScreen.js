@@ -3,24 +3,12 @@ import { Button, View, Text, StyleSheet, ScrollView } from 'react-native';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
+import SignUpScreen from './SignUpScreen';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
-
-  return (
-    <SafeAreaView style={styles.screenContainer}>
-      <SnapchatTopBar />
-      <View style={styles.scrollArea}>
-        <Text style={styles.label}>My Profile</Text>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>@bobcat_hunter</Text>
-          <Text style={styles.cardText}>Level 9 • {currentPoints} Points Currently • {allTimePoints} Points All-Time • 15 badges earned</Text>
-        </View>
-      </View>
-    </SafeAreaView>
-  );
+  return <SignUpScreen />;
 }
 
 

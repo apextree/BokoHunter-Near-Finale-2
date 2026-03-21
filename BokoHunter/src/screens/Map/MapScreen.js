@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import MapView, { Heatmap, Marker } from 'react-native-maps';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -48,7 +48,7 @@ export default function MapScreen() {
     onPress={() => setSelectedEventId(null)}
   >
 
-    {showHeatmap && (
+    {showHeatmap && Platform.OS === 'android' && (
             <Heatmap
               points={heatPoints}
               radius={36}
