@@ -1,3 +1,4 @@
+// Note: Past Events are LOCAL.
 // PastEvents are the records of the user's data from events.
 // I originally just called them "events" but that was confusing with the "events" that are the actual locations and activities.
 // Eventually the parameters will just be the events themselves.
