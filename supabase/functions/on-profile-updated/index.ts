@@ -23,3 +23,27 @@ interface WebhookPayload {
   record: Record<string, unknown>;
   old_record: Record<string, unknown>;
 }
+
+Deno.serve(async (req: Request): Promise<Response> => {
+  if (req.method !== "POST") {
+    return json({ error: "Method not allowed." }, 405);
+  }
+
+  let payload: WebhookPayload;
+  try {
+    payload = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON payload." }, 400);
+  }
+
+  const { type, record, old_record } = payload;
+
+  if (type !== "UPDATE") {
+    return json({ skipped: true, reason: "Not an UPDATE event." }, 200);
+  }
+
+  const oldToken = old_record?.expo_push_token;
+  const newToken = record?.expo_push_token;
+  const userId = record?.id as string | undefined;
+
+});
