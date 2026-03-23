@@ -46,4 +46,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const newToken = record?.expo_push_token;
   const userId = record?.id as string | undefined;
 
-});
+  const isFirstTokenRegistration =
+    (oldToken === null || oldToken === undefined || oldToken === "") &&
+    typeof newToken === "string" &&
+    newToken.length > 0;
+
+  if (!isFirstTokenRegistration || !userId) {
+    return json({ skipped: true, reason: "No token transition detected." }, 200);
+  }
+
+  console.log(`[on-profile-updated] New token registered for user: ${userId}. Sending welcome notification.`);
+
