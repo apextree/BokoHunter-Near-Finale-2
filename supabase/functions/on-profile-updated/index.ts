@@ -57,3 +57,27 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   console.log(`[on-profile-updated] New token registered for user: ${userId}. Sending welcome notification.`);
 
+  try {
+    const result = await sendPushNotifications(
+      [newToken as string],
+      "Welcome to BokoHunter! 🎯",
+      "You're all set. Start hunting for spots around campus!",
+      { type: "GO_TO_EVENT" }
+    );
+
+    console.log(`[on-profile-updated] Welcome notification sent. Tickets: ${result.ticketCount}`);
+    return json({ success: true, ticketCount: result.ticketCount }, 200);
+
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("[on-profile-updated] Unhandled error:", message);
+    return json({ error: message }, 500);
+  }
+});
+
+function json(body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
