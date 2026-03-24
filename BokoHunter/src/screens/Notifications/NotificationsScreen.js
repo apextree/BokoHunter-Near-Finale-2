@@ -76,10 +76,16 @@ export default function NotificationsScreen() {
 
 
 const styles = StyleSheet.create({
-  screenContainer: { flex: 1, backgroundColor: colors.cloud },
-  scrollArea: { padding: 16, gap: 12 },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
-  card: { backgroundColor: colors.white, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E7DFCC' },
-  cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
-  cardText: { marginTop: 6, color: colors.slate, lineHeight: 20 },
+  screenContainer:  { flex: 1, backgroundColor: colors.cloud },
+  listArea:         { padding: 16, gap: 12, flexGrow: 1 },
+  label:            { color: colors.maroon, fontSize: 22, fontWeight: '800', marginBottom: 4 },
+  card:             { backgroundColor: colors.white, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E7DFCC' },
+  cardHeader:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
+  cardTitle:        { color: colors.maroon, fontWeight: '700', fontSize: 16, flex: 1, marginRight: 8 },
+  cardTime:         { color: colors.slate, fontSize: 12 },
+  cardText:         { color: colors.slate, lineHeight: 20 },
+  emptyContainer:   { flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 80 },
+  emptyIcon:        { fontSize: 40, marginBottom: 12 },
+  emptyText:        { color: colors.maroon, fontSize: 18, fontWeight: '700' },
+  emptySubText:     { color: colors.slate, fontSize: 14, marginTop: 4 },
 });
