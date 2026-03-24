@@ -27,6 +27,23 @@ function formatRelativeTime(isoString) {
   return `${Math.floor(diffHr / 24)}d ago`;
 }
 
+function NotificationCard({ item }) {
+  const handlePress = () => {
+    // Reuse the existing router strategy — same navigation as tapping the banner
+    handleNotificationTap({ notification: { request: { content: { data: item.data } } } });
+  };
+
+  return (
+    <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.75}>
+      <View style={styles.cardHeader}>
+        <Text style={styles.cardTitle}>{item.title}</Text>
+        <Text style={styles.cardTime}>{formatRelativeTime(item.receivedAt)}</Text>
+      </View>
+      <Text style={styles.cardText}>{item.body}</Text>
+    </TouchableOpacity>
+  );
+}
+
 export default function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.screenContainer}>
