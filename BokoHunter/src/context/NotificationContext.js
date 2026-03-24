@@ -15,3 +15,25 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 const MAX_NOTIFICATIONS = 20;
 
 const NotificationContext = createContext();
+
+export function NotificationProvider({ children }) {
+  const [notifications, setNotifications] = useState([]);
+
+  const addNotification = useCallback(({ title, body, data = {} }) => {
+    const newItem = {
+      id: Date.now().toString(),
+      title,
+      body,
+      data,
+      receivedAt: new Date().toISOString(),
+    };
+
+    setNotifications(prev => [newItem, ...prev].slice(0, MAX_NOTIFICATIONS));
+  }, []);
+
+  return (
+    <NotificationContext.Provider value={{ notifications, addNotification }}>
+      {children}
+    </NotificationContext.Provider>
+  );
+}
