@@ -55,20 +55,21 @@ function EmptyState() {
 }
 
 export default function NotificationsScreen() {
+  const { notifications } = useNotificationFeed();
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <SnapchatTopBar />
-      <ScrollView contentContainerStyle={styles.scrollArea}>
-        <Text style={styles.label}>Live Event Alerts</Text>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Women’s Soccer @ 7:00 PM</Text>
-          <Text style={styles.cardText}>Check in and share a game-day photo for 250 coins.</Text>
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Sunset Photo Quest</Text>
-          <Text style={styles.cardText}>Take a picture by the river overlook before 6:15 PM.</Text>
-        </View>
-      </ScrollView>
+      <FlatList
+        data={notifications}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => <NotificationCard item={item} />}
+        ListHeaderComponent={
+          <Text style={styles.label}>Live Event Alerts</Text>
+        }
+        ListEmptyComponent={<EmptyState />}
+        contentContainerStyle={styles.listArea}
+      />
     </SafeAreaView>
   );
 }
