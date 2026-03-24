@@ -1,0 +1,47 @@
+/**
+ * NotificationContext.js
+ *
+ * Stores the in-app notification feed. When a push notification arrives while
+ * the app is open, it is prepended to the list here so it appears on the
+ * Alerts screen in real time. The list is capped at 20 items — oldest entries
+ * are automatically discarded when the limit is reached.
+ *
+ * BA-125 will add AsyncStorage persistence to this context so the feed
+ * survives app restarts.
+ */
+
+import React, { createContext, useContext, useState, useCallback } from 'react';
+
+const MAX_NOTIFICATIONS = 20;
+
+const NotificationContext = createContext();
+
+export function NotificationProvider({ children }) {
+  const [notifications, setNotifications] = useState([]);
+
+  const addNotification = useCallback(({ title, body, data = {} }) => {
+    const newItem = {
+      id: Date.now().toString(),
+      title,
+      body,
+      data,
+      receivedAt: new Date().toISOString(),
+    };
+
+    setNotifications(prev => [newItem, ...prev].slice(0, MAX_NOTIFICATIONS));
+  }, []);
+
+  return (
+    <NotificationContext.Provider value={{ notifications, addNotification }}>
+      {children}
+    </NotificationContext.Provider>
+  );
+}
+
+export function useNotificationFeed() {
+  const ctx = useContext(NotificationContext);
+  if (!ctx) {
+    throw new Error('useNotificationFeed must be used within a NotificationProvider');
+  }
+  return ctx;
+}
