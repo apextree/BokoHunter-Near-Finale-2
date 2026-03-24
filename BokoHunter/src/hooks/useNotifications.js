@@ -4,11 +4,13 @@ import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
 import { savePushToken } from '../services/UserService';
 import { handleNotificationTap } from '../utils/NotificationRouter';
+import { useNotificationFeed } from '../context/NotificationContext';
 
 export const useNotifications = (userId) => {
   const [token, setToken] = useState(null);
   const notificationListener = useRef();
   const responseListener = useRef();
+  const { addNotification } = useNotificationFeed();
 
   useEffect(() => {
     // Calls service to handle Android OS setup (from NotificationService.js)
@@ -27,9 +29,11 @@ export const useNotifications = (userId) => {
       })
       .catch(err => console.error("Registration failed:", err));
 
-    // Foreground Listener
+    // Foreground Listener — logs arrival and adds to the in-app feed
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
-      console.log('Foreground Arrival:', notification.request.content.title);
+      const { title, body, data } = notification.request.content;
+      console.log('Foreground Arrival:', title);
+      addNotification({ title, body, data: data ?? {} });
     });
 
     // Response Listener
