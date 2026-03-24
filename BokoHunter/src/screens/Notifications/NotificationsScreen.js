@@ -44,6 +44,16 @@ function NotificationCard({ item }) {
   );
 }
 
+function EmptyState() {
+  return (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyIcon}>🔔</Text>
+      <Text style={styles.emptyText}>No alerts yet.</Text>
+      <Text style={styles.emptySubText}>Check back soon!</Text>
+    </View>
+  );
+}
+
 export default function NotificationsScreen() {
   return (
     <SafeAreaView style={styles.screenContainer}>
