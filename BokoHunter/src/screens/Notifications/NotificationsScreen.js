@@ -1,9 +1,31 @@
+/**
+ * NotificationsScreen.js
+ *
+ * Displays the in-app notification feed as a dynamic FlatList. Each item
+ * is populated in real time by the foreground notification listener in
+ * useNotifications.js via NotificationContext. Tapping a card navigates
+ * to the relevant screen using the existing NotificationRouter strategy.
+ * The feed is capped at 20 items (managed by NotificationContext).
+ */
+
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
+import { useNotificationFeed } from '../../context/NotificationContext';
+import { handleNotificationTap } from '../../utils/NotificationRouter';
 
-import { SafeAreaView } from 'react-native-safe-area-context';
+// Formats an ISO timestamp into a human-readable relative time string.
+function formatRelativeTime(isoString) {
+  const diffMs = Date.now() - new Date(isoString).getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'Just now';
+  if (diffMin < 60) return `${diffMin} min ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  return `${Math.floor(diffHr / 24)}d ago`;
+}
 
 export default function NotificationsScreen() {
   return (
