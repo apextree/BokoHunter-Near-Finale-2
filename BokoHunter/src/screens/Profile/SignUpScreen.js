@@ -21,6 +21,19 @@ const validate = () => {
   } else if (!isValidTxStateEmail(email.trim().toLowerCase())) {
     next.email = 'Must be a @txstate.edu email.';
   }
+  
+  if (!password) {
+    next.password = 'Password is required.';
+  } else if (password.length < 6) {
+    next.password = 'Password must be at least 6 characters.';
+  }
+
+  if (!confirmPassword) {
+    next.confirmPassword = 'Please confirm your password.';
+  } else if (password !== confirmPassword) {
+    next.confirmPassword = 'Passwords do not match.';
+  }
+
     setErrors(next);
   return Object.keys(next).length === 0;
 };
