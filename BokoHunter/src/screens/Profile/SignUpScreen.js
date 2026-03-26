@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { Ionicons } from '@expo/vector-icons';
 import FloatingInput from './FloatingInput';
 import { isValidTxStateEmail } from '../../../supabase';
+import { supabase, isValidTxStateEmail } from '../../../supabase';
 
 export default function SignUpScreen() {
   const [email, setEmail] = useState('');
@@ -12,6 +13,8 @@ export default function SignUpScreen() {
   const [name, setName] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
 
 const validate = () => {
     const next = {};
@@ -41,6 +44,31 @@ const validate = () => {
   return Object.keys(next).length === 0;
 };
 
+const handleSignUp = async () => {
+  setServerError('');
+  if (!validate()) return;
+
+  setLoading(true);
+  try {
+    const { error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          full_name: name.trim(),
+        },
+      },
+    });
+
+    if (error) {
+      setServerError(error.message);
+    } else {
+      console.log('Sign up successful! Please check your email to confirm your account.');
+    }
+  } finally {
+    setLoading(false);
+  }
+  
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud }}>
       <ScrollView contentContainerStyle={{ padding: 20 }}>
