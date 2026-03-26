@@ -15,6 +15,9 @@ export default function SignUpScreen() {
 
 const validate = () => {
     const next = {};
+  if (!name.trim()) {
+    next.name = 'Full name is required.';
+  }
 
   if (!email.trim()) {
     next.email = 'Email is required.';
@@ -65,6 +68,11 @@ const validate = () => {
           onChangeText={setName}
           autoCapitalize="words"
         />
+        {!!errors.name && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.name}
+            </Text>
+)}
         <FloatingInput
           label="Texas State University Email"
           value={email}
