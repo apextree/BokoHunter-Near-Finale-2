@@ -82,13 +82,22 @@ const validate = () => {
           onChangeText={setPassword}
           secureTextEntry
         />
+        {!!errors.password && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.password}
+            </Text>
+)}
         <FloatingInput
           label="Confirm Password"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry
         />
-
+        {!!errors.confirmPassword && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.confirmPassword}
+            </Text>
+)}
         <TouchableOpacity
             onPress={validate}
             style={{
