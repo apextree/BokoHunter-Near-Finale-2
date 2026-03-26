@@ -15,12 +15,28 @@ export default function SignUpScreen() {
 
 const validate = () => {
     const next = {};
+  if (!name.trim()) {
+    next.name = 'Full name is required.';
+  }
 
   if (!email.trim()) {
     next.email = 'Email is required.';
   } else if (!isValidTxStateEmail(email.trim().toLowerCase())) {
     next.email = 'Must be a @txstate.edu email.';
   }
+  
+  if (!password) {
+    next.password = 'Password is required.';
+  } else if (password.length < 6) {
+    next.password = 'Password must be at least 6 characters.';
+  }
+
+  if (!confirmPassword) {
+    next.confirmPassword = 'Please confirm your password.';
+  } else if (password !== confirmPassword) {
+    next.confirmPassword = 'Passwords do not match.';
+  }
+
     setErrors(next);
   return Object.keys(next).length === 0;
 };
@@ -52,6 +68,11 @@ const validate = () => {
           onChangeText={setName}
           autoCapitalize="words"
         />
+        {!!errors.name && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.name}
+            </Text>
+)}
         <FloatingInput
           label="Texas State University Email"
           value={email}
@@ -69,13 +90,22 @@ const validate = () => {
           onChangeText={setPassword}
           secureTextEntry
         />
+        {!!errors.password && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.password}
+            </Text>
+)}
         <FloatingInput
           label="Confirm Password"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry
         />
-
+        {!!errors.confirmPassword && (
+            <Text style={{ color: 'red', fontSize: 12, marginBottom: 8, marginTop: -8 }}>
+            {errors.confirmPassword}
+            </Text>
+)}
         <TouchableOpacity
             onPress={validate}
             style={{
