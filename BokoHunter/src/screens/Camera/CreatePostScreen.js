@@ -11,12 +11,15 @@ import {
   Platform,
   Dimensions,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { usePosts } from '../../context/PostContext';
+import { supabase } from '../../../supabase';
+import { submitPost } from '../../services/photoService';
 
 
 const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event'];
@@ -41,17 +44,37 @@ export default function CreatePostScreen() {
 
   const canSubmit = title.trim().length > 0;
 
-  function handleShare() {
-    const post = {
-      imageUri: photoUri,
-      title: title.trim(),
-      description: description.trim(),
-      tags: selectedTags,
-      studentName: 'You',
-    };
-    console.log(post);
-    addPost(post);
-    navigation.getParent()?.navigate('Feed');
+  async function handleShare() {
+    setIsSubmitting(true);
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        Alert.alert('Authentication Error', 'You must be signed in to post.');
+        return;
+      }
+
+      const result = await submitPost(photoUri, {
+        user_id: user.id,
+        description: description.trim(),
+      });
+
+      if (!result.success) {
+        Alert.alert('Upload Failed', result.error);
+        return;
+      }
+
+      addPost({
+        imageUri: photoUri,
+        title: title.trim(),
+        description: description.trim(),
+        tags: selectedTags,
+        studentName: 'You',
+      });
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Something went wrong.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
