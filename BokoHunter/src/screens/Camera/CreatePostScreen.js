@@ -10,6 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +31,7 @@ export default function CreatePostScreen() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function toggleTag(tag) {
     setSelectedTags(prev =>
@@ -129,12 +131,16 @@ export default function CreatePostScreen() {
         <View style={styles.footer}>
           <TouchableOpacity
             testID="share-button"
-            style={[styles.shareButton, !canSubmit && styles.shareButtonDisabled]}
+            style={[styles.shareButton, (!canSubmit || isSubmitting) && styles.shareButtonDisabled]}
             onPress={handleShare}
-            disabled={!canSubmit}
+            disabled={!canSubmit || isSubmitting}
             activeOpacity={0.8}
           >
-            <Text style={styles.shareButtonText}>Share to Feed</Text>
+            {isSubmitting ? (
+              <ActivityIndicator testID="submit-spinner" color={colors.white} />
+            ) : (
+              <Text style={styles.shareButtonText}>Share to Feed</Text>
+            )}
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
