@@ -9,9 +9,9 @@ export const CompletedEventProvider = ({ children }) => {
   const [completedEvents, setCompletedEvents] = useState([]);
 
     //helpers
-  const addEvent = (event) => setCompletedEvents(prev => [...prev, event]);
-  const removeEvent = (id) => setCompletedEvents(prev => prev.filter(event => event.id !== id));
-  const loadEvents = async () => {
+  const addCompletedEvent = (event) => setCompletedEvents(prev => [...prev, event]);
+  const removeCompletedEvent = (id) => setCompletedEvents(prev => prev.filter(event => event.id !== id));
+  const loadCompletedEvents = async () => {
       try {
         const json = await AsyncStorage.getItem(STORAGE_KEY);
         if (json) {
@@ -22,7 +22,7 @@ export const CompletedEventProvider = ({ children }) => {
         console.warn('Failed to load completed events', e);
       }
     };
-  const saveEvents = async () => {
+  const saveCompletedEvents = async () => {
       try {
         await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(completedEvents));
         console.log('Successfully saved completed events');
@@ -30,7 +30,7 @@ export const CompletedEventProvider = ({ children }) => {
         console.warn('Failed to save completed events to storage', e);
       }
     };
-  const clearAllEvents = async () => {
+  const clearCompletedEvents = async () => {
       try {
         await AsyncStorage.removeItem(STORAGE_KEY);
         setCompletedEvents([]);
@@ -41,12 +41,12 @@ export const CompletedEventProvider = ({ children }) => {
   
   // load stored events on mount
   useEffect(() => {
-    loadEvents();
+    loadCompletedEvents();
   }, []);
 
   // write events back to storage whenever they change
   useEffect(() => {
-    saveEvents();
+    saveCompletedEvents();
   }, [completedEvents]);
   
   return (
@@ -54,9 +54,9 @@ export const CompletedEventProvider = ({ children }) => {
       value={{
         completedEvents,
         setCompletedEvents,
-        addEvent,
-        removeEvent,
-        clearAllEvents,
+        addCompletedEvent,
+        removeCompletedEvent,
+        clearCompletedEvents,
       }}
     >
       {children}

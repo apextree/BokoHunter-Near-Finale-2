@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function RewardsScreen() {
   const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
-  const { completedEvents, addEvent, clearAllEvents } = useContext(CompletedEventContext);
+  const { completedEvents, addCompletedEvent, clearCompletedEvents } = useContext(CompletedEventContext);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -54,8 +54,8 @@ export default function RewardsScreen() {
         <Button title="Add 10 pts" onPress={() => addPoints(10)} />
         <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
         <Button title="Reset Points" onPress={() => resetAllPoints()} />
-        <Button title='Add Dummy Event to History' onPress={() => addEvent(createCompletedEvent('Test Event', 'This is a dummy event', 'Test Location', 10, null))} />
-        <Button title='Clear Event History' onPress={() => clearAllEvents()} />
+        <Button title='Add Dummy Event to History' onPress={() => addCompletedEvent(createCompletedEvent('Test Event', 'This is a dummy event', 'Test Location', 10, null))} />
+        <Button title='Clear Event History' onPress={() => clearCompletedEvents()} />
       </ScrollView>
     </SafeAreaView>
   );
