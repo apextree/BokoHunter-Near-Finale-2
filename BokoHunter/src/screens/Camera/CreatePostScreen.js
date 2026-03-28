@@ -70,6 +70,9 @@ export default function CreatePostScreen() {
         tags: selectedTags,
         studentName: 'You',
       });
+
+      Alert.alert('Post Shared!', 'Your post is now live on the feed.');
+      navigation.getParent()?.navigate('Feed');
     } catch (err) {
       Alert.alert('Error', err.message || 'Something went wrong.');
     } finally {
