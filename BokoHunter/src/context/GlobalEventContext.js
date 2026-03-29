@@ -42,6 +42,10 @@ export const GlobalEventProvider = ({ children }) => {
   const saveGlobalEvents = () => {
     //TODO: implement saving global events to storage
   };
+  const clearGlobalEvents = () => {
+    //TODO: implement clearing global events from storage
+  };
+
   
   useEffect(() => {
     loadGlobalEvents();
