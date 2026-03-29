@@ -1,4 +1,6 @@
 import { createContext, useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../../supabase';
 
 const GlobalEventContext = createContext(null);
 
@@ -8,13 +10,41 @@ export const GlobalEventProvider = ({ children }) => {
     //helpers
   const addGlobalEvent = (event) => setGlobalEvents(prev => [...prev, event]);
   const removeGlobalEvent = (id) => setGlobalEvents(prev => prev.filter(event => event.id !== id));
-  const loadGlobalEvents = () => {
+  const loadGlobalEvents = async () => {
     //TODO: implement loading global events from storage
+    try {
+      const { data, error } = await supabase
+        .from('global_events')
+        .select('*')
+        .eq('is_active', true);
+      if (error) {
+        console.warn('Failed to load global events from Supabase', error);
+      }
+      const activeEvents = data.map(event => ({
+        id: event.id,
+        title: event.title,
+        description: event.description,
+        points: event.points,
+        startTime: event.start_time,
+        latitude: event.latitude,
+        longitude: event.longitude,
+        radius: event.radius,
+        pointsValue: event.points_value,
+      }));
+      setGlobalEvents(activeEvents);
+      console.log('Successfully loaded global events from Supabase');
+    }
+    catch (error) {
+      console.warn('Error fetching global events from Supabase', error);
+    }
   };
   const saveGlobalEvents = () => {
     //TODO: implement saving global events to storage
   };
   
+  useEffect(() => {
+    loadGlobalEvents();
+  }, []);
   
   return (
     <GlobalEventContext.Provider

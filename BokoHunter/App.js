@@ -9,6 +9,7 @@ import { navigationRef } from './src/utils/NavigationRef';
 import { UserProvider } from './src/context/UserContext';
 import { CompletedEventProvider } from './src/context/CompletedEventContext';
 import { PostProvider } from './src/context/PostContext';
+import {GlobalEventProvider} from './src/context/GlobalEventContext';
 
 const Tab = createBottomTabNavigator(); 
 
@@ -33,11 +34,13 @@ export default function App() {
   return (
     <UserProvider>
       <CompletedEventProvider>
+      <GlobalEventProvider>
       <PostProvider>
           <NavigationContainer ref={navigationRef}>
             <RootNavigator />
           </NavigationContainer>
-        </PostProvider>
+      </PostProvider>
+      </GlobalEventProvider>
       </CompletedEventProvider>
     </UserProvider>
   );
