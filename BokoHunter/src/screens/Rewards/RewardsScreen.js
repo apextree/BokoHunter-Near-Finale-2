@@ -3,8 +3,10 @@ import { Button, View, Text, StyleSheet, ScrollView, FlatList } from 'react-nati
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
-import PastEventContext from '../../context/PastEventContext';
-import { createPastEvent } from '../../models/PastEvent';
+import CompletedEventContext from '../../context/CompletedEventContext';
+import { createCompletedEvent } from '../../models/CompletedEvent';
+import GlobalEventContex from '../../context/GlobalEventContext';
+import { createGlobalEvent } from '../../models/GlobalEvent';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,7 +14,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function RewardsScreen() {
   const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
-  const { pastEvents, addEvent, clearAllEvents } = useContext(PastEventContext);
+  const { completedEvents, addCompletedEvent, clearCompletedEvents } = useContext(CompletedEventContext);
+  const { globaLEvents, addGlobalEvent, loadGlobalEvents, clearGlobalEvents, isLoaded: isGlobalLoaded } = useContext(GlobalEventContex);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -35,7 +38,7 @@ export default function RewardsScreen() {
         <Text style={styles.label}>Event History</Text>
         <ScrollView horizontal={true}>
           <FlatList
-          data={pastEvents}
+          data={completedEvents}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.eventItem}>
@@ -50,12 +53,33 @@ export default function RewardsScreen() {
           )}
           />
         </ScrollView>
+        <Text style={styles.label}>Events Happening:</Text>
+        <ScrollView horizontal={true}>
+          <FlatList
+          data={globaLEvents}
+          keyExtractor={(item) => item.id}
+          onRefresh={loadGlobalEvents}
+          refreshing={!isGlobalLoaded}
+          renderItem={({ item }) => (
+            <View style={styles.eventItem}>
+              <View>
+                <Text style={styles.eventDesc}>{item.description}</Text>
+                <Text style={styles.eventTime}>{item.startTime}</Text>
+              </View>
+              <Text style={[styles.amount, { color: item.points > 0 ? 'green' : 'red' }]}>
+                {item.points > 0 ? `+${item.points}` : item.points}
+              </Text>
+            </View>
+          )}
+          ListEmptyComponent={<Text style={styles.cardText}>No events happening right now. Check back later!</Text>}
+          />
+        </ScrollView>
         <Text style={styles.label}>Buttons for testing</Text>
         <Button title="Add 10 pts" onPress={() => addPoints(10)} />
         <Button title="Subtract 10 pts" onPress={() => subtractPoints(10)} />
         <Button title="Reset Points" onPress={() => resetAllPoints()} />
-        <Button title='Add Dummy Event to History' onPress={() => addEvent(createPastEvent('Test Event', 'This is a dummy event', 'Test Location', 10, null))} />
-        <Button title='Clear Event History' onPress={() => clearAllEvents()} />
+        <Button title='Add Dummy Event to History' onPress={() => addCompletedEvent(createCompletedEvent('Test Event', 'This is a dummy event', 'Test Location', 10, null))} />
+        <Button title='Clear Event History' onPress={() => clearCompletedEvents()} />
       </ScrollView>
     </SafeAreaView>
   );

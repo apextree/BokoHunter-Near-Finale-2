@@ -1,7 +1,8 @@
-// PastEvents are the records of the user's data from events.
+// Note: Completed Events are LOCAL.
+// CompletedEvents are the records of the user's data from events.
 // I originally just called them "events" but that was confusing with the "events" that are the actual locations and activities.
 // Eventually the parameters will just be the events themselves.
-export const createPastEvent = (title, description, locationName, pointsEarned, imageUri) => {
+export const createCompletedEvent = (title, description, locationName, pointsEarned, imageUri) => {
     return {
         title: title,
         description: description,

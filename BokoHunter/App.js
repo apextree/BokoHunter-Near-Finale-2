@@ -7,8 +7,9 @@ import { useNotifications } from './src/hooks/useNotifications'; // ADDED-Nojan
 import RootNavigator from './src/app/navigation/RootNavigation';
 import { navigationRef } from './src/utils/NavigationRef';
 import { UserProvider } from './src/context/UserContext';
-import { PastEventProvider } from './src/context/PastEventContext';
+import { CompletedEventProvider } from './src/context/CompletedEventContext';
 import { PostProvider } from './src/context/PostContext';
+import {GlobalEventProvider} from './src/context/GlobalEventContext';
 import { NotificationProvider } from './src/context/NotificationContext';
 
 const Tab = createBottomTabNavigator(); 
@@ -42,13 +43,15 @@ function AppContent() {
 export default function App() {
   return (
     <UserProvider>
-      <PastEventProvider>
-        <PostProvider>
+      <CompletedEventProvider>
+      <GlobalEventProvider>
+      <PostProvider>
           <NotificationProvider>
             <AppContent />
           </NotificationProvider>
-        </PostProvider>
-      </PastEventProvider>
+      </PostProvider>
+      </GlobalEventProvider>
+      </CompletedEventProvider>
     </UserProvider>
   );
 }
