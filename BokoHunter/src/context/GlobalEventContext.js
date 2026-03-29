@@ -20,8 +20,9 @@ export const GlobalEventProvider = ({ children }) => {
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
-      const activeEvents = data.map(event => ({
+      const globalEvents = data.map(event => ({
         id: event.id,
+        createdAt: event.created_at,
         title: event.title,
         description: event.description,
         points: event.points,
@@ -29,10 +30,10 @@ export const GlobalEventProvider = ({ children }) => {
         latitude: event.latitude,
         longitude: event.longitude,
         radius: event.radius,
-        pointsValue: event.points_value,
+        isActive: event.is_active,
       }));
-      setGlobalEvents(activeEvents);
-      console.log('Successfully loaded global events from Supabase');
+      setGlobalEvents(globalEvents);
+      console.log('Successfully loaded global events from Supabase', globalEvents);
     }
     catch (error) {
       console.warn('Error fetching global events from Supabase', error);
