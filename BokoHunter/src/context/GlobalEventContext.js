@@ -6,24 +6,25 @@ export const GlobalEventProvider = ({ children }) => {
   const [globalEvents, setGlobalEvents] = useState([]);
 
     //helpers
-  const addEvent = (event) => setGlobalEvents(prev => [...prev, event]);
-  const removeEvent = (id) => setGlobalEvents(prev => prev.filter(event => event.id !== id));
-  const loadEvents = () => {
+  const addGlobalEvent = (event) => setGlobalEvents(prev => [...prev, event]);
+  const removeGlobalEvent = (id) => setGlobalEvents(prev => prev.filter(event => event.id !== id));
+  const loadGlobalEvents = () => {
     //TODO: implement loading global events from storage
   };
-  const saveEvents = () => {
+  const saveGlobalEvents = () => {
     //TODO: implement saving global events to storage
   };
+  
   
   return (
     <GlobalEventContext.Provider
       value={{
         globalEvents,
         setGlobalEvents,
-        addEvent,
-        removeEvent,
-        loadEvents,
-        saveEvents,
+        addGlobalEvent,
+        removeGlobalEvent,
+        loadGlobalEvents,
+        saveGlobalEvents,
       }}
     >
       {children}
