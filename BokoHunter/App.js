@@ -10,6 +10,7 @@ import { UserProvider } from './src/context/UserContext';
 import { CompletedEventProvider } from './src/context/CompletedEventContext';
 import { PostProvider } from './src/context/PostContext';
 import {GlobalEventProvider} from './src/context/GlobalEventContext';
+import { NotificationProvider } from './src/context/NotificationContext';
 
 const Tab = createBottomTabNavigator(); 
 
@@ -25,20 +26,29 @@ Notifications.setNotificationHandler({
   }),
 });
 
-export default function App() {
-  // Calls useNotifications from hooks (ADDED)
-  // Current setup uses a null placeholder to prevent database errors and unauthorized sync attempts while the authentication system is under development.
+// AppContent is a separate component so that useNotifications (which calls
+// useNotificationFeed internally) runs inside the NotificationProvider tree.
+function AppContent() {
+  // Current setup uses a null placeholder while auth is under development.
   // TODO: Replace null with actual userId to enable reactive token sync.
-  const expoPushToken = useNotifications(null);
+  useNotifications(null);
 
+  return (
+    <NavigationContainer ref={navigationRef}>
+      <RootNavigator />
+    </NavigationContainer>
+  );
+}
+
+export default function App() {
   return (
     <UserProvider>
       <CompletedEventProvider>
       <GlobalEventProvider>
       <PostProvider>
-          <NavigationContainer ref={navigationRef}>
-            <RootNavigator />
-          </NavigationContainer>
+          <NotificationProvider>
+            <AppContent />
+          </NotificationProvider>
       </PostProvider>
       </GlobalEventProvider>
       </CompletedEventProvider>
