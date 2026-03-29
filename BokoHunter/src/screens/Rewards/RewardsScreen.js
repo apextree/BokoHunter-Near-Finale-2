@@ -5,6 +5,8 @@ import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
 import CompletedEventContext from '../../context/CompletedEventContext';
 import { createCompletedEvent } from '../../models/CompletedEvent';
+import GlobalEventContex from '../../context/GlobalEventContext';
+import { createGlobalEvent } from '../../models/GlobalEvent';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function RewardsScreen() {
   const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
   const { completedEvents, addCompletedEvent, clearCompletedEvents } = useContext(CompletedEventContext);
+  const { globaLEvents, addGlobalEvent, clearGlobalEvents } = useContext(GlobalEventContex);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -48,6 +51,25 @@ export default function RewardsScreen() {
               </Text>
             </View>
           )}
+          />
+        </ScrollView>
+        <Text style={styles.label}>Events Happening:</Text>
+        <ScrollView horizontal={true}>
+          <FlatList
+          data={globaLEvents}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <View style={styles.eventItem}>
+              <View>
+                <Text style={styles.eventDesc}>{item.description}</Text>
+                <Text style={styles.eventTime}>{item.startTime}</Text>
+              </View>
+              <Text style={[styles.amount, { color: item.points > 0 ? 'green' : 'red' }]}>
+                {item.points > 0 ? `+${item.points}` : item.points}
+              </Text>
+            </View>
+          )}
+          ListEmptyComponent={<Text style={styles.cardText}>No events happening right now. Check back later!</Text>}
           />
         </ScrollView>
         <Text style={styles.label}>Buttons for testing</Text>
