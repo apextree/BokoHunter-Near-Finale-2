@@ -6,12 +6,13 @@ const GlobalEventContext = createContext(null);
 
 export const GlobalEventProvider = ({ children }) => {
   const [globalEvents, setGlobalEvents] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
     //helpers
   const addGlobalEvent = (event) => setGlobalEvents(prev => [...prev, event]);
   const removeGlobalEvent = (id) => setGlobalEvents(prev => prev.filter(event => event.id !== id));
   const loadGlobalEvents = async () => {
-    //TODO: implement loading global events from storage
+    setIsLoaded(false);
     try {
       const { data, error } = await supabase
         .from('global_events')
@@ -38,6 +39,9 @@ export const GlobalEventProvider = ({ children }) => {
     catch (error) {
       console.warn('Error fetching global events from Supabase', error);
     }
+    finally {
+      setIsLoaded(true);
+    }
   };
   const saveGlobalEvents = () => {
     //TODO: implement saving global events to storage
@@ -60,6 +64,8 @@ export const GlobalEventProvider = ({ children }) => {
         removeGlobalEvent,
         loadGlobalEvents,
         saveGlobalEvents,
+        clearGlobalEvents,
+        isLoaded,
       }}
     >
       {children}
