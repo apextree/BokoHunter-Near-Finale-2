@@ -9,7 +9,30 @@ export const GlobalEventProvider = ({ children }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
     //helpers
-  const addGlobalEvent = (event) => setGlobalEvents(prev => [...prev, event]);
+  const addGlobalEvent = async (newEvent) => {
+    const { data, error } = await supabase
+      .from('global_events')
+      .insert([{
+        id: newEvent.id,
+        createdAt: newEvent.created_at,
+        title: newEvent.title,
+        description: newEvent.description,
+        latitude: newEvent.latitude,
+        longitude: newEvent.longitude,
+        radius: newEvent.radius,
+        isActive: newEvent.is_active,
+      }
+      ])
+      .select();
+    if (error) {
+      console.warn('Failed to add global event to Supabase', error);
+    }
+    else {
+      setGlobalEvents(prev => [...prev, data]);
+      console.log('Successfully added global event to Supabase', data);
+    }
+  };
+  
   const removeGlobalEvent = (id) => setGlobalEvents(prev => prev.filter(event => event.id !== id));
   const loadGlobalEvents = async () => {
     setIsLoaded(false);
