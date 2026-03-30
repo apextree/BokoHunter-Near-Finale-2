@@ -1,6 +1,6 @@
 // Global Event model
 
-export const createGlobalEvent = (id, title, description, latitude, longitude, radius, isActive) => {
+export const createGlobalEvent = (id, createdAt, title, description, latitude, longitude, radius, isActive) => {
     return {
         id,
         title,

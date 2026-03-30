@@ -63,6 +63,7 @@ export default function RewardsScreen() {
           renderItem={({ item }) => (
             <View style={styles.eventItem}>
               <View>
+                <Text style={styles.eventTitle}>{item.title}</Text>
                 <Text style={styles.eventDesc}>{item.description}</Text>
                 <Text style={styles.eventTime}>{item.startTime}</Text>
               </View>
