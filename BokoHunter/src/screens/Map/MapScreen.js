@@ -14,11 +14,7 @@ import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
 import { Ionicons } from '@expo/vector-icons';
 import UserContext from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext';
-<<<<<<< HEAD
 import CheckInModal from './components/CheckInModal';
-import { supabase } from '../../../supabase';
-=======
->>>>>>> 72cd163 (BA-129: Update rewards, points and feed after user presses check-in button)
 
 
 export default function MapScreen() {
@@ -34,14 +30,9 @@ export default function MapScreen() {
   const { addPoints } = useContext(UserContext);
   const { addPost } = usePosts();
 
-<<<<<<< HEAD
   const [isModalVisible, setModalVisible] = useState(false);
   const [checkedInEvent, setCheckedInEvent] = useState(null);
-  const [pendingNavigation, setPendingNavigation] = useState(false);
-  const navigation = useNavigation();
 
-=======
->>>>>>> 72cd163 (BA-129: Update rewards, points and feed after user presses check-in button)
   
   // immersive camera perspectives
   const cameraAngles = [
@@ -171,27 +162,35 @@ export default function MapScreen() {
   <SelectedEventCard 
           event={selectedEvent} 
           onCheckIn={(eventData) => {
-            console.log("Check In button pressed for:", eventData.title);
+            // 1. Save the event data
+            setCheckedInEvent(eventData);
             
-            // Give the user their points for checking in (Defaults to 50 if db is missing it)
+            // 2. Award points in the background
             const pointsToAward = eventData.points_reward || 50;
             addPoints(pointsToAward);
-            alert(`Awesome! You earned ${pointsToAward} points.`);
-
-            // 2. Create a feed post automatically (Mocking the camera for now)
-            addPost({
-              id: Date.now().toString(), // Quick unique ID
-              eventId: eventData.id,
-              title: `Just checked into ${eventData.title}!`,
-              location: eventData.type,
-              timestamp: new Date().toISOString(),
-              // Fallback image since we skipped the camera screen for this test
-              imageUrl: eventData.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
-            });
-
-             // (Future) Navigate to Camera
-            // navigation.navigate('Camera', { eventId: eventData.id });
+            
+            // 3. Trigger the modal to open
+            setModalVisible(true);
           }} 
+        />
+
+    <CheckInModal
+          visible={isModalVisible}
+          event={checkedInEvent}
+          pointsAwarded={checkedInEvent?.points_reward || 50}
+          onClose={() => setModalVisible(false)} // Handles the "Skip" action automatically
+          onPost={({ title, description }) => {
+            // This runs when they click "Share to Feed"
+            addPost({
+              id: Date.now().toString(),
+              eventId: checkedInEvent.id,
+              title: title,
+              description: description, 
+              location: checkedInEvent.type,
+              timestamp: new Date().toISOString(),
+              imageUrl: checkedInEvent.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
+            });
+          }}
         />
 </View>
     </SafeAreaView>
