@@ -10,14 +10,18 @@
  * survives app restarts.
  */
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const STORAGE_KEY = '@notification_feed';
 const MAX_NOTIFICATIONS = 20;
 
 const NotificationContext = createContext();
 
 export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
 
   const addNotification = useCallback(({ title, body, data = {} }) => {
     const newItem = {
