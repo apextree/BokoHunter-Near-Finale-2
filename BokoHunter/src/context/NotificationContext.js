@@ -22,6 +22,22 @@ export function NotificationProvider({ children }) {
   const [notifications, setNotifications] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // ── Persistence helpers ──────────────────────────────────────────────────
+
+  const loadNotifications = async () => {
+    try {
+      const json = await AsyncStorage.getItem(STORAGE_KEY);
+      if (json) {
+        setNotifications(JSON.parse(json));
+        console.log('[NotificationContext] Feed loaded from storage.');
+      }
+    } catch (e) {
+      console.warn('[NotificationContext] Failed to load feed:', e);
+    } finally {
+      setIsLoaded(true);
+    }
+  };
+
 
   const addNotification = useCallback(({ title, body, data = {} }) => {
     const newItem = {
