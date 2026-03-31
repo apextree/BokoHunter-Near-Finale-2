@@ -35,6 +35,25 @@ export function useMapEvents() {
     // 1. Initial data fetch
     fetchEvents();
 
+      const channel = supabase
+      .channel('public:events')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'events' },
+        (payload) => {
+          // When a new event is inserted, re-fetch to grab the joined location data
+          // so the pin drops on the map instantly without a reload.
+          console.log('New event detected!', payload);
+          fetchEvents(); 
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscription on unmount
+    return () => {
+      supabase.removeChannel(channel);
+    };
+
   }, []);
 
   return events;
