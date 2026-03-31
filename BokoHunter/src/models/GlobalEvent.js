@@ -3,6 +3,7 @@
 export const createGlobalEvent = (id, createdAt, title, description, latitude, longitude, radius, isActive) => {
     return {
         id,
+        createdAt,
         title,
         description,
         latitude,
