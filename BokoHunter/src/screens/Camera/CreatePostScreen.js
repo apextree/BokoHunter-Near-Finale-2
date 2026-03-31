@@ -17,7 +17,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
-import { usePosts } from '../../context/PostContext';
 import { supabase } from '../../../supabase';
 import { submitPost } from '../../services/photoService';
 
@@ -29,7 +28,6 @@ export default function CreatePostScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { photoUri } = route.params;
-  const { addPost } = usePosts();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -64,14 +62,6 @@ export default function CreatePostScreen() {
         Alert.alert('Upload Failed', result.error);
         return;
       }
-
-      addPost({
-        imageUri: photoUri,
-        title: title.trim(),
-        description: description.trim(),
-        tags: selectedTags,
-        studentName: 'You',
-      });
 
       Alert.alert('Post Shared!', 'Your post is now live on the feed.');
       navigation.getParent()?.navigate('Feed');
