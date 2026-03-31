@@ -82,7 +82,10 @@ export default function MapScreen() {
         </View>
 
   <MapView
+    ref={mapRef}
     style={styles.map}
+    showsUserLocation={true}
+    showsMyLocationButton={true}
     initialRegion={{
       latitude: 29.8883,
       longitude: -97.9384,
@@ -119,6 +122,27 @@ export default function MapScreen() {
       />
     ))}
   </MapView>
+
+  {/* Top Overlay Controls */}
+        <View style={styles.topControls}>
+          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
+            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
+            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Floating Camera Controls */}
+        <View style={styles.cameraControls}>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(true)}>
+            <Ionicons name="add" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(false)}>
+            <Ionicons name="remove" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.controlBtn, { marginTop: 10 }]} onPress={cycleCamera}>
+            <Ionicons name="videocam" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+        </View>
 
   {/* overlay legend OUTSIDE MapView */}
   <MapLegend />
