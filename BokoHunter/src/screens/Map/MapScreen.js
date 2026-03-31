@@ -18,10 +18,54 @@ export default function MapScreen() {
   const [showHeatmap, setShowHeatmap] = useState(true);
   const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
 
+  const mapRef = useRef(null);
+  const [userLocation, setUserLocation] = useState(null);
+  
+  // immersive camera perspectives
+  const cameraAngles = [
+    { pitch: 0, heading: 0, altitude: 1000, zoom: 17 },   // Top-down, close
+    { pitch: 45, heading: 0, altitude: 500, zoom: 18 },   // Perspective 3D
+    { pitch: 60, heading: 90, altitude: 400, zoom: 19 },  // Side-angled, very close
+  ];
+  const [angleIndex, setAngleIndex] = useState(0);
+
   const selectedEvent = useMemo(
     () => events.find((event) => event.id === selectedEventId) ?? null,
     [events, selectedEventId]
   );
+
+  const handleZoom = async (zoomIn) => {
+    if (!mapRef.current) return;
+    const camera = await mapRef.current.getCamera();
+    
+    // Adjust zoom (Android) or altitude (iOS)
+    if (Platform.OS === 'ios') {
+      camera.altitude *= zoomIn ? 0.5 : 2; 
+    } else {
+      camera.zoom += zoomIn ? 1 : -1;
+    }
+    
+    mapRef.current.animateCamera(camera, { duration: 500 });
+  };
+
+  const cycleCamera = () => {
+    if (!mapRef.current) return;
+    
+    const nextAngle = (angleIndex + 1) % cameraAngles.length;
+    setAngleIndex(nextAngle);
+    
+    // If we have the user's location, center on them with the new angle
+    // Otherwise fallback to a default campus center
+    const centerTarget = userLocation || { latitude: 29.8883, longitude: -97.9384 };
+
+    mapRef.current.animateCamera({
+      center: centerTarget,
+      pitch: cameraAngles[nextAngle].pitch,
+      heading: cameraAngles[nextAngle].heading,
+      altitude: cameraAngles[nextAngle].altitude,
+      zoom: cameraAngles[nextAngle].zoom,
+    }, { duration: 1000 });
+  };
 
   return (
     <SafeAreaView style={styles.screenContainer}>
