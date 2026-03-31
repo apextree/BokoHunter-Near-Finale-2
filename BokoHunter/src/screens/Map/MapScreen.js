@@ -146,7 +146,14 @@ export default function MapScreen() {
 
   {/* overlay legend OUTSIDE MapView */}
   <MapLegend />
-  <SelectedEventCard event={selectedEvent} />
+  <SelectedEventCard 
+          event={selectedEvent} 
+          onCheckIn={(eventData) => {
+            // Testing: Just log to the console if check-in button is pressed
+            console.log("Check In button pressed for:", eventData.title);
+            
+          }} 
+        />
 </View>
     </SafeAreaView>
   );
