@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SelectedEventCard({ event, onCheckIn }) {
   if (!event) return null;
@@ -17,19 +18,34 @@ export default function SelectedEventCard({ event, onCheckIn }) {
 
   return (
     <View style={styles.card}>
-      {/* Event Image */}
-      <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
       
-      <View style={styles.contentContainer}>
-        {/* Title and Type Badge */}
-        <View style={styles.headerRow}>
-          <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{event.type}</Text>
-          </View>
+      <View style={styles.imageContainer}>
+        <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+        
+        {/* Gradient overlay to ensure text/icons are always readable */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.8)']}
+          style={styles.gradient}
+        />
+
+        {/* Floating Category Badge */}
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{event.type}</Text>
         </View>
 
-        {/* Stats Row (Points, People, Time) */}
+        {/* Quick Action: Bookmark/Save Button */}
+        <TouchableOpacity style={styles.bookmarkButton} activeOpacity={0.7}>
+          <Ionicons name="bookmark-outline" size={20} color={colors.white} />
+        </TouchableOpacity>
+      </View>
+      
+      <View style={styles.contentContainer}>
+        {/* Header Row  */}
+        <View style={styles.headerRow}>
+          <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+        </View>
+
+        {/* Stats Row */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Ionicons name="star" size={16} color={colors.gold} />
@@ -43,7 +59,7 @@ export default function SelectedEventCard({ event, onCheckIn }) {
 
           <View style={styles.statItem}>
             <Ionicons name="time-outline" size={16} color={colors.slate} />
-            <Text style={styles.statText}>{formattedTime}</Text>
+            <Text style={styles.statText}>Starts at {formattedTime}</Text>
           </View>
         </View>
 
