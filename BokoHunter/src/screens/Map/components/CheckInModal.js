@@ -43,8 +43,8 @@ export default function CheckInModal({ visible, event, onClose, onPost, pointsAw
   if (!event) return null;
 
   const handlePost = () => {
+    Keyboard.dismiss();
     onPost({ title, description });
-    onClose();
   };
 
   return (
