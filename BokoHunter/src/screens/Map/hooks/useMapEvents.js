@@ -27,10 +27,7 @@ export function useMapEvents() {
         // Fallback to 'social' if your DB doesn't have a type column yet
         type: dbEvent.type || 'social', 
         startTime: dbEvent.starts_at,
-<<<<<<< HEAD
         attendees: dbEvent.attendees || [],
-=======
->>>>>>> 9bc3b4f (BA-129: Add hook to fetch data from Supabase and join location data)
       }));
 
       setEvents(formattedEvents);
