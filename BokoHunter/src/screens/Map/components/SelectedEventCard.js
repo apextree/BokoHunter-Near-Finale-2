@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 
-export default function SelectedEventCard({ event }) {
+export default function SelectedEventCard({ event, onCheckIn }) {
   if (!event) return null;
 
   const points = event.points_reward || 50; 
@@ -17,9 +17,46 @@ export default function SelectedEventCard({ event }) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{event.title}</Text>
-      <Text style={styles.meta}>Type: {event.type}</Text>
-      <Text style={styles.meta}>Starts: {new Date(event.startTime).toLocaleString()}</Text>
+      {/* Event Image */}
+      <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+      
+      <View style={styles.contentContainer}>
+        {/* Title and Type Badge */}
+        <View style={styles.headerRow}>
+          <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{event.type}</Text>
+          </View>
+        </View>
+
+        {/* Stats Row (Points, People, Time) */}
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Ionicons name="star" size={16} color={colors.gold} />
+            <Text style={styles.statText}>{points} pts</Text>
+          </View>
+          
+          <View style={styles.statItem}>
+            <Ionicons name="people" size={16} color={colors.maroon} />
+            <Text style={styles.statText}>{attendees} here</Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Ionicons name="time-outline" size={16} color={colors.slate} />
+            <Text style={styles.statText}>{formattedTime}</Text>
+          </View>
+        </View>
+
+        {/* Call to Action Button */}
+        <TouchableOpacity 
+          style={styles.ctaButton} 
+          activeOpacity={0.8}
+          onPress={() => onCheckIn && onCheckIn(event)}
+        >
+          <Ionicons name="camera" size={20} color={colors.white} style={styles.ctaIcon} />
+          <Text style={styles.ctaText}>Check In to Event</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
