@@ -1,12 +1,7 @@
 import { supabase } from '../../supabase.js';
 import { uploadImage } from './imageUploadService.js';
 
-/**
- * Inserts a single row into the `photos` table.
- *
- * @param {{ user_id: string, image_url: string, timestamp: string, event_id?: string, latitude?: number, longitude?: number }} photoData
- * @returns {Promise<{ success: true, data: object } | { success: false, error: string }>}
- */
+
 export async function createPhotoRecord(photoData) {
   const { user_id, image_url, timestamp, event_id, latitude, longitude } = photoData;
 
@@ -28,12 +23,7 @@ export async function createPhotoRecord(photoData) {
   return { success: true, data };
 }
 
-/**
- * Inserts a single row into the `posts` table, linking to an existing photo.
- *
- * @param {{ photo_id: string, title: string, description?: string, tags?: string[] }} postData
- * @returns {Promise<{ success: true, data: object } | { success: false, error: string }>}
- */
+
 export async function createPostRecord(postData) {
   const { photo_id, title, description, tags } = postData;
 
@@ -50,17 +40,7 @@ export async function createPostRecord(postData) {
   return { success: true, data };
 }
 
-/**
- * Orchestrates the full post submission:
- *   1. Upload image to Supabase Storage.
- *   2. Insert a row into `photos` with the public URL.
- *   3. Insert a row into `posts` linking to the new photo.
- * Each step only proceeds if the previous one succeeds.
- *
- * @param {string} uri - Local image file URI.
- * @param {{ user_id: string, title: string, description?: string, tags?: string[], event_id?: string, latitude?: number, longitude?: number }} metadata
- * @returns {Promise<{ success: true, data: { photo: object, post: object } } | { success: false, error: string }>}
- */
+
 export async function submitPost(uri, metadata) {
   const uploadResult = await uploadImage(uri);
   if (!uploadResult.success) {
@@ -90,4 +70,32 @@ export async function submitPost(uri, metadata) {
   }
 
   return { success: true, data: { photo: photoResult.data, post: postResult.data } };
+}
+
+const DEFAULT_PAGE_SIZE = 10;
+
+export async function fetchPosts(page = 0, pageSize = DEFAULT_PAGE_SIZE) {
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, error, count } = await supabase
+    .from('posts')
+    .select('id, title, description, tags, created_at, photos(image_url, user_id)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(from, to);
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  const posts = data.map(post => ({
+    id: post.id,
+    title: post.title,
+    description: post.description,
+    tags: post.tags,
+    imageUri: post.photos?.image_url,
+    createdAt: post.created_at,
+  }));
+
+  return { success: true, data: posts, hasMore: to < count - 1 };
 }
