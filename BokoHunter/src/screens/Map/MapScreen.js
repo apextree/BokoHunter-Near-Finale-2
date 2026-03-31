@@ -1,6 +1,7 @@
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
 import MapView, { Heatmap, Marker } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -11,8 +12,13 @@ import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
 import { Ionicons } from '@expo/vector-icons';
+import UserContext from '../../context/UserContext'
+import { usePosts } from '../../context/PostContext';
+import CheckInModal from './components/CheckInModal';
+
 
 export default function MapScreen() {
+  const { user } = useContext(UserContext);
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -20,6 +26,13 @@ export default function MapScreen() {
 
   const mapRef = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
+
+  const { addPoints } = useContext(UserContext);
+  const { addPost } = usePosts();
+
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [checkedInEvent, setCheckedInEvent] = useState(null);
+
   
   // immersive camera perspectives
   const cameraAngles = [
@@ -146,7 +159,39 @@ export default function MapScreen() {
 
   {/* overlay legend OUTSIDE MapView */}
   <MapLegend />
-  <SelectedEventCard event={selectedEvent} />
+  <SelectedEventCard 
+          event={selectedEvent} 
+          onCheckIn={(eventData) => {
+            // 1. Save the event data
+            setCheckedInEvent(eventData);
+            
+            // 2. Award points in the background
+            const pointsToAward = eventData.points_reward || 50;
+            addPoints(pointsToAward);
+            
+            // 3. Trigger the modal to open
+            setModalVisible(true);
+          }} 
+        />
+
+    <CheckInModal
+          visible={isModalVisible}
+          event={checkedInEvent}
+          pointsAwarded={checkedInEvent?.points_reward || 50}
+          onClose={() => setModalVisible(false)} // Handles the "Skip" action automatically
+          onPost={({ title, description }) => {
+            // This runs when they click "Share to Feed"
+            addPost({
+              id: Date.now().toString(),
+              eventId: checkedInEvent.id,
+              title: title,
+              description: description, 
+              location: checkedInEvent.type,
+              timestamp: new Date().toISOString(),
+              imageUrl: checkedInEvent.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
+            });
+          }}
+        />
 </View>
     </SafeAreaView>
   );
