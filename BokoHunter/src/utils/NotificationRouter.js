@@ -1,4 +1,4 @@
-import { navigate } from './NavigationRef';
+import { navigate, navigateWhenReady } from './NavigationRef';
 
 const routeStrategies = {
   'GO_TO_MAP': () => navigate('Map'),
@@ -25,3 +25,9 @@ export const handleNotificationTap = (response) => {
     navigate('Feed'); // Safety fallback
   }
 };
+
+/**
+ * Same routing logic as handleNotificationTap but uses navigateWhenReady.
+ * Call this on cold boot (killed-state) where the navigation tree may not
+ * be mounted yet at the time the response is available.
+ */
