@@ -8,13 +8,43 @@ export default function SelectedEventCard({ event, onCheckIn }) {
   if (!event) return null;
 
   const points = event.points_reward || 50; 
-  const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
+  // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
+  const attendeeCount = event.attendees ? event.attendees.length : 0;
   const imageUrl = event.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600';
 
   const formattedTime = new Date(event.startTime).toLocaleTimeString([], { 
     hour: '2-digit', 
     minute: '2-digit' 
   });
+
+  const getEventStatus = (startTime) => {
+    if (!startTime) return { label: "TBD", isEnded: false, isStarted: false };
+    
+    const start = new Date(startTime);
+    const now = new Date();
+    const diffInMs = start - now;
+
+    // Assume an event lasts for 2 hours (7200000 ms) 
+    // You can adjust this based on a 'duration' column if you have one in Supabase
+    const durationMs = 2 * 60 * 60 * 1000; 
+    const end = new Date(start.getTime() + durationMs);
+
+    if (now > end) {
+      return { label: "Event Ended", isEnded: true, isStarted: false };
+    }
+
+    if (diffInMs <= 0) {
+      return { label: "In Progress", isEnded: false, isStarted: true };
+    }
+
+    const hours = Math.floor(diffInMs / (1000 * 60 * 60));
+    const minutes = Math.floor((diffInMs / (1000 * 60)) % 60);
+
+    const label = hours > 0 ? `${hours}h ${minutes}m left` : `${minutes}m left`;
+    return { label, isEnded: false, isStarted: false };
+  };
+
+  const status = getEventStatus(event.startTime);
 
   return (
     <View style={styles.card}>
@@ -48,32 +78,45 @@ export default function SelectedEventCard({ event, onCheckIn }) {
         {/* Stats Row */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
-            <Ionicons name="star" size={16} color={colors.gold} />
-            <Text style={styles.statText}>{points} pts</Text>
+            <Ionicons name="people" size={16} color={status.isEnded ? colors.slate : colors.maroon} />
+            <Text style={[styles.statText, status.isEnded && styles.textDisabled]}>
+              {attendeeCount} attended
+            </Text>
           </View>
-          
+
           <View style={styles.statItem}>
-            <Ionicons name="people" size={16} color={colors.maroon} />
-            <Text style={styles.statText}>{attendees} here</Text>
+            <Ionicons 
+              name="time-outline" 
+              size={16} 
+              color={status.isEnded ? colors.slate : (status.isStarted ? colors.gold : colors.slate)} 
+            />
+            <Text style={[
+              styles.statText, 
+              status.isStarted && !status.isEnded && { color: colors.gold, fontWeight: '700' },
+              status.isEnded && styles.textDisabled
+            ]}>
+              {status.label}
+            </Text>
           </View>
+        </View>
+
+        {/* Disable Check-In button if event has ended */}
+        <TouchableOpacity 
+          style={[styles.ctaButton, status.isEnded && styles.ctaDisabled]} 
+          disabled={status.isEnded}
+          onPress={() => onCheckIn && onCheckIn(event)}
+        >
+          <Text style={styles.ctaText}>
+            {status.isEnded ? "Event Finished" : "Check In"}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
           <View style={styles.statItem}>
             <Ionicons name="time-outline" size={16} color={colors.slate} />
             <Text style={styles.statText}>Starts at {formattedTime}</Text>
           </View>
         </View>
-
-        {/* Call to Action Button */}
-        <TouchableOpacity 
-          style={styles.ctaButton} 
-          activeOpacity={0.8}
-          onPress={() => onCheckIn && onCheckIn(event)}
-        >
-          <Ionicons name="camera" size={20} color={colors.white} style={styles.ctaIcon} />
-          <Text style={styles.ctaText}>Check In to Event</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
   );
 }
 const styles = StyleSheet.create({
