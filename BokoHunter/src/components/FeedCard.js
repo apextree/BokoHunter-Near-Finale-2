@@ -1,6 +1,9 @@
-import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
+import { supabase } from '../../supabase';
+import { toggleLike, fetchLikeStatus } from '../services/postInteractionService';
 
 export default function FeedCard({ post }) {
   const { imageUri, title, description, tags, studentName } = post;
@@ -35,8 +38,54 @@ export default function FeedCard({ post }) {
             {description}
           </Text>
         ) : null}
+
+        <LikeButton postId={post.id} />
       </View>
     </View>
+  );
+}
+
+function LikeButton({ postId }) {
+  const [liked, setLiked] = useState(false);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+      const result = await fetchLikeStatus(postId, user.id);
+      if (result.success && !cancelled) {
+        setLiked(result.likedByUser);
+        setCount(result.count);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [postId]);
+
+  async function handlePress() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    setLiked(prev => !prev);
+    setCount(prev => prev + (liked ? -1 : 1));
+
+    const result = await toggleLike(postId, user.id);
+    if (!result.success) {
+      setLiked(prev => !prev);
+      setCount(prev => prev + (liked ? 1 : -1));
+    }
+  }
+
+  return (
+    <TouchableOpacity style={styles.likeRow} onPress={handlePress} activeOpacity={0.7}>
+      <Ionicons
+        name={liked ? 'heart' : 'heart-outline'}
+        size={22}
+        color={liked ? colors.maroon : colors.slate}
+      />
+      <Text style={[styles.likeCount, liked && styles.likeCountActive]}>{count}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -88,5 +137,19 @@ const styles = StyleSheet.create({
     color: colors.slate,
     lineHeight: 20,
     marginTop: 8,
+  },
+  likeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+  },
+  likeCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.slate,
+  },
+  likeCountActive: {
+    color: colors.maroon,
   },
 });
