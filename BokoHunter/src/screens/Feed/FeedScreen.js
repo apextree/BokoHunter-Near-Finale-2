@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
@@ -7,6 +7,7 @@ import FeedCard from '../../components/FeedCard';
 import { colors } from '../../theme/colors';
 import { fetchPosts } from '../../services/photoService';
 import { usePosts } from '../../context/PostContext';
+import {useRoute, useNavigation} from '@react-navigation/native';
 
 function EmptyFeed() {
   return (
@@ -28,6 +29,8 @@ function FooterSpinner() {
 
 export default function FeedScreen() {
   const { posts } = usePosts();
+  const route = useRoute();
+  const navigation = useNavigation();
   // const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -71,6 +74,26 @@ export default function FeedScreen() {
   //     </SafeAreaView>
   //   );
   // }
+
+
+  useEffect(() => {
+    if (route.params?.checkInSuccess) {
+      Alert.alert(
+        "Check-In Shared!",
+        "Others can now see that you attended this event in their campus feed.",
+        [
+          { 
+            text: "Got it", 
+            onPress: () => {
+              // Clear the parameter so the alert doesn't show again 
+              // if the user navigates away and back to the feed.
+              navigation.setParams({ checkInSuccess: undefined });
+            } 
+          }
+        ]
+      );
+    }
+  }, [route.params?.checkInSuccess]);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
