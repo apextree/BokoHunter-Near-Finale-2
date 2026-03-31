@@ -121,19 +121,17 @@ export default function MapScreen() {
             />
           )}
     {events.map((event) => (
-      <Marker
-        key={String(event.id)}
-        coordinate={{ latitude: event.lat, longitude: event.lng }}
-        title={event.title}
-        description={event.type}
-        pinColor={
-          event.id === selectedEventId
-            ? colors.gold
-            : getMarkerColorByType(event.type)
-        }
-        onPress={() => setSelectedEventId(event.id)}
-      />
-    ))}
+  <Marker
+    // CRITICAL: Ensure event.id is a string and absolutely unique
+    key={`marker-${event.id}`} 
+    coordinate={{ 
+      latitude: Number(event.lat), 
+      longitude: Number(event.lng) 
+    }}
+    title={event.title}
+    onPress={() => setSelectedEventId(event.id)}
+  />
+))}
   </MapView>
 
   {/* Top Overlay Controls */}

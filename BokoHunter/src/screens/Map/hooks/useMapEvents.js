@@ -10,7 +10,7 @@ export function useMapEvents() {
       // Fetch events and join the associated location data
       const { data, error } = await supabase
         .from('events')
-        .select('*, locations(*)');
+        .select('*');
 
       if (error) {
         console.error('Error fetching Supabase events:', error);
