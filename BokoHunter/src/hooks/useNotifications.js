@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { registerForPushNotificationsAsync } from '../utils/notificationSetup';
 import { configureAndroidChannels } from '../services/NotificationService';
 import { savePushToken } from '../services/UserService';
-import { handleNotificationTap } from '../utils/NotificationRouter';
+import { handleNotificationTap, handleKilledStateTap } from '../utils/NotificationRouter';
 import { useNotificationFeed } from '../context/NotificationContext';
 
 export const useNotifications = (userId) => {
@@ -15,6 +15,16 @@ export const useNotifications = (userId) => {
   useEffect(() => {
     // Calls service to handle Android OS setup (from NotificationService.js)
     configureAndroidChannels();
+
+    // Killed-state recovery: if the app was launched by tapping a notification
+    // while fully closed, getLastNotificationResponseAsync() returns that tap.
+    // Must be called early — Expo clears it after the first read.
+    Notifications.getLastNotificationResponseAsync().then(response => {
+      if (response) {
+        console.log('[useNotifications] Killed-state tap detected on boot.');
+        handleKilledStateTap(response);
+      }
+    });
 
     // Fetch the token
     registerForPushNotificationsAsync()
