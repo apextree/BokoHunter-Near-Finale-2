@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { supabase } from '../../supabase';
-import { toggleLike, fetchLikeStatus, fetchCommentCount } from '../services/postInteractionService';
+import { toggleLike, fetchLikeStatus, fetchCommentCount, fetchComments, addComment} from '../services/postInteractionService';
 
 export default function FeedCard({ post }) {
   const { imageUri, title, description, tags, studentName } = post;
@@ -41,7 +41,7 @@ export default function FeedCard({ post }) {
 
         <View style={styles.actionRow}>
           <LikeButton postId={post.id} />
-          <CommentCount postId={post.id} />
+          <CommentSection postId={post.id} />
         </View>
       </View>
     </View>
@@ -92,8 +92,12 @@ function LikeButton({ postId }) {
   );
 }
 
-function CommentCount({ postId }) {
+function CommentSection({ postId }) {
   const [count, setCount] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [comments, setComments] = useState([]);
+  const [text, setText] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,10 +108,59 @@ function CommentCount({ postId }) {
     return () => { cancelled = true; };
   }, [postId]);
 
+  async function handleToggle() {
+    if (!expanded) {
+      const result = await fetchComments(postId);
+      if (result.success) setComments(result.data);
+    }
+    setExpanded(prev => !prev);
+  }
+
+  async function handleSubmit() {
+    if (!text.trim() || submitting) return;
+    setSubmitting(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setSubmitting(false); return; }
+
+    const result = await addComment(postId, user.id, text.trim());
+    if (result.success) {
+      setComments(prev => [result.data, ...prev]);
+      setCount(prev => prev + 1);
+      setText('');
+    }
+    setSubmitting(false);
+  }
+
   return (
-    <View style={styles.commentRow}>
-      <Ionicons name="chatbubble-outline" size={20} color={colors.slate} />
-      <Text style={styles.commentCount}>{count}</Text>
+    <View>
+      <TouchableOpacity style={styles.commentRow} onPress={handleToggle} activeOpacity={0.7}>
+        <Ionicons name={expanded ? 'chatbubble' : 'chatbubble-outline'} size={20} color={colors.slate} />
+        <Text style={styles.commentCount}>{count}</Text>
+      </TouchableOpacity>
+
+      {expanded && (
+        <View style={styles.commentSection}>
+          <View style={styles.commentInputRow}>
+            <TextInput
+              style={styles.commentInput}
+              placeholder="Add a comment..."
+              placeholderTextColor={colors.slate + '80'}
+              value={text}
+              onChangeText={setText}
+              editable={!submitting}
+            />
+            <TouchableOpacity onPress={handleSubmit} disabled={submitting || !text.trim()}>
+              <Ionicons name="send" size={20} color={text.trim() ? colors.maroon : colors.slate + '40'} />
+            </TouchableOpacity>
+          </View>
+
+          {comments.map(c => (
+            <View key={c.id} style={styles.commentItem}>
+              <Text style={styles.commentText}>{c.content}</Text>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -189,5 +242,33 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: colors.slate,
+  },
+  commentSection: {
+    marginTop: 10,
+    gap: 8,
+  },
+  commentInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  commentInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.slate + '30',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 13,
+    color: colors.slate,
+    backgroundColor: colors.white,
+  },
+  commentItem: {
+    paddingVertical: 4,
+  },
+  commentText: {
+    fontSize: 13,
+    color: colors.slate,
+    lineHeight: 18,
   },
 });
