@@ -14,8 +14,11 @@ import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
 import { Ionicons } from '@expo/vector-icons';
 import UserContext from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext';
+<<<<<<< HEAD
 import CheckInModal from './components/CheckInModal';
 import { supabase } from '../../../supabase';
+=======
+>>>>>>> 72cd163 (BA-129: Update rewards, points and feed after user presses check-in button)
 
 
 export default function MapScreen() {
@@ -31,11 +34,14 @@ export default function MapScreen() {
   const { addPoints } = useContext(UserContext);
   const { addPost } = usePosts();
 
+<<<<<<< HEAD
   const [isModalVisible, setModalVisible] = useState(false);
   const [checkedInEvent, setCheckedInEvent] = useState(null);
   const [pendingNavigation, setPendingNavigation] = useState(false);
   const navigation = useNavigation();
 
+=======
+>>>>>>> 72cd163 (BA-129: Update rewards, points and feed after user presses check-in button)
   
   // immersive camera perspectives
   const cameraAngles = [
@@ -165,9 +171,26 @@ export default function MapScreen() {
   <SelectedEventCard 
           event={selectedEvent} 
           onCheckIn={(eventData) => {
-            // Testing: Just log to the console if check-in button is pressed
             console.log("Check In button pressed for:", eventData.title);
             
+            // Give the user their points for checking in (Defaults to 50 if db is missing it)
+            const pointsToAward = eventData.points_reward || 50;
+            addPoints(pointsToAward);
+            alert(`Awesome! You earned ${pointsToAward} points.`);
+
+            // 2. Create a feed post automatically (Mocking the camera for now)
+            addPost({
+              id: Date.now().toString(), // Quick unique ID
+              eventId: eventData.id,
+              title: `Just checked into ${eventData.title}!`,
+              location: eventData.type,
+              timestamp: new Date().toISOString(),
+              // Fallback image since we skipped the camera screen for this test
+              imageUrl: eventData.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
+            });
+
+             // (Future) Navigate to Camera
+            // navigation.navigate('Camera', { eventId: eventData.id });
           }} 
         />
 </View>
