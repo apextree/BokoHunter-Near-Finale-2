@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '../../../theme/colors';
 
 const colors = {
   maroon: '#501214',
@@ -10,6 +12,15 @@ const colors = {
 
 export default function SelectedEventCard({ event }) {
   if (!event) return null;
+
+  const points = event.points_reward || 50; 
+  const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
+  const imageUrl = event.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600';
+
+  const formattedTime = new Date(event.startTime).toLocaleTimeString([], { 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
 
   return (
     <View style={styles.card}>
