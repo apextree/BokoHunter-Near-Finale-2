@@ -43,8 +43,8 @@ export default function CheckInModal({ visible, event, onClose, onPost, pointsAw
   if (!event) return null;
 
   const handlePost = () => {
-    Keyboard.dismiss();
     onPost({ title, description });
+    onClose();
   };
 
   return (
@@ -104,8 +104,6 @@ export default function CheckInModal({ visible, event, onClose, onPost, pointsAw
     </Modal>
   );
 }
-
-
 
 const styles = StyleSheet.create({
   overlay: {
