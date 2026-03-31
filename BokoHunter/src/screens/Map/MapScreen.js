@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import UserContext from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext';
 import CheckInModal from './components/CheckInModal';
+import { supabase } from '../../../supabase';
 
 
 export default function MapScreen() {
@@ -32,6 +33,8 @@ export default function MapScreen() {
 
   const [isModalVisible, setModalVisible] = useState(false);
   const [checkedInEvent, setCheckedInEvent] = useState(null);
+  const [pendingNavigation, setPendingNavigation] = useState(false);
+  const navigation = useNavigation();
 
   
   // immersive camera perspectives
@@ -178,18 +181,41 @@ export default function MapScreen() {
           visible={isModalVisible}
           event={checkedInEvent}
           pointsAwarded={checkedInEvent?.points_reward || 50}
-          onClose={() => setModalVisible(false)} // Handles the "Skip" action automatically
-          onPost={({ title, description }) => {
-            // This runs when they click "Share to Feed"
+          onClose={() => setModalVisible(false)}
+          onPost={async ({ title, description }) => {
+            
+            // Add the post to context
             addPost({
               id: Date.now().toString(),
-              eventId: checkedInEvent.id,
-              title: title,
-              description: description, 
-              location: checkedInEvent.type,
-              timestamp: new Date().toISOString(),
-              imageUrl: checkedInEvent.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
+              title: title || `Checked into ${checkedInEvent?.title}`,
+              description: description,
+              imageUri: checkedInEvent?.image_url,
+              studentName: 'You',
+              tags: [checkedInEvent?.type || 'Event'],
             });
+
+            // 2. Update the attendee list in Supabase
+            if (checkedInEvent?.id) {
+              // We fetch the current list and add a new placeholder ID (or real User ID)
+              const currentAttendees = checkedInEvent.attendees || [];
+              
+              const { error } = await supabase
+                .from('events')
+                .update({ 
+                  attendees: [...currentAttendees, 'user-id-placeholder'] 
+                })
+                .eq('id', checkedInEvent.id);
+
+              if (error) console.error("Error updating attendees:", error.message);
+            }
+
+            // Hide the modal instantly
+            setModalVisible(false);
+            
+            // Wait 300ms for the modal fade-out animation to finish, THEN navigate
+            setTimeout(() => {
+              navigation.navigate('Feed', { checkInSuccess: true });
+            }, 300);
           }}
         />
 </View>

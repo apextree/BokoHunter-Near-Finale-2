@@ -2,12 +2,14 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SelectedEventCard({ event, onCheckIn }) {
   if (!event) return null;
 
   const points = event.points_reward || 50; 
-  const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
+  // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
+  const attendeeCount = event.attendees ? event.attendees.length : 0;
   const imageUrl = event.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600';
 
   const formattedTime = new Date(event.startTime).toLocaleTimeString([], { 
@@ -15,49 +17,118 @@ export default function SelectedEventCard({ event, onCheckIn }) {
     minute: '2-digit' 
   });
 
+  const getEventStatus = (startTime) => {
+  if (!startTime) return { label: "TBD", isEnded: false, isStarted: false };
+  
+  const start = new Date(startTime);
+  const now = new Date();
+  
+  const diffInMs = start - now;
+
+  
+  const durationMs = 2 * 60 * 60 * 1000; 
+  const end = new Date(start.getTime() + durationMs);
+  if (now > end) {
+    return { label: "Event Ended", isEnded: true, isStarted: false };
+  }
+
+ 
+  if (diffInMs <= 0) {
+    return { label: "In Progress", isEnded: false, isStarted: true };
+  }
+
+  const isToday = start.toDateString() === now.toDateString();
+
+  if (!isToday) {
+    
+    const days = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));
+    return { 
+      label: `In ${days} ${days === 1 ? 'day' : 'days'}`, 
+      isEnded: false, 
+      isStarted: false 
+    };
+  }
+
+  const hours = Math.floor(diffInMs / (1000 * 60 * 60));
+  const minutes = Math.floor((diffInMs / (1000 * 60)) % 60);
+
+  const label = hours > 0 ? `${hours}h ${minutes}m left` : `${minutes}m left`;
+  return { label, isEnded: false, isStarted: false };
+};
+
+  const status = getEventStatus(event.startTime);
+
   return (
     <View style={styles.card}>
-      {/* Event Image */}
-      <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+      
+      <View style={styles.imageContainer}>
+        <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+        
+        {/* Gradient overlay to ensure text/icons are always readable */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.8)']}
+          style={styles.gradient}
+        />
+
+        {/* Floating Category Badge */}
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{event.type}</Text>
+        </View>
+
+        {/* Quick Action: Bookmark/Save Button */}
+        <TouchableOpacity style={styles.bookmarkButton} activeOpacity={0.7}>
+          <Ionicons name="bookmark-outline" size={20} color={colors.white} />
+        </TouchableOpacity>
+      </View>
       
       <View style={styles.contentContainer}>
-        {/* Title and Type Badge */}
+        {/* Header Row  */}
         <View style={styles.headerRow}>
           <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{event.type}</Text>
+        </View>
+
+        {/* Stats Row */}
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Ionicons name="people" size={16} color={status.isEnded ? colors.slate : colors.maroon} />
+            <Text style={[styles.statText, status.isEnded && styles.textDisabled]}>
+              {attendeeCount} attended
+            </Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Ionicons 
+              name="time-outline" 
+              size={16} 
+              color={status.isEnded ? colors.slate : (status.isStarted ? colors.gold : colors.slate)} 
+            />
+            <Text style={[
+              styles.statText, 
+              status.isStarted && !status.isEnded && { color: colors.gold, fontWeight: '700' },
+              status.isEnded && styles.textDisabled
+            ]}>
+              {status.label}
+            </Text>
           </View>
         </View>
 
-        {/* Stats Row (Points, People, Time) */}
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Ionicons name="star" size={16} color={colors.gold} />
-            <Text style={styles.statText}>{points} pts</Text>
-          </View>
-          
-          <View style={styles.statItem}>
-            <Ionicons name="people" size={16} color={colors.maroon} />
-            <Text style={styles.statText}>{attendees} here</Text>
-          </View>
+        {/* Disable Check-In button if event has ended */}
+        <TouchableOpacity 
+          style={[styles.ctaButton, status.isEnded && styles.ctaDisabled]} 
+          disabled={status.isEnded}
+          onPress={() => onCheckIn && onCheckIn(event)}
+        >
+          <Text style={styles.ctaText}>
+            {status.isEnded ? "Event Finished" : "Check In"}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
           <View style={styles.statItem}>
             <Ionicons name="time-outline" size={16} color={colors.slate} />
-            <Text style={styles.statText}>{formattedTime}</Text>
+            <Text style={styles.statText}>Starts at {formattedTime}</Text>
           </View>
         </View>
-
-        {/* Call to Action Button */}
-        <TouchableOpacity 
-          style={styles.ctaButton} 
-          activeOpacity={0.8}
-          onPress={() => onCheckIn && onCheckIn(event)}
-        >
-          <Ionicons name="camera" size={20} color={colors.white} style={styles.ctaIcon} />
-          <Text style={styles.ctaText}>Check In to Event</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
   );
 }
 const styles = StyleSheet.create({
@@ -75,48 +146,71 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     shadowOffset: { width: 0, height: 6 },
     elevation: 8,
-    overflow: 'hidden', // Ensures the image respects the border radius
+    overflow: 'hidden',
+  },
+
+  imageContainer: {
+    width: '100%',
+    height: 140, 
+    position: 'relative',
   },
   image: {
     width: '100%',
-    height: 120, // Nice wide header image
+    height: '100%',
     backgroundColor: '#E7DFCC',
   },
+  gradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '60%', 
+  },
+  badge: {
+    position: 'absolute',
+    bottom: 12,
+    left: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  badgeText: {
+    color: colors.maroon, 
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase', 
+  },
+  bookmarkButton: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(0,0,0,0.4)', 
+    padding: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+
   contentContainer: {
     padding: 16,
+    paddingTop: 12, 
   },
   headerRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   title: {
     color: colors.maroon,
     fontWeight: '800',
-    fontSize: 20,
+    fontSize: 22, 
     flex: 1,
-    paddingRight: 10,
-  },
-  badge: {
-    backgroundColor: colors.cloud,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E7DFCC',
-  },
-  badgeText: {
-    color: colors.slate,
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'capitalize',
   },
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 16,
+    justifyContent: 'space-between', 
     marginBottom: 16,
   },
   statItem: {
