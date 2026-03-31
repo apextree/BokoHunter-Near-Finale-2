@@ -30,3 +30,23 @@ export async function toggleLike(postId, userId) {
   return { success: true, liked: true };
 }
 
+
+export async function fetchLikeStatus(postId, userId) {
+  const { count, error: countError } = await supabase
+    .from('likes')
+    .select('id', { count: 'exact', head: true })
+    .eq('post_id', postId);
+
+  if (countError) return { success: false, error: countError.message };
+
+  const { data: userLike, error: userError } = await supabase
+    .from('likes')
+    .select('id')
+    .eq('post_id', postId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (userError) return { success: false, error: userError.message };
+
+  return { success: true, count: count ?? 0, likedByUser: !!userLike };
+}
