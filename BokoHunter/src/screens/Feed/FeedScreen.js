@@ -1,11 +1,11 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import FeedCard from '../../components/FeedCard';
 import { colors } from '../../theme/colors';
-import { usePosts } from '../../context/PostContext';
+import { fetchPosts } from '../../services/photoService';
 
 function EmptyFeed() {
   return (
@@ -17,8 +17,59 @@ function EmptyFeed() {
   );
 }
 
+function FooterSpinner() {
+  return (
+    <View style={styles.footerSpinner}>
+      <ActivityIndicator size="small" color={colors.maroon} />
+    </View>
+  );
+}
+
 export default function FeedScreen() {
-  const { posts } = usePosts();
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const loadPosts = useCallback(async (pageIndex = 0) => {
+    const isFirstPage = pageIndex === 0;
+    if (isFirstPage) setLoading(true);
+    else setLoadingMore(true);
+
+    const result = await fetchPosts(pageIndex);
+
+    if (result.success) {
+      setPosts(prev => isFirstPage ? result.data : [...prev, ...result.data]);
+      setHasMore(result.hasMore);
+      setPage(pageIndex);
+    }
+
+    if (isFirstPage) setLoading(false);
+    else setLoadingMore(false);
+  }, []);
+
+  useEffect(() => {
+    loadPosts(0);
+  }, [loadPosts]);
+
+  function handleLoadMore() {
+    if (!loadingMore && hasMore) {
+      loadPosts(page + 1);
+    }
+  }
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.screenContainer}>
+        <SnapchatTopBar />
+        <View style={styles.centeredLoader}>
+          <ActivityIndicator size="large" color={colors.maroon} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <SnapchatTopBar />
@@ -34,6 +85,9 @@ export default function FeedScreen() {
           posts.length > 0 ? <Text style={styles.label}>Campus Stories</Text> : null
         }
         ListEmptyComponent={EmptyFeed}
+        ListFooterComponent={loadingMore ? FooterSpinner : null}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
       />
     </SafeAreaView>
   );
@@ -44,6 +98,15 @@ const styles = StyleSheet.create({
   listContent: { padding: 16, gap: 14 },
   listContentEmpty: { flexGrow: 1, justifyContent: 'center' },
   label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
+  centeredLoader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerSpinner: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
   emptyContainer: {
     alignItems: 'center',
     paddingHorizontal: 32,
