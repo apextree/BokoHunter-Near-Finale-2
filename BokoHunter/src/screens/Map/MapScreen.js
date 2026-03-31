@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import MapView, { Heatmap, Marker } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -18,10 +18,54 @@ export default function MapScreen() {
   const [showHeatmap, setShowHeatmap] = useState(true);
   const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
 
+  const mapRef = useRef(null);
+  const [userLocation, setUserLocation] = useState(null);
+  
+  // immersive camera perspectives
+  const cameraAngles = [
+    { pitch: 0, heading: 0, altitude: 1000, zoom: 17 },   // Top-down, close
+    { pitch: 45, heading: 0, altitude: 500, zoom: 18 },   // Perspective 3D
+    { pitch: 60, heading: 90, altitude: 400, zoom: 19 },  // Side-angled, very close
+  ];
+  const [angleIndex, setAngleIndex] = useState(0);
+
   const selectedEvent = useMemo(
     () => events.find((event) => event.id === selectedEventId) ?? null,
     [events, selectedEventId]
   );
+
+  const handleZoom = async (zoomIn) => {
+    if (!mapRef.current) return;
+    const camera = await mapRef.current.getCamera();
+    
+    // Adjust zoom (Android) or altitude (iOS)
+    if (Platform.OS === 'ios') {
+      camera.altitude *= zoomIn ? 0.5 : 2; 
+    } else {
+      camera.zoom += zoomIn ? 1 : -1;
+    }
+    
+    mapRef.current.animateCamera(camera, { duration: 500 });
+  };
+
+  const cycleCamera = () => {
+    if (!mapRef.current) return;
+    
+    const nextAngle = (angleIndex + 1) % cameraAngles.length;
+    setAngleIndex(nextAngle);
+    
+    // If we have the user's location, center on them with the new angle
+    // Otherwise fallback to a default campus center
+    const centerTarget = userLocation || { latitude: 29.8883, longitude: -97.9384 };
+
+    mapRef.current.animateCamera({
+      center: centerTarget,
+      pitch: cameraAngles[nextAngle].pitch,
+      heading: cameraAngles[nextAngle].heading,
+      altitude: cameraAngles[nextAngle].altitude,
+      zoom: cameraAngles[nextAngle].zoom,
+    }, { duration: 1000 });
+  };
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -38,12 +82,15 @@ export default function MapScreen() {
         </View>
 
   <MapView
+    ref={mapRef}
     style={styles.map}
+    showsUserLocation={true}
+    showsMyLocationButton={true}
     initialRegion={{
       latitude: 29.8883,
       longitude: -97.9384,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
+      latitudeDelta: 0.005,
+      longitudeDelta: 0.005,
     }}
     onPress={() => setSelectedEventId(null)}
   >
@@ -75,6 +122,27 @@ export default function MapScreen() {
       />
     ))}
   </MapView>
+
+  {/* Top Overlay Controls */}
+        <View style={styles.topControls}>
+          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
+            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
+            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Floating Camera Controls */}
+        <View style={styles.cameraControls}>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(true)}>
+            <Ionicons name="add" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(false)}>
+            <Ionicons name="remove" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.controlBtn, { marginTop: 10 }]} onPress={cycleCamera}>
+            <Ionicons name="videocam" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+        </View>
 
   {/* overlay legend OUTSIDE MapView */}
   <MapLegend />
@@ -117,5 +185,27 @@ const styles = StyleSheet.create({
   label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate },
+
+  cameraControls: {
+    position: 'absolute',
+    right: 16,
+    top: '35%',
+    gap: 8,
+    zIndex: 5,
+  },
+
+  controlBtn: {
+    backgroundColor: colors.white,
+    padding: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E7DFCC',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+  },
 });
 
