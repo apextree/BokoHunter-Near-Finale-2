@@ -75,71 +75,48 @@ const styles = StyleSheet.create({
     shadowRadius: 15,
     shadowOffset: { width: 0, height: 6 },
     elevation: 8,
-    overflow: 'hidden',
-  },
-
-  imageContainer: {
-    width: '100%',
-    height: 140, 
-    position: 'relative',
+    overflow: 'hidden', // Ensures the image respects the border radius
   },
   image: {
     width: '100%',
-    height: '100%',
+    height: 120, // Nice wide header image
     backgroundColor: '#E7DFCC',
   },
-  gradient: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '60%', 
-  },
-  badge: {
-    position: 'absolute',
-    bottom: 12,
-    left: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)', 
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeText: {
-    color: colors.maroon, 
-    fontSize: 12,
-    fontWeight: '700',
-    textTransform: 'uppercase', 
-  },
-  bookmarkButton: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    backgroundColor: 'rgba(0,0,0,0.4)', 
-    padding: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-
   contentContainer: {
     padding: 16,
-    paddingTop: 12, 
   },
   headerRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   title: {
     color: colors.maroon,
     fontWeight: '800',
-    fontSize: 22, 
+    fontSize: 20,
     flex: 1,
+    paddingRight: 10,
+  },
+  badge: {
+    backgroundColor: colors.cloud,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E7DFCC',
+  },
+  badgeText: {
+    color: colors.slate,
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'capitalize',
   },
   statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between', 
+    justifyContent: 'flex-start',
+    gap: 16,
     marginBottom: 16,
   },
   statItem: {
