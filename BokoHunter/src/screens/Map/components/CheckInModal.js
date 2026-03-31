@@ -105,6 +105,8 @@ export default function CheckInModal({ visible, event, onClose, onPost, pointsAw
   );
 }
 
+
+
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
