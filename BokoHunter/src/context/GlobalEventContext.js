@@ -14,16 +14,16 @@ export const GlobalEventProvider = ({ children }) => {
       .from('global_events')
       .insert([{
         id: newEvent.id,
-        createdAt: newEvent.created_at,
+        created_at: newEvent.createdAt,
         title: newEvent.title,
         description: newEvent.description,
         latitude: newEvent.latitude,
         longitude: newEvent.longitude,
         radius: newEvent.radius,
-        isActive: newEvent.is_active,
+        is_active: newEvent.isActive,
       }
       ])
-      .select();
+      .select('*');
     if (error) {
       console.warn('Failed to add global event to Supabase', error);
     }
