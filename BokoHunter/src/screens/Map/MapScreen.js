@@ -165,58 +165,10 @@ export default function MapScreen() {
   <SelectedEventCard 
           event={selectedEvent} 
           onCheckIn={(eventData) => {
-            // 1. Save the event data
-            setCheckedInEvent(eventData);
+            // Testing: Just log to the console if check-in button is pressed
+            console.log("Check In button pressed for:", eventData.title);
             
-            // 2. Award points in the background
-            const pointsToAward = eventData.points_reward || 50;
-            addPoints(pointsToAward);
-            
-            // 3. Trigger the modal to open
-            setModalVisible(true);
           }} 
-        />
-
-    <CheckInModal
-          visible={isModalVisible}
-          event={checkedInEvent}
-          pointsAwarded={checkedInEvent?.points_reward || 50}
-          onClose={() => setModalVisible(false)}
-          onPost={async ({ title, description }) => {
-            
-            // Add the post to context
-            addPost({
-              id: Date.now().toString(),
-              title: title || `Checked into ${checkedInEvent?.title}`,
-              description: description,
-              imageUri: checkedInEvent?.image_url,
-              studentName: 'You',
-              tags: [checkedInEvent?.type || 'Event'],
-            });
-
-            // 2. Update the attendee list in Supabase
-            if (checkedInEvent?.id) {
-              // We fetch the current list and add a new placeholder ID (or real User ID)
-              const currentAttendees = checkedInEvent.attendees || [];
-              
-              const { error } = await supabase
-                .from('events')
-                .update({ 
-                  attendees: [...currentAttendees, 'user-id-placeholder'] 
-                })
-                .eq('id', checkedInEvent.id);
-
-              if (error) console.error("Error updating attendees:", error.message);
-            }
-
-            // Hide the modal instantly
-            setModalVisible(false);
-            
-            // Wait 300ms for the modal fade-out animation to finish, THEN navigate
-            setTimeout(() => {
-              navigation.navigate('Feed', { checkInSuccess: true });
-            }, 300);
-          }}
         />
 </View>
     </SafeAreaView>
