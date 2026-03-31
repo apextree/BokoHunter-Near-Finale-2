@@ -2,49 +2,18 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SelectedEventCard({ event, onCheckIn }) {
   if (!event) return null;
 
   const points = event.points_reward || 50; 
-  // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
-  const attendeeCount = event.attendees ? event.attendees.length : 0;
+  const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
   const imageUrl = event.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600';
 
   const formattedTime = new Date(event.startTime).toLocaleTimeString([], { 
     hour: '2-digit', 
     minute: '2-digit' 
   });
-
-  const getEventStatus = (startTime) => {
-    if (!startTime) return { label: "TBD", isEnded: false, isStarted: false };
-    
-    const start = new Date(startTime);
-    const now = new Date();
-    const diffInMs = start - now;
-
-    // Assume an event lasts for 2 hours (7200000 ms) 
-    // You can adjust this based on a 'duration' column if you have one in Supabase
-    const durationMs = 2 * 60 * 60 * 1000; 
-    const end = new Date(start.getTime() + durationMs);
-
-    if (now > end) {
-      return { label: "Event Ended", isEnded: true, isStarted: false };
-    }
-
-    if (diffInMs <= 0) {
-      return { label: "In Progress", isEnded: false, isStarted: true };
-    }
-
-    const hours = Math.floor(diffInMs / (1000 * 60 * 60));
-    const minutes = Math.floor((diffInMs / (1000 * 60)) % 60);
-
-    const label = hours > 0 ? `${hours}h ${minutes}m left` : `${minutes}m left`;
-    return { label, isEnded: false, isStarted: false };
-  };
-
-  const status = getEventStatus(event.startTime);
 
   return (
     <View style={styles.card}>
