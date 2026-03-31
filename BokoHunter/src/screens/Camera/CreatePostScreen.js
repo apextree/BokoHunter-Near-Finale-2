@@ -55,7 +55,9 @@ export default function CreatePostScreen() {
 
       const result = await submitPost(photoUri, {
         user_id: user.id,
+        title: title.trim(),
         description: description.trim(),
+        tags: selectedTags,
       });
 
       if (!result.success) {
