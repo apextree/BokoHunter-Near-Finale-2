@@ -214,7 +214,7 @@ export default function MapScreen() {
             
             // Wait 300ms for the modal fade-out animation to finish, THEN navigate
             setTimeout(() => {
-              navigation.navigate('Feed');
+              navigation.navigate('Feed', { checkInSuccess: true });
             }, 300);
           }}
         />
