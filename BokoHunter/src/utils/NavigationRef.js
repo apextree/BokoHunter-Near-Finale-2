@@ -22,4 +22,20 @@ export function navigate(name, params) {
  * @param {object} params - Optional params to pass to the screen
  * @param {number} timeout - Max wait time in ms (default: 5000)
  */
+export function navigateWhenReady(name, params, timeout = 5000) {
+  const interval = 100;
+  let elapsed = 0;
+
+  const poll = setInterval(() => {
+    if (navigationRef.isReady()) {
+      clearInterval(poll);
+      navigationRef.navigate(name, params);
+    } else {
+      elapsed += interval;
+      if (elapsed >= timeout) {
+        clearInterval(poll);
+        console.warn('[NavigationRef] navigateWhenReady timed out. Navigator never became ready.');
+      }
+    }
+  }, interval);
 }
