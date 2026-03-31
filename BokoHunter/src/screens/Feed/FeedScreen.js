@@ -6,6 +6,7 @@ import SnapchatTopBar from '../../components/SnapchatTopBar';
 import FeedCard from '../../components/FeedCard';
 import { colors } from '../../theme/colors';
 import { fetchPosts } from '../../services/photoService';
+import { usePosts } from '../../context/PostContext';
 
 function EmptyFeed() {
   return (
@@ -26,7 +27,8 @@ function FooterSpinner() {
 }
 
 export default function FeedScreen() {
-  const [posts, setPosts] = useState([]);
+  const { posts } = usePosts();
+  // const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -59,35 +61,40 @@ export default function FeedScreen() {
     }
   }
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.screenContainer}>
-        <SnapchatTopBar />
-        <View style={styles.centeredLoader}>
-          <ActivityIndicator size="large" color={colors.maroon} />
-        </View>
-      </SafeAreaView>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <SafeAreaView style={styles.screenContainer}>
+  //       <SnapchatTopBar />
+  //       <View style={styles.centeredLoader}>
+  //         <ActivityIndicator size="large" color={colors.maroon} />
+  //       </View>
+  //     </SafeAreaView>
+  //   );
+  // }
 
   return (
     <SafeAreaView style={styles.screenContainer}>
       <SnapchatTopBar />
       <FlatList
-        data={posts}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={[
-          styles.listContent,
-          posts.length === 0 && styles.listContentEmpty,
-        ]}
+        data={posts} 
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContent}
         renderItem={({ item }) => <FeedCard post={item} />}
+        
+        
         ListHeaderComponent={
           posts.length > 0 ? <Text style={styles.label}>Campus Stories</Text> : null
         }
-        ListEmptyComponent={EmptyFeed}
-        ListFooterComponent={loadingMore ? FooterSpinner : null}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
+        
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="compass-outline" size={56} color={colors.slate + '40'} />
+            <Text style={styles.emptyTitle}>No posts yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Check in at a campus location on the Map to start the feed!
+            </Text>
+          </View>
+        }
       />
     </SafeAreaView>
   );
