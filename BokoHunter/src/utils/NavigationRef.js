@@ -3,16 +3,17 @@ import { createNavigationContainerRef } from '@react-navigation/native';
 export const navigationRef = createNavigationContainerRef();
 
 /**
- * Global navigation function
- * @param {string} name - The name of the route defined in your Navigator
- * @param {object} params - Optional data to pass to the screen
+ * Navigates immediately if the navigator is ready.
+ * Falls back with a warning if called before the nav tree mounts.
  */
 export function navigate(name, params) {
   if (navigationRef.isReady()) {
     navigationRef.navigate(name, params);
   } else {
-    console.warn("[NavigationRef] UI is not ready. Action logged but ignored.");
+    console.warn('[NavigationRef] UI is not ready. Action logged but ignored.');
   }
+}
+
 /**
  * Polls until the navigator is ready, then navigates.
  * Use this for killed-state recovery where the nav tree may not be
