@@ -55,7 +55,7 @@ function EmptyState() {
 }
 
 export default function NotificationsScreen() {
-  const { notifications } = useNotificationFeed();
+  const { notifications, clearAllNotifications } = useNotificationFeed();
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -65,7 +65,14 @@ export default function NotificationsScreen() {
         keyExtractor={item => item.id}
         renderItem={({ item }) => <NotificationCard item={item} />}
         ListHeaderComponent={
-          <Text style={styles.label}>Live Event Alerts</Text>
+          <View style={styles.listHeader}>
+            <Text style={styles.label}>Live Event Alerts</Text>
+            {notifications.length > 0 && (
+              <TouchableOpacity onPress={clearAllNotifications}>
+                <Text style={styles.clearBtn}>Clear All</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         }
         ListEmptyComponent={<EmptyState />}
         contentContainerStyle={styles.listArea}
@@ -78,7 +85,9 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   screenContainer:  { flex: 1, backgroundColor: colors.cloud },
   listArea:         { padding: 16, gap: 12, flexGrow: 1 },
-  label:            { color: colors.maroon, fontSize: 22, fontWeight: '800', marginBottom: 4 },
+  listHeader:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  label:            { color: colors.maroon, fontSize: 22, fontWeight: '800' },
+  clearBtn:         { color: colors.slate, fontSize: 13, fontWeight: '600' },
   card:             { backgroundColor: colors.white, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E7DFCC' },
   cardHeader:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
   cardTitle:        { color: colors.maroon, fontWeight: '700', fontSize: 16, flex: 1, marginRight: 8 },
