@@ -185,5 +185,27 @@ const styles = StyleSheet.create({
   label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate },
+
+  cameraControls: {
+    position: 'absolute',
+    right: 16,
+    top: '35%',
+    gap: 8,
+    zIndex: 5,
+  },
+
+  controlBtn: {
+    backgroundColor: colors.white,
+    padding: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E7DFCC',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+  },
 });
 
