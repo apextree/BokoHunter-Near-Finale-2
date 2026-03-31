@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function RewardsScreen() {
   const { currentPoints, allTimePoints, addPoints, subtractPoints, resetAllPoints } = useContext(UserContext);
   const { completedEvents, addCompletedEvent, clearCompletedEvents } = useContext(CompletedEventContext);
-  const { globaLEvents, addGlobalEvent, loadGlobalEvents, clearGlobalEvents, isLoaded: isGlobalLoaded } = useContext(GlobalEventContex);
+  const { globalEvents, addGlobalEvent, loadGlobalEvents, clearGlobalEvents, isLoaded: isGlobalLoaded } = useContext(GlobalEventContex);
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -56,13 +56,14 @@ export default function RewardsScreen() {
         <Text style={styles.label}>Events Happening:</Text>
         <ScrollView horizontal={true}>
           <FlatList
-          data={globaLEvents}
+          data={globalEvents}
           keyExtractor={(item) => item.id}
           onRefresh={loadGlobalEvents}
           refreshing={!isGlobalLoaded}
           renderItem={({ item }) => (
             <View style={styles.eventItem}>
               <View>
+                <Text style={styles.eventTitle}>{item.title}</Text>
                 <Text style={styles.eventDesc}>{item.description}</Text>
                 <Text style={styles.eventTime}>{item.startTime}</Text>
               </View>
