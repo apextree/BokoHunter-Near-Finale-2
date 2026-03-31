@@ -38,6 +38,14 @@ export function NotificationProvider({ children }) {
     }
   };
 
+  const saveNotifications = async (items) => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch (e) {
+      console.warn('[NotificationContext] Failed to save feed:', e);
+    }
+  };
+
 
   const addNotification = useCallback(({ title, body, data = {} }) => {
     const newItem = {
