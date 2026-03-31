@@ -46,6 +46,15 @@ export function NotificationProvider({ children }) {
     }
   };
 
+  const clearAllNotifications = async () => {
+    try {
+      await AsyncStorage.removeItem(STORAGE_KEY);
+      setNotifications([]);
+    } catch (e) {
+      console.warn('[NotificationContext] Failed to clear feed:', e);
+    }
+  };
+
 
   const addNotification = useCallback(({ title, body, data = {} }) => {
     const newItem = {
