@@ -15,9 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import UserContext from '../../context/UserContext'
 import { usePosts } from '../../context/PostContext';
 import CheckInModal from './components/CheckInModal';
+import { supabase } from '../../../supabase';
 
 
 export default function MapScreen() {
+  const { user } = useContext(UserContext);
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -180,22 +182,37 @@ export default function MapScreen() {
           event={checkedInEvent}
           pointsAwarded={checkedInEvent?.points_reward || 50}
           onClose={() => setModalVisible(false)}
-          onPost={({ title, description }) => {
+          onPost={async ({ title, description }) => {
             
-            // 1. Add the post to context
+            // Add the post to context
             addPost({
               id: Date.now().toString(),
-              title: title || 'New Check-in!', 
-              description: description || 'Just checked in to an event!',
-              tags: [checkedInEvent?.type || 'Event', '#CheckIn'], 
-              studentName: 'You', 
-              imageUri: checkedInEvent?.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600', 
+              title: title || `Checked into ${checkedInEvent?.title}`,
+              description: description,
+              imageUri: checkedInEvent?.image_url,
+              studentName: 'You',
+              tags: [checkedInEvent?.type || 'Event'],
             });
 
-            // 2. Hide the modal instantly
+            // 2. Update the attendee list in Supabase
+            if (checkedInEvent?.id) {
+              // We fetch the current list and add a new placeholder ID (or real User ID)
+              const currentAttendees = checkedInEvent.attendees || [];
+              
+              const { error } = await supabase
+                .from('events')
+                .update({ 
+                  attendees: [...currentAttendees, 'user-id-placeholder'] 
+                })
+                .eq('id', checkedInEvent.id);
+
+              if (error) console.error("Error updating attendees:", error.message);
+            }
+
+            // Hide the modal instantly
             setModalVisible(false);
             
-            // 3. Wait 300ms for the modal fade-out animation to finish, THEN navigate
+            // Wait 300ms for the modal fade-out animation to finish, THEN navigate
             setTimeout(() => {
               navigation.navigate('Feed');
             }, 300);

@@ -27,6 +27,7 @@ export function useMapEvents() {
         // Fallback to 'social' if your DB doesn't have a type column yet
         type: dbEvent.type || 'social', 
         startTime: dbEvent.starts_at,
+        attendees: dbEvent.attendees || [],
       }));
 
       setEvents(formattedEvents);
