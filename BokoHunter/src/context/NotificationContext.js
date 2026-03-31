@@ -1,13 +1,14 @@
 /**
  * NotificationContext.js
  *
- * Stores the in-app notification feed. When a push notification arrives while
- * the app is open, it is prepended to the list here so it appears on the
- * Alerts screen in real time. The list is capped at 20 items — oldest entries
- * are automatically discarded when the limit is reached.
+ * Stores and persists the in-app notification feed. When a push notification
+ * arrives while the app is open, it is prepended to the list and immediately
+ * saved to AsyncStorage so the feed survives app restarts. The list is capped
+ * at 20 items — oldest entries are discarded automatically on every add.
  *
- * BA-125 will add AsyncStorage persistence to this context so the feed
- * survives app restarts.
+ * Persistence pattern mirrors UserContext: an isLoaded flag prevents the
+ * save-on-change effect from overwriting storage with [] before the initial
+ * load completes (fixes the race condition present in PastEventContext).
  */
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
@@ -55,6 +56,22 @@ export function NotificationProvider({ children }) {
     }
   };
 
+  // ── Lifecycle effects ────────────────────────────────────────────────────
+
+  // Load persisted feed once on mount
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  // Save feed to disk whenever it changes — but only after initial load
+  // to prevent overwriting storage with [] before loadNotifications finishes.
+  useEffect(() => {
+    if (isLoaded) {
+      saveNotifications(notifications);
+    }
+  }, [notifications, isLoaded]);
+
+  // ── Actions ──────────────────────────────────────────────────────────────
 
   const addNotification = useCallback(({ title, body, data = {} }) => {
     const newItem = {
@@ -69,7 +86,7 @@ export function NotificationProvider({ children }) {
   }, []);
 
   return (
-    <NotificationContext.Provider value={{ notifications, addNotification }}>
+    <NotificationContext.Provider value={{ notifications, addNotification, clearAllNotifications }}>
       {children}
     </NotificationContext.Provider>
   );
