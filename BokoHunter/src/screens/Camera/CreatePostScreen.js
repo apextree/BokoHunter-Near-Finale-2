@@ -10,12 +10,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { colors } from '../../theme/colors';
 import { usePosts } from '../../context/PostContext';
+import { supabase } from '../../../supabase';
+import { submitPost } from '../../services/photoService';
 
 
 const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event'];
@@ -30,6 +34,7 @@ export default function CreatePostScreen() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function toggleTag(tag) {
     setSelectedTags(prev =>
@@ -39,17 +44,42 @@ export default function CreatePostScreen() {
 
   const canSubmit = title.trim().length > 0;
 
-  function handleShare() {
-    const post = {
-      imageUri: photoUri,
-      title: title.trim(),
-      description: description.trim(),
-      tags: selectedTags,
-      studentName: 'You',
-    };
-    console.log(post);
-    addPost(post);
-    navigation.getParent()?.navigate('Feed');
+  async function handleShare() {
+    setIsSubmitting(true);
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        Alert.alert('Authentication Error', 'You must be signed in to post.');
+        return;
+      }
+
+      const result = await submitPost(photoUri, {
+        user_id: user.id,
+        title: title.trim(),
+        description: description.trim(),
+        tags: selectedTags,
+      });
+
+      if (!result.success) {
+        Alert.alert('Upload Failed', result.error);
+        return;
+      }
+
+      addPost({
+        imageUri: photoUri,
+        title: title.trim(),
+        description: description.trim(),
+        tags: selectedTags,
+        studentName: 'You',
+      });
+
+      Alert.alert('Post Shared!', 'Your post is now live on the feed.');
+      navigation.getParent()?.navigate('Feed');
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Something went wrong.');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -129,12 +159,16 @@ export default function CreatePostScreen() {
         <View style={styles.footer}>
           <TouchableOpacity
             testID="share-button"
-            style={[styles.shareButton, !canSubmit && styles.shareButtonDisabled]}
+            style={[styles.shareButton, (!canSubmit || isSubmitting) && styles.shareButtonDisabled]}
             onPress={handleShare}
-            disabled={!canSubmit}
+            disabled={!canSubmit || isSubmitting}
             activeOpacity={0.8}
           >
-            <Text style={styles.shareButtonText}>Share to Feed</Text>
+            {isSubmitting ? (
+              <ActivityIndicator testID="submit-spinner" color={colors.white} />
+            ) : (
+              <Text style={styles.shareButtonText}>Share to Feed</Text>
+            )}
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
