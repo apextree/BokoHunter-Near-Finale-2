@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
 import MapView, { Heatmap, Marker } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -30,6 +31,8 @@ export default function MapScreen() {
 
   const [isModalVisible, setModalVisible] = useState(false);
   const [checkedInEvent, setCheckedInEvent] = useState(null);
+  const [pendingNavigation, setPendingNavigation] = useState(false);
+  const navigation = useNavigation();
 
   
   // immersive camera perspectives
@@ -176,18 +179,26 @@ export default function MapScreen() {
           visible={isModalVisible}
           event={checkedInEvent}
           pointsAwarded={checkedInEvent?.points_reward || 50}
-          onClose={() => setModalVisible(false)} // Handles the "Skip" action automatically
+          onClose={() => setModalVisible(false)}
           onPost={({ title, description }) => {
-            // This runs when they click "Share to Feed"
+            
+            // 1. Add the post to context
             addPost({
               id: Date.now().toString(),
-              eventId: checkedInEvent.id,
-              title: title,
-              description: description, 
-              location: checkedInEvent.type,
-              timestamp: new Date().toISOString(),
-              imageUrl: checkedInEvent.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600',
+              title: title || 'New Check-in!', 
+              description: description || 'Just checked in to an event!',
+              tags: [checkedInEvent?.type || 'Event', '#CheckIn'], 
+              studentName: 'You', 
+              imageUri: checkedInEvent?.image_url || 'https://images.unsplash.com/photo-1527891751199-702527060fce?auto=format&fit=crop&q=80&w=600', 
             });
+
+            // 2. Hide the modal instantly
+            setModalVisible(false);
+            
+            // 3. Wait 300ms for the modal fade-out animation to finish, THEN navigate
+            setTimeout(() => {
+              navigation.navigate('Feed');
+            }, 300);
           }}
         />
 </View>
