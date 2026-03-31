@@ -42,9 +42,7 @@
     "extra": {
       "eas": {
         "projectId": "375d0d0d-9b92-4cad-9c2c-8202236e50c2"
-      },
-      "EXPO_PUBLIC_SUPABASE_URL": "https://your-project-id.supabase.co",
-      "EXPO_PUBLIC_SUPABASE_ANON_KEY": "your-anon-key"
+      }
     },
     "owner": "nojan-devkota"
   }
