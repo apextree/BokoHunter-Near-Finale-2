@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 
-export default function SelectedEventCard({ event, onCheckIn }) {
+export default function SelectedEventCard({ event }) {
   if (!event) return null;
 
   const points = event.points_reward || 50; 
