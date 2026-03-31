@@ -3,7 +3,7 @@ import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { supabase } from '../../supabase';
-import { toggleLike, fetchLikeStatus } from '../services/postInteractionService';
+import { toggleLike, fetchLikeStatus, fetchCommentCount } from '../services/postInteractionService';
 
 export default function FeedCard({ post }) {
   const { imageUri, title, description, tags, studentName } = post;
@@ -39,7 +39,10 @@ export default function FeedCard({ post }) {
           </Text>
         ) : null}
 
-        <LikeButton postId={post.id} />
+        <View style={styles.actionRow}>
+          <LikeButton postId={post.id} />
+          <CommentCount postId={post.id} />
+        </View>
       </View>
     </View>
   );
@@ -86,6 +89,26 @@ function LikeButton({ postId }) {
       />
       <Text style={[styles.likeCount, liked && styles.likeCountActive]}>{count}</Text>
     </TouchableOpacity>
+  );
+}
+
+function CommentCount({ postId }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const result = await fetchCommentCount(postId);
+      if (result.success && !cancelled) setCount(result.count);
+    })();
+    return () => { cancelled = true; };
+  }, [postId]);
+
+  return (
+    <View style={styles.commentRow}>
+      <Ionicons name="chatbubble-outline" size={20} color={colors.slate} />
+      <Text style={styles.commentCount}>{count}</Text>
+    </View>
   );
 }
 
@@ -138,11 +161,16 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: 8,
   },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+    marginTop: 12,
+  },
   likeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 12,
   },
   likeCount: {
     fontSize: 14,
@@ -151,5 +179,15 @@ const styles = StyleSheet.create({
   },
   likeCountActive: {
     color: colors.maroon,
+  },
+  commentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  commentCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.slate,
   },
 });
