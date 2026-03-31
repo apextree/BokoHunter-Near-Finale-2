@@ -3,13 +3,6 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 
-const colors = {
-  maroon: '#501214',
-  gold: '#C9A227',
-  white: '#FFFFFF',
-  slate: '#302A2A',
-};
-
 export default function SelectedEventCard({ event }) {
   if (!event) return null;
 
