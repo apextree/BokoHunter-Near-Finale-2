@@ -147,6 +147,20 @@ Anubhav:
    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-129) | [Bitbucket Pull Request #33](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/33)
 
 
+#### **Anubhav Dhungana***: "Built the end-to-end photo-sharing pipeline for BokoHunter, including the post-creation UI, Supabase cloud integration, and a dynamic community feed with live social interactions."
+* Jira Task: [BA-98:](https://cs3398-europa-s26.atlassian.net/browse/BA-98) Create a new CreatePostScreen.js that receives the captured image URI. Implement form fields for Title, Tags (multi-select), and Description.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-98) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/10)
+* Jira Task: [BA-99:](https://cs3398-europa-s26.atlassian.net/browse/BA-99) Implement a utility function using the existing supabase.js to convert the image URI to a Blob and upload it to the post-images bucket.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-99) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/9)
+* Jira Task: [BA-100:](https://cs3398-europa-s26.atlassian.net/browse/BA-100) Write the logic to insert the post metadata—including the newly generated Storage URL and the student's user_id—into the Supabase posts table.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-100) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/26)
+* Jira Task: [BA-101:](https://cs3398-europa-s26.atlassian.net/browse/BA-101) Refactor FeedScreen.js to replace hardcoded "Campus Stories" with a useEffect hook that fetches the latest posts from the Supabase posts table.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-101) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/27)
+* Jira Task: [BA-102:](https://cs3398-europa-s26.atlassian.net/browse/BA-102) Build a reusable UI component for the feed that displays the uploaded image, the student's name, the post title, and formatted tags. 
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-102) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/11)
+* Jira Task: [BA-127:](https://cs3398-europa-s26.atlassian.net/browse/BA-127) Implement the backend logic and frontend buttons for "Likes" and "Comments," ensuring that the counts update reactively when a user interacts with a post.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-127) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/30)
+
 ## Next Steps for Sprint 3
 
 #### **Nojan**:
@@ -159,6 +173,12 @@ Anubhav:
 
 * **Render a 3D Heatmap that is animated on the map to make the map experience more immmersive.
 * **Link user authentication and all other features of the application and connect them to the map interface.
+
+
+#### Anubhav: 
+* Resolve existing bugs and optimize the data-fetching pipeline to minimize latency, ensuring a fluid UI flow and a responsive, high-fidelity experience for students navigating the campus feed.
+
+* Architect the foundational database schema and relational logic required to support user friendships and private chatting, creating the initial structural framework for peer-to-peer community engagement.
 
 
 ### Campus Map
