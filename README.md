@@ -161,6 +161,21 @@ Anubhav:
 * Jira Task: [BA-127:](https://cs3398-europa-s26.atlassian.net/browse/BA-127) Implement the backend logic and frontend buttons for "Likes" and "Comments," ensuring that the counts update reactively when a user interacts with a post.
 	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-127) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/30)
 
+
+#### **Nate Jones***: "Build the UI for the account creation screen. Added test cases for every field. Connected to supabase."
+* Jira Task: [BA-116:] Design account creation form UI fields: name, email, password, confirm password.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-116) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/12)
+* Jira Task: [BA-118:] Add email validation logic — reject non @txstate.edu / @students.txstate.edu.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-118) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/14)
+* Jira Task: [BA-119:] Display inline error message for invalid email.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-119) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/15)
+* Jira Task: [BA-120:] Add password match validation + error state
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-120) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/20)
+* Jira Task: [BA-121:] Connect form to backend API endpoint POST /register.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-121) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/21)
+* Jira Task: [BA-122:] Handle success state — redirect or confirmation message.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-122) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/22)
+
 ## Next Steps for Sprint 3
 
 #### **Nojan**:
@@ -180,6 +195,12 @@ Anubhav:
 
 * Architect the foundational database schema and relational logic required to support user friendships and private chatting, creating the initial structural framework for peer-to-peer community engagement.
 
+#### Nate: 
+
+* **fix the email validation link.
+* **add a way for the user to be redirected to profile screen once account is created.
+* **connect the users account with profile for full app functionality.
+* **add security measures to account.
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
