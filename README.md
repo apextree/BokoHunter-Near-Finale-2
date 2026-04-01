@@ -122,6 +122,29 @@ Anubhav:
 - Implement Photo Upload Flow with Title, Tags, and Description Input
 - Integrate Supabase Storage and Database for Feed Photo Uploads
 
+## Sprint 2
+### Contributions
+
+#### **Nojan Devkota**: "Deployed a serverless push notification backend, automated welcome notifications via a database webhook, and built a live persistent in-app alert feed with killed-state tap recovery."
+
+* **Jira Task: BA-64 - Create backend notification dispatcher**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-64) | [Bitbucket Pull Request #16](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/16)
+* **Jira Task: BA-141 - Implement database webhook for automated welcome notification**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-141) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/c2a6f33)
+* **Jira Task: BA-126 - Refactor NotificationsScreen to dynamic FlatList feed**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-126) | [Bitbucket Pull Request #19](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/19)
+* **Jira Task: BA-125 - Develop AsyncStorage persistence service for notification feed**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-125) | [Bitbucket Pull Request #29](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/29)
+* **Jira Task: BA-124 - Implement killed-state notification recovery logic**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-124) | [Bitbucket Pull Request #32](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/32)
+
+## Next Steps for Sprint 3
+
+#### **Nojan**:
+* **Event-Triggered Broadcasts:** Build a database webhook on the `global_events` table that automatically broadcasts a push notification to all users the moment a new campus event goes live.
+
+* **Production-Grade Notification Pipeline:** Migrate the full notification system to an EAS development build, enabling native push delivery, background message handling, and real-device validation across all app states.
+
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:
