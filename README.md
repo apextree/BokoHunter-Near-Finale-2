@@ -176,6 +176,18 @@ Anubhav:
 * Jira Task: [BA-122:] Handle success state — redirect or confirmation message.
 	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-122) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/22)
 
+
+#### **Tim Sparks**: "Fixed local event data functionality. Connected local and cloud event data."
+* Jira Task: BA-109: Test Event Saving
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-109) | [Bitbucket Pull Request #18](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/18)
+* Jira Task: BA-135: Research how to sync local and cloud data with Supabase
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-135) | [Bitbucket Pull Request #23](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/23)
+* Jira Task: BA-136: Create function for pulling global event data to device
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-136) | [Bitbucket Pull Request #25](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/25)
+* Jira Task: BA-137: Create function for pushing event completion data to the cloud
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-137) | [Bitbucket Pull Request #31](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/31)
+
+
 ## Next Steps for Sprint 3
 
 #### **Nojan**:
@@ -201,6 +213,15 @@ Anubhav:
 * **add a way for the user to be redirected to profile screen once account is created.
 * **connect the users account with profile for full app functionality.
 * **add security measures to account.
+
+#### Tim:
+* Polish global event data code
+* Add more supabase security
+* Fix loading and saving in local and global event lists
+* Fix identical events error
+* Fix fetch error that sometimes occurs on TXST wi-fi
+* Make a dedicated Event screen
+
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
