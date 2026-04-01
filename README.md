@@ -138,12 +138,28 @@ Anubhav:
 * **Jira Task: BA-124 - Implement killed-state notification recovery logic**
     * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-124) | [Bitbucket Pull Request #32](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/32)
 
+
+#### **Zunain Nazir**: "Added zoom buttons, fixed default zoom, added 3D cameras. Linked map to DB and created event cards and a mock check-in functionality."
+
+* **Jira Task: BA-113: Update default location and zoom for maps **
+   * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-113) | [Bitbucket Pull Request #28](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/28)
+* **Jira Task: BA-129: Add event cards containing event details and popularity info that are triggered by clicking on event markers **
+   * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-129) | [Bitbucket Pull Request #33](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/33)
+
+
 ## Next Steps for Sprint 3
 
 #### **Nojan**:
 * **Event-Triggered Broadcasts:** Build a database webhook on the `global_events` table that automatically broadcasts a push notification to all users the moment a new campus event goes live.
 
 * **Production-Grade Notification Pipeline:** Migrate the full notification system to an EAS development build, enabling native push delivery, background message handling, and real-device validation across all app states.
+
+
+#### Zunain: 
+
+* **Render a 3D Heatmap that is animated on the map to make the map experience more immmersive.
+* **Link user authentication and all other features of the application and connect them to the map interface.
+
 
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
