@@ -7,7 +7,7 @@ import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import { useMapEvents } from './hooks/useMapEvents';
 import SelectedEventCard from './components/SelectedEventCard';
-import MapLegend from './components/MapLegend';
+// import MapLegend from './components/MapLegend';
 import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
@@ -23,7 +23,57 @@ export default function MapScreen() {
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
-  const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
+
+  // const heatPoints = useMemo(() => {
+  // return events.map(event => ({
+  //   latitude: event.lat,
+  //   longitude: event.lng,
+  //   weight: event.weight,
+  //   }));
+  // }, [events]);
+
+  // Use real event data for the heatmap, and artificially spread popular events
+  const heatPoints = useMemo(() => {
+    let expandedPoints = [];
+    
+    events.forEach(event => {
+      // Add the main center point
+      expandedPoints.push({
+        latitude: event.lat,
+        longitude: event.lng,
+        weight: event.weight,
+      });
+
+      // If the event has decent attendance (weight > 0.3) 
+      // generate a cluster of offset points around the center.
+      if (event.weight > 0.3) {
+        
+        // The higher the weight, the further out the spread pushes (0.0004 is roughly half a campus block)
+        const spreadDistance = event.weight * 0.0004; 
+        
+        // Surrounding points get a lower weight so the heat gracefully fades out from the core
+        const fadeWeight = event.weight * 0.6; 
+
+        // Add North, South, East, West spreading points
+        expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng, weight: fadeWeight }); // N
+        expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng, weight: fadeWeight }); // S
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng + spreadDistance, weight: fadeWeight }); // E
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng - spreadDistance, weight: fadeWeight }); // W
+        
+        // 3. If it's EXTREMELY popular (weight > 0.7), add diagonal points to make the spread massive and circular
+        if (event.weight > 0.7) {
+           const edgeWeight = event.weight * 0.4;
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // NE
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // SW
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // NW
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // SE
+        }
+      }
+    });
+
+    return expandedPoints;
+  }, [events]);
+
 
   const mapRef = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
@@ -83,35 +133,48 @@ export default function MapScreen() {
     }, { duration: 1000 });
   };
 
+  const handleMarkerPress = (event) => {
+  setSelectedEventId(event.id);
+  
+  if (mapRef.current) {
+    // Pan the camera slightly below the marker so the SelectedEventCard doesn't cover it
+    mapRef.current.animateCamera({
+      center: {
+        latitude: event.lat - 0.0015, // Offset to account for bottom UI card
+        longitude: event.lng,
+      },
+      zoom: 17, // Zoom in closer on selection
+    }, { duration: 500 });
+  }
+};
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <StatusBar style="light" />
       <SnapchatTopBar />
 
       <View style={styles.mapPanel}>
-        <View style={styles.mapHeaderRow}>
-          <Text style={styles.label}>Campus Map (mock)</Text>
-          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
-            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
-            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
-          </TouchableOpacity>
-        </View>
+
 
   <MapView
-    ref={mapRef}
-    style={styles.map}
-    showsUserLocation={true}
-    showsMyLocationButton={true}
-    initialRegion={{
-      latitude: 29.8883,
-      longitude: -97.9384,
-      latitudeDelta: 0.005,
-      longitudeDelta: 0.005,
-    }}
-    onPress={() => setSelectedEventId(null)}
-  >
+  ref={mapRef}
+  style={styles.map}
+  showsUserLocation={true}
+  showsMyLocationButton={true}
+  onUserLocationChange={(event) => {
+    // Continuously update the userLocation state as they move
+    setUserLocation(event.nativeEvent.coordinate);
+  }}
+  initialRegion={{
+    latitude: 29.8883,
+    longitude: -97.9384,
+    latitudeDelta: 0.005,
+    longitudeDelta: 0.005,
+  }}
+  onPress={() => setSelectedEventId(null)}
+>
 
-    {showHeatmap && Platform.OS === 'android' && (
+    {showHeatmap && Platform.OS === 'android' && heatPoints.length > 0 && (
             <Heatmap
               points={heatPoints}
               radius={36}
@@ -134,18 +197,12 @@ export default function MapScreen() {
             ? colors.gold
             : getMarkerColorByType(event.type)
         }
-        onPress={() => setSelectedEventId(event.id)}
+        onPress={() => handleMarkerPress(event)}
       />
     ))}
   </MapView>
 
   {/* Top Overlay Controls */}
-        <View style={styles.topControls}>
-          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
-            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
-            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
-          </TouchableOpacity>
-        </View>
 
         {/* Floating Camera Controls */}
         <View style={styles.cameraControls}>
@@ -158,12 +215,30 @@ export default function MapScreen() {
           <TouchableOpacity style={[styles.controlBtn, { marginTop: 10 }]} onPress={cycleCamera}>
             <Ionicons name="videocam" size={24} color={colors.maroon} />
           </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={[
+              styles.controlBtn, 
+              { 
+                marginTop: 10, 
+                backgroundColor: showHeatmap ? colors.maroon : colors.white 
+              }
+            ]} 
+            onPress={() => setShowHeatmap((p) => !p)}
+          >
+            <Ionicons 
+              name={showHeatmap ? 'flame' : 'flame-outline'} 
+              size={24} 
+              color={showHeatmap ? colors.white : colors.maroon} 
+            />
+          </TouchableOpacity>
         </View>
 
   {/* overlay legend OUTSIDE MapView */}
-  <MapLegend />
+
   <SelectedEventCard 
           event={selectedEvent} 
+          userLocation={userLocation}
           onCheckIn={(eventData) => {
             // 1. Save the event data
             setCheckedInEvent(eventData);
@@ -227,8 +302,6 @@ const styles = StyleSheet.create({
   screenContainer: { flex: 1, backgroundColor: colors.cloud },
   mapPanel: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
     paddingBottom: 0,
   },
   label: {
@@ -239,21 +312,9 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-    borderRadius: 16,
   },
-  heatToggle: {
-    backgroundColor: colors.maroon,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  heatToggleText: { color: colors.white, fontSize: 12, fontWeight: '700' },
   mapView: { flex: 1, borderRadius: 16 },
   selectedCard: { backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E7DFCC' },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate },
 
