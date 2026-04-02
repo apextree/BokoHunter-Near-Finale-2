@@ -133,6 +133,21 @@ export default function MapScreen() {
     }, { duration: 1000 });
   };
 
+  const handleMarkerPress = (event) => {
+  setSelectedEventId(event.id);
+  
+  if (mapRef.current) {
+    // Pan the camera slightly below the marker so the SelectedEventCard doesn't cover it
+    mapRef.current.animateCamera({
+      center: {
+        latitude: event.lat - 0.0015, // Offset to account for bottom UI card
+        longitude: event.lng,
+      },
+      zoom: 17, // Zoom in closer on selection
+    }, { duration: 500 });
+  }
+};
+
   return (
     <SafeAreaView style={styles.screenContainer}>
       <StatusBar style="light" />
@@ -188,7 +203,7 @@ export default function MapScreen() {
             ? colors.gold
             : getMarkerColorByType(event.type)
         }
-        onPress={() => setSelectedEventId(event.id)}
+        onPress={() => handleMarkerPress(event)}
       />
     ))}
   </MapView>
