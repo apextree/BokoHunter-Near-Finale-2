@@ -24,12 +24,54 @@ export default function MapScreen() {
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
 
+  // const heatPoints = useMemo(() => {
+  // return events.map(event => ({
+  //   latitude: event.lat,
+  //   longitude: event.lng,
+  //   weight: event.weight,
+  //   }));
+  // }, [events]);
+
+  // Use real event data for the heatmap, and artificially spread popular events
   const heatPoints = useMemo(() => {
-  return events.map(event => ({
-    latitude: event.lat,
-    longitude: event.lng,
-    weight: event.weight,
-    }));
+    let expandedPoints = [];
+    
+    events.forEach(event => {
+      // Add the main center point
+      expandedPoints.push({
+        latitude: event.lat,
+        longitude: event.lng,
+        weight: event.weight,
+      });
+
+      // If the event has decent attendance (weight > 0.3) 
+      // generate a cluster of offset points around the center.
+      if (event.weight > 0.3) {
+        
+        // The higher the weight, the further out the spread pushes (0.0004 is roughly half a campus block)
+        const spreadDistance = event.weight * 0.0004; 
+        
+        // Surrounding points get a lower weight so the heat gracefully fades out from the core
+        const fadeWeight = event.weight * 0.6; 
+
+        // Add North, South, East, West spreading points
+        expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng, weight: fadeWeight }); // N
+        expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng, weight: fadeWeight }); // S
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng + spreadDistance, weight: fadeWeight }); // E
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng - spreadDistance, weight: fadeWeight }); // W
+        
+        // 3. If it's EXTREMELY popular (weight > 0.7), add diagonal points to make the spread massive and circular
+        if (event.weight > 0.7) {
+           const edgeWeight = event.weight * 0.4;
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // NE
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // SW
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // NW
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // SE
+        }
+      }
+    });
+
+    return expandedPoints;
   }, [events]);
 
 
