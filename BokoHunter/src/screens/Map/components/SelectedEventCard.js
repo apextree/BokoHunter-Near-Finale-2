@@ -1,10 +1,28 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 
 export default function SelectedEventCard({ event, onCheckIn }) {
+
+  const slideAnim = useRef(new Animated.Value(400)).current; 
+
+  useEffect(() => {
+    if (event) {
+      // Slide up when an event is selected
+      Animated.spring(slideAnim, {
+        toValue: 0, 
+        friction: 6, // Controls the "bounciness"
+        tension: 40, // Controls the speed
+        useNativeDriver: true, // Keeps the animation at a buttery 60fps
+      }).start();
+    } else {
+      // Instantly reset position if deselected so it's ready for next time
+      slideAnim.setValue(400); 
+    }
+  }, [event]);
+
   if (!event) return null;
 
   const points = event.points_reward || 50; 
@@ -59,35 +77,30 @@ export default function SelectedEventCard({ event, onCheckIn }) {
   const status = getEventStatus(event.startTime);
 
   return (
-    <View style={styles.card}>
+    <Animated.View style={[styles.card, { transform: [{ translateY: slideAnim }] }]}>
       
       <View style={styles.imageContainer}>
         <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
         
-        {/* Gradient overlay to ensure text/icons are always readable */}
         <LinearGradient
           colors={['transparent', 'rgba(0,0,0,0.8)']}
           style={styles.gradient}
         />
 
-        {/* Floating Category Badge */}
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{event.type}</Text>
         </View>
 
-        {/* Quick Action: Bookmark/Save Button */}
         <TouchableOpacity style={styles.bookmarkButton} activeOpacity={0.7}>
           <Ionicons name="bookmark-outline" size={20} color={colors.white} />
         </TouchableOpacity>
       </View>
       
       <View style={styles.contentContainer}>
-        {/* Header Row  */}
         <View style={styles.headerRow}>
           <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
         </View>
 
-        {/* Stats Row */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Ionicons name="people" size={16} color={status.isEnded ? colors.slate : colors.maroon} />
@@ -112,7 +125,6 @@ export default function SelectedEventCard({ event, onCheckIn }) {
           </View>
         </View>
 
-        {/* Disable Check-In button if event has ended */}
         <TouchableOpacity 
           style={[styles.ctaButton, status.isEnded && styles.ctaDisabled]} 
           disabled={status.isEnded}
@@ -124,11 +136,7 @@ export default function SelectedEventCard({ event, onCheckIn }) {
         </TouchableOpacity>
       </View>
 
-          <View style={styles.statItem}>
-            <Ionicons name="time-outline" size={16} color={colors.slate} />
-            <Text style={styles.statText}>Starts at {formattedTime}</Text>
-          </View>
-        </View>
+    </Animated.View>
   );
 }
 const styles = StyleSheet.create({
