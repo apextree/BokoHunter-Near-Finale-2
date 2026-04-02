@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
@@ -7,6 +7,7 @@ import FeedCard from '../../components/FeedCard';
 import { colors } from '../../theme/colors';
 import { fetchPosts } from '../../services/photoService';
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
+import styles from './FeedScreen.styles';
 
 function EmptyFeed() {
   return (
@@ -119,36 +120,3 @@ export default function FeedScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screenContainer: { flex: 1, backgroundColor: colors.cloud },
-  listContent: { padding: 16, gap: 14 },
-  listContentEmpty: { flexGrow: 1, justifyContent: 'center' },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
-  centeredLoader: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  footerSpinner: {
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.maroon,
-    marginTop: 14,
-  },
-  emptySubtitle: {
-    fontSize: 14,
-    color: colors.slate + 'AA',
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 20,
-  },
-});
