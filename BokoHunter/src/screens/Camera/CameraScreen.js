@@ -21,6 +21,7 @@ export default function CameraScreen() {
   const [saving, setSaving] = useState(false);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
+  const cachedLocation = useRef(null);
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -29,6 +30,29 @@ export default function CameraScreen() {
       setLocationPermission(status === 'granted');
     })();
   }, []);
+
+  useEffect(() => {
+    if (!locationPermission) return;
+
+    let active = true;
+
+    async function refreshLocation() {
+      try {
+        const loc = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Balanced,
+        });
+        if (active) cachedLocation.current = loc;
+      } catch { /* location unavailable */ }
+    }
+
+    refreshLocation();
+    const interval = setInterval(refreshLocation, 5000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [locationPermission]);
 
   const showSavedToast = useCallback(() => {
     toastOpacity.setValue(1);
@@ -67,16 +91,12 @@ export default function CameraScreen() {
     if (!cameraRef.current || capturing) return;
     setCapturing(true);
     try {
-      const [photo, location] = await Promise.all([
-        cameraRef.current.takePictureAsync({
-          quality: 1,
-          skipProcessing: false,
-        }),
-        locationPermission
-          ? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
-          : Promise.resolve(null),
-      ]);
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 1,
+        skipProcessing: false,
+      });
 
+      const location = cachedLocation.current;
       const geoData = location
         ? {
             latitude: location.coords.latitude,
