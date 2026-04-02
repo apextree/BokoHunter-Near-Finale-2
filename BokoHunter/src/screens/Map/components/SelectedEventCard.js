@@ -169,6 +169,16 @@ export default function SelectedEventCard({ event, onCheckIn }) {
           </View>
         </View>
 
+        {/* Coordinates Row */}
+        <View style={styles.coordsRow}>
+          <Text style={styles.coordsText}>
+            Event: {event.lat.toFixed(4)}, {event.lng.toFixed(4)}
+          </Text>
+          <Text style={styles.coordsText}>
+            You: {userLocation ? `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}` : 'Unknown'}
+          </Text>
+        </View>
+
         {/* Disable Check-In button if event has ended or user is not within radius */}
         <TouchableOpacity 
           style={[styles.ctaButton, (status.isEnded || !isWithinRadius) && styles.ctaDisabled]} 
@@ -303,5 +313,15 @@ const styles = StyleSheet.create({
   },
   ctaDisabled: {
     backgroundColor: colors.slate,
+  },
+  coordsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  coordsText: {
+    color: colors.slate,
+    fontSize: 11,
+    fontWeight: '500',
   },
 });
