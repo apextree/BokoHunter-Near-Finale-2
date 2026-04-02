@@ -148,18 +148,22 @@ export default function MapScreen() {
         </View>
 
   <MapView
-    ref={mapRef}
-    style={styles.map}
-    showsUserLocation={true}
-    showsMyLocationButton={true}
-    initialRegion={{
-      latitude: 29.8883,
-      longitude: -97.9384,
-      latitudeDelta: 0.005,
-      longitudeDelta: 0.005,
-    }}
-    onPress={() => setSelectedEventId(null)}
-  >
+  ref={mapRef}
+  style={styles.map}
+  showsUserLocation={true}
+  showsMyLocationButton={true}
+  onUserLocationChange={(event) => {
+    // Continuously update the userLocation state as they move
+    setUserLocation(event.nativeEvent.coordinate);
+  }}
+  initialRegion={{
+    latitude: 29.8883,
+    longitude: -97.9384,
+    latitudeDelta: 0.005,
+    longitudeDelta: 0.005,
+  }}
+  onPress={() => setSelectedEventId(null)}
+>
 
     {showHeatmap && Platform.OS === 'android' && heatPoints.length > 0 && (
             <Heatmap
