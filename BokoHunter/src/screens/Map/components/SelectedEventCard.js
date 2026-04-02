@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
 
-export default function SelectedEventCard({ event, onCheckIn }) {
+export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
   const slideAnim = useRef(new Animated.Value(400)).current; 
 
@@ -247,4 +247,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
+
 });
