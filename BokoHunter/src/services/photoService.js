@@ -5,7 +5,8 @@ import { uploadImage } from './imageUploadService.js';
 export async function createPhotoRecord(photoData) {
   const { user_id, image_url, timestamp, event_id, latitude, longitude } = photoData;
 
-  const row = { user_id, image_url, timestamp };
+  const row = { image_url, timestamp };
+  if (user_id) row.user_id = user_id;
   if (event_id) row.event_id = event_id;
   if (latitude != null) row.latitude = latitude;
   if (longitude != null) row.longitude = longitude;
