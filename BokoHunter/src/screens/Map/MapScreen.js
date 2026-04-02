@@ -7,7 +7,7 @@ import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import { useMapEvents } from './hooks/useMapEvents';
 import SelectedEventCard from './components/SelectedEventCard';
-import MapLegend from './components/MapLegend';
+// import MapLegend from './components/MapLegend';
 import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
@@ -154,13 +154,7 @@ export default function MapScreen() {
       <SnapchatTopBar />
 
       <View style={styles.mapPanel}>
-        <View style={styles.mapHeaderRow}>
-          <Text style={styles.label}>Campus Map (mock)</Text>
-          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
-            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
-            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
-          </TouchableOpacity>
-        </View>
+
 
   <MapView
   ref={mapRef}
@@ -221,10 +215,27 @@ export default function MapScreen() {
           <TouchableOpacity style={[styles.controlBtn, { marginTop: 10 }]} onPress={cycleCamera}>
             <Ionicons name="videocam" size={24} color={colors.maroon} />
           </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={[
+              styles.controlBtn, 
+              { 
+                marginTop: 10, 
+                backgroundColor: showHeatmap ? colors.maroon : colors.white 
+              }
+            ]} 
+            onPress={() => setShowHeatmap((p) => !p)}
+          >
+            <Ionicons 
+              name={showHeatmap ? 'flame' : 'flame-outline'} 
+              size={24} 
+              color={showHeatmap ? colors.white : colors.maroon} 
+            />
+          </TouchableOpacity>
         </View>
 
   {/* overlay legend OUTSIDE MapView */}
-  <MapLegend />
+
   <SelectedEventCard 
           event={selectedEvent} 
           onCheckIn={(eventData) => {
