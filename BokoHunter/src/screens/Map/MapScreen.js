@@ -301,8 +301,6 @@ const styles = StyleSheet.create({
   screenContainer: { flex: 1, backgroundColor: colors.cloud },
   mapPanel: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
     paddingBottom: 0,
   },
   label: {
@@ -313,21 +311,9 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-    borderRadius: 16,
   },
-  heatToggle: {
-    backgroundColor: colors.maroon,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  heatToggleText: { color: colors.white, fontSize: 12, fontWeight: '700' },
   mapView: { flex: 1, borderRadius: 16 },
   selectedCard: { backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E7DFCC' },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate },
 
