@@ -209,12 +209,6 @@ export default function MapScreen() {
   </MapView>
 
   {/* Top Overlay Controls */}
-        <View style={styles.topControls}>
-          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
-            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
-            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
-          </TouchableOpacity>
-        </View>
 
         {/* Floating Camera Controls */}
         <View style={styles.cameraControls}>
