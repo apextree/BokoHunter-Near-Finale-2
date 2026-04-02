@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Animated } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -61,7 +61,44 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
   if (!event) return null;
 
+  const [userLocation, setUserLocation] = useState(null);
+  const [isWithinRadius, setIsWithinRadius] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(true);
+
   const EVENT_RADIUS_METERS = 100; // User must be within 100 meters to check in
+
+  useEffect(() => {
+    const checkUserProximity = async () => {
+      try {
+        const hasPermission = await getLocationPermission();
+        if (!hasPermission) {
+          console.log('Location permission denied');
+          setLocationLoading(false);
+          return;
+        }
+
+        const location = await getCurrentLocation();
+        if (location) {
+          setUserLocation(location);
+          
+          // Calculate distance to event
+          const eventLocation = { latitude: event.lat, longitude: event.lng };
+          const distance = getDistanceInMeters(location, eventLocation);
+          setIsWithinRadius(distance <= EVENT_RADIUS_METERS);
+          
+          console.log(`Distance to event: ${distance.toFixed(1)}m, within radius: ${distance <= EVENT_RADIUS_METERS}`);
+        }
+      } catch (error) {
+        console.error('Error checking proximity:', error);
+      } finally {
+        setLocationLoading(false);
+      }
+    };
+
+    if (event) {
+      checkUserProximity();
+    }
+  }, [event]);
 
   const points = event.points_reward || 50; 
   // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
@@ -177,16 +214,6 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
               {status.label}
             </Text>
           </View>
-        </View>
-
-        {/* Coordinates Row */}
-        <View style={styles.coordsRow}>
-          <Text style={styles.coordsText}>
-            Event: {event.lat.toFixed(4)}, {event.lng.toFixed(4)}
-          </Text>
-          <Text style={styles.coordsText}>
-            You: {userLocation ? `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}` : 'Unknown'}
-          </Text>
         </View>
 
         {/* Disable Check-In button if event has ended or user is not within radius */}
@@ -319,15 +346,5 @@ const styles = StyleSheet.create({
   },
   ctaDisabled: {
     backgroundColor: colors.slate,
-  },
-  coordsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  coordsText: {
-    color: colors.slate,
-    fontSize: 11,
-    fontWeight: '500',
   },
 });
