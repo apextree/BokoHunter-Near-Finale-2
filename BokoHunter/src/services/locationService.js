@@ -13,3 +13,8 @@ export const getCurrentLocation = async () => {
         return null;
     }
 }
+
+export const getLocationPermission = async () => {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    return status === 'granted';
+}
