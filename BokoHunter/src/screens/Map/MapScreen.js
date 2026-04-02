@@ -238,6 +238,7 @@ export default function MapScreen() {
 
   <SelectedEventCard 
           event={selectedEvent} 
+          userLocation={userLocation}
           onCheckIn={(eventData) => {
             // 1. Save the event data
             setCheckedInEvent(eventData);
