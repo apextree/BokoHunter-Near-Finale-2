@@ -7,12 +7,21 @@ import { toggleLike, fetchLikeStatus, fetchCommentCount, fetchComments, addComme
 
 export default function FeedCard({ post }) {
   const { imageUri, title, description, tags, studentName } = post;
+  const [aspectRatio, setAspectRatio] = useState(4 / 3);
+
+  useEffect(() => {
+    if (imageUri) {
+      Image.getSize(imageUri, (w, h) => {
+        if (w && h) setAspectRatio(w / h);
+      });
+    }
+  }, [imageUri]);
 
   return (
     <View style={styles.card}>
       <Image
         source={{ uri: imageUri }}
-        style={styles.image}
+        style={[styles.image, { aspectRatio }]}
         resizeMode="cover"
       />
 
@@ -175,7 +184,6 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    aspectRatio: 4 / 3,
     backgroundColor: colors.slate,
   },
   body: {
