@@ -6,8 +6,7 @@ import SnapchatTopBar from '../../components/SnapchatTopBar';
 import FeedCard from '../../components/FeedCard';
 import { colors } from '../../theme/colors';
 import { fetchPosts } from '../../services/photoService';
-import { usePosts } from '../../context/PostContext';
-import {useRoute, useNavigation} from '@react-navigation/native';
+import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 
 function EmptyFeed() {
   return (
@@ -28,10 +27,9 @@ function FooterSpinner() {
 }
 
 export default function FeedScreen() {
-  const { posts } = usePosts();
   const route = useRoute();
   const navigation = useNavigation();
-  // const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -54,27 +52,11 @@ export default function FeedScreen() {
     else setLoadingMore(false);
   }, []);
 
-  useEffect(() => {
-    loadPosts(0);
-  }, [loadPosts]);
-
-  function handleLoadMore() {
-    if (!loadingMore && hasMore) {
-      loadPosts(page + 1);
-    }
-  }
-
-  // if (loading) {
-  //   return (
-  //     <SafeAreaView style={styles.screenContainer}>
-  //       <SnapchatTopBar />
-  //       <View style={styles.centeredLoader}>
-  //         <ActivityIndicator size="large" color={colors.maroon} />
-  //       </View>
-  //     </SafeAreaView>
-  //   );
-  // }
-
+  useFocusEffect(
+    useCallback(() => {
+      loadPosts(0);
+    }, [loadPosts])
+  );
 
   useEffect(() => {
     if (route.params?.checkInSuccess) {
@@ -85,8 +67,6 @@ export default function FeedScreen() {
           { 
             text: "Got it", 
             onPress: () => {
-              // Clear the parameter so the alert doesn't show again 
-              // if the user navigates away and back to the feed.
               navigation.setParams({ checkInSuccess: undefined });
             } 
           }
@@ -94,6 +74,23 @@ export default function FeedScreen() {
       );
     }
   }, [route.params?.checkInSuccess]);
+
+  function handleLoadMore() {
+    if (!loadingMore && hasMore) {
+      loadPosts(page + 1);
+    }
+  }
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.screenContainer}>
+        <SnapchatTopBar />
+        <View style={styles.centeredLoader}>
+          <ActivityIndicator size="large" color={colors.maroon} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.screenContainer}>
