@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -8,7 +8,9 @@ import { getDistanceInMeters } from '../../../models/Location';
 
 export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
-  const slideAnim = useRef(new Animated.Value(400)).current; 
+  const slideAnim = useRef(new Animated.Value(400)).current;
+  const [isWithinRadius, setIsWithinRadius] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(true);
 
   useEffect(() => {
     if (event) {
@@ -25,14 +27,6 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
     }
   }, [event]);
 
-  if (!event) return null;
-
-  const [userLocation, setUserLocation] = useState(null);
-  const [isWithinRadius, setIsWithinRadius] = useState(false);
-  const [locationLoading, setLocationLoading] = useState(true);
-
-  const EVENT_RADIUS_METERS = 100; // User must be within 100 meters to check in
-
   useEffect(() => {
     const checkUserProximity = async () => {
       try {
@@ -45,7 +39,6 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
         const location = await getCurrentLocation();
         if (location) {
-          setUserLocation(location);
           
           // Calculate distance to event
           const eventLocation = { latitude: event.lat, longitude: event.lng };
@@ -65,6 +58,10 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
       checkUserProximity();
     }
   }, [event]);
+
+  if (!event) return null;
+
+  const EVENT_RADIUS_METERS = 100; // User must be within 100 meters to check in
 
   const points = event.points_reward || 50; 
   // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
