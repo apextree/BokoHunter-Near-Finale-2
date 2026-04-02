@@ -23,7 +23,15 @@ export default function MapScreen() {
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
-  const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
+
+  const heatPoints = useMemo(() => {
+  return events.map(event => ({
+    latitude: event.lat,
+    longitude: event.lng,
+    weight: event.weight,
+    }));
+  }, [events]);
+
 
   const mapRef = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
@@ -111,7 +119,7 @@ export default function MapScreen() {
     onPress={() => setSelectedEventId(null)}
   >
 
-    {showHeatmap && Platform.OS === 'android' && (
+    {showHeatmap && Platform.OS === 'android' && heatPoints.length > 0 && (
             <Heatmap
               points={heatPoints}
               radius={36}
