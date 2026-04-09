@@ -34,8 +34,12 @@ jest.mock('expo-location', () => ({
 }));
 
 const mockNavigate = jest.fn();
+const mockSetOptions = jest.fn();
 jest.mock('@react-navigation/native', () => ({
-    useNavigation: () => ({ navigate: mockNavigate }),
+    useNavigation: () => ({
+        navigate: mockNavigate,
+        getParent: () => ({ setOptions: mockSetOptions }),
+    }),
 }));
 
 jest.mock('react-native-safe-area-context', () => {

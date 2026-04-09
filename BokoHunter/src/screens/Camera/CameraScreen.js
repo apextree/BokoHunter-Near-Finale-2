@@ -25,6 +25,17 @@ export default function CameraScreen() {
   const navigation = useNavigation();
 
   useEffect(() => {
+    const parent = navigation.getParent();
+    if (capturedPhoto) {
+      parent?.setOptions({ tabBarStyle: { display: 'none' } });
+    } else {
+      parent?.setOptions({
+        tabBarStyle: { backgroundColor: colors.maroon, height: 74, borderTopWidth: 0 },
+      });
+    }
+  }, [capturedPhoto, navigation]);
+
+  useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       setLocationPermission(status === 'granted');
