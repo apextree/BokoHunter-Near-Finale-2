@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../../supabase';
+import { createGlobalEvent } from '../models/GlobalEvent';
 
 const GlobalEventContext = createContext(null);
 
@@ -45,17 +46,17 @@ export const GlobalEventProvider = ({ children }) => {
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
-      const globalEvents = data.map(event => ({
-        id: event.id,
-        createdAt: event.created_at,
-        title: event.title,
-        description: event.description,
-        latitude: event.latitude,
-        longitude: event.longitude,
-        radius: event.radius,
-        isActive: event.is_active,
-        pointsValue: event.points_value,
-      }));
+      const globalEvents = data.map(event => createGlobalEvent(
+        event.id,
+        event.created_at,
+        event.title,
+        event.description,
+        event.latitude,
+        event.longitude,
+        event.radius,
+        event.is_active,
+        event.points_value,
+      ));
       setGlobalEvents(globalEvents);
       console.log('Successfully loaded global events from Supabase', globalEvents);
     }
