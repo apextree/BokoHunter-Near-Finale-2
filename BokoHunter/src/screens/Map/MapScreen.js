@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
-import MapView, { Heatmap, Marker } from 'react-native-maps';
+import MapView, { Heatmap, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
@@ -23,6 +23,48 @@ export default function MapScreen() {
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
+
+  const customMapStyleArray = [
+    {
+        "featureType": "administrative",
+        "elementType": "labels.text.fill",
+        "stylers": [
+            {
+                "color": "#444444"
+            }
+        ]
+    },
+    {
+        "featureType": "landscape",
+        "elementType": "all",
+        "stylers": [
+            {
+                "color": "#f2f2f2"
+            }
+        ]
+    },
+    {
+        "featureType": "poi",
+        "elementType": "all",
+        "stylers": [
+            {
+                "visibility": "off"
+            }
+        ]
+    },
+    {
+        "featureType": "poi.business",
+        "elementType": "labels.text.stroke",
+        "stylers": [
+            {
+                "color": "#ff0000"
+            },
+            {
+                "visibility": "off"
+            }
+        ]
+    },
+        ]
 
   // const heatPoints = useMemo(() => {
   // return events.map(event => ({
@@ -159,6 +201,8 @@ export default function MapScreen() {
   <MapView
   ref={mapRef}
   style={styles.map}
+  provider={PROVIDER_GOOGLE}
+  customMapStyle={customMapStyleArray}
   showsUserLocation={true}
   showsMyLocationButton={true}
   onUserLocationChange={(event) => {
