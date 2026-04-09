@@ -30,7 +30,7 @@ export const GlobalEventProvider = ({ children }) => {
       console.warn('Failed to add global event to Supabase', error);
     }
     else {
-      setGlobalEvents(prev => [...prev, data]);
+      setGlobalEvents(prev => [...prev, ...data]);
       console.log('Successfully added global event to Supabase', data);
     }
   };
