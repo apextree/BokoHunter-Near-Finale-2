@@ -51,13 +51,21 @@ const styles = StyleSheet.create({
   spacer: {
     width: 48,
   },
+  previewContainer: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#000',
+    overflow: 'hidden',
+  },
+  preview: {
+    ...StyleSheet.absoluteFillObject,
+    resizeMode: 'cover',
+  },
   fullScreenPreview: {
     resizeMode: 'cover',
   },
   filterOverlay: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: 10,
-    margin: 8,
   },
   savedToast: {
     position: 'absolute',
@@ -75,6 +83,11 @@ const styles = StyleSheet.create({
     color: colors.maroon,
     fontSize: 12,
     fontWeight: '700',
+  },
+  filterStripScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+    maxHeight: 52,
   },
   filterStrip: {
     flexDirection: 'row',
@@ -119,7 +132,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    height: 74,
+    paddingHorizontal: 8,
+    backgroundColor: 'rgba(0,0,0,0.85)',
+  },
+  retakeButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
+    paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
+  },
+  downloadButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.gold,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  reviewButtonText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: '600',
   },
   saveIconButton: {
     width: 44,

@@ -187,6 +187,7 @@ export default function CameraScreen() {
           testID="filter-strip"
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.filterStripScroll}
           contentContainerStyle={styles.filterStrip}
         >
           {FILTERS.map((filter) => (
@@ -218,13 +219,10 @@ export default function CameraScreen() {
           </TouchableOpacity>
           <TouchableOpacity testID="save-button" style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
             {saving ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={colors.maroon} />
             ) : (
-              <Ionicons name="download-outline" size={24} color={colors.gold} />
+              <Ionicons name="download-outline" size={20} color={colors.maroon} />
             )}
-          </TouchableOpacity>
-          <TouchableOpacity testID="retake-button" style={styles.retakeIconButton} onPress={handleRetake}>
-            <Ionicons name="refresh" size={26} color={colors.gold} />
           </TouchableOpacity>
           <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay}>
             <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
