@@ -122,6 +122,107 @@ Anubhav:
 - Implement Photo Upload Flow with Title, Tags, and Description Input
 - Integrate Supabase Storage and Database for Feed Photo Uploads
 
+## Sprint 2
+### Contributions
+
+#### **Nojan Devkota**: "Deployed a serverless push notification backend, automated welcome notifications via a database webhook, and built a live persistent in-app alert feed with killed-state tap recovery."
+
+* **Jira Task: BA-64 - Create backend notification dispatcher**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-64) | [Bitbucket Pull Request #16](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/16)
+* **Jira Task: BA-141 - Implement database webhook for automated welcome notification**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-141) | [Bitbucket Merge Commit](https://bitbucket.org/cs3398-europa-s26/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/commits/c2a6f33)
+* **Jira Task: BA-126 - Refactor NotificationsScreen to dynamic FlatList feed**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-126) | [Bitbucket Pull Request #19](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/19)
+* **Jira Task: BA-125 - Develop AsyncStorage persistence service for notification feed**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-125) | [Bitbucket Pull Request #29](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/29)
+* **Jira Task: BA-124 - Implement killed-state notification recovery logic**
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-124) | [Bitbucket Pull Request #32](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/32)
+
+
+#### **Zunain Nazir**: "Added zoom buttons, fixed default zoom, added 3D cameras. Linked map to DB and created event cards and a mock check-in functionality."
+
+* **Jira Task: BA-113: Update default location and zoom for maps **
+   * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-113) | [Bitbucket Pull Request #28](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/28)
+* **Jira Task: BA-129: Add event cards containing event details and popularity info that are triggered by clicking on event markers **
+   * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-129) | [Bitbucket Pull Request #33](https://bitbucket.org/cs3398-europa-s26/europa_s26_project/pull-requests/33)
+
+
+#### **Anubhav Dhungana***: "Built the end-to-end photo-sharing pipeline for BokoHunter, including the post-creation UI, Supabase cloud integration, and a dynamic community feed with live social interactions."
+* Jira Task: [BA-98:](https://cs3398-europa-s26.atlassian.net/browse/BA-98) Create a new CreatePostScreen.js that receives the captured image URI. Implement form fields for Title, Tags (multi-select), and Description.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-98) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/10)
+* Jira Task: [BA-99:](https://cs3398-europa-s26.atlassian.net/browse/BA-99) Implement a utility function using the existing supabase.js to convert the image URI to a Blob and upload it to the post-images bucket.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-99) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/9)
+* Jira Task: [BA-100:](https://cs3398-europa-s26.atlassian.net/browse/BA-100) Write the logic to insert the post metadata—including the newly generated Storage URL and the student's user_id—into the Supabase posts table.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-100) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/26)
+* Jira Task: [BA-101:](https://cs3398-europa-s26.atlassian.net/browse/BA-101) Refactor FeedScreen.js to replace hardcoded "Campus Stories" with a useEffect hook that fetches the latest posts from the Supabase posts table.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-101) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/27)
+* Jira Task: [BA-102:](https://cs3398-europa-s26.atlassian.net/browse/BA-102) Build a reusable UI component for the feed that displays the uploaded image, the student's name, the post title, and formatted tags. 
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-102) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/11)
+* Jira Task: [BA-127:](https://cs3398-europa-s26.atlassian.net/browse/BA-127) Implement the backend logic and frontend buttons for "Likes" and "Comments," ensuring that the counts update reactively when a user interacts with a post.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-127) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/30)
+
+
+#### **Nate Jones***: "Build the UI for the account creation screen. Added test cases for every field. Connected to supabase."
+* Jira Task: [BA-116:] Design account creation form UI fields: name, email, password, confirm password.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-116) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/12)
+* Jira Task: [BA-118:] Add email validation logic — reject non @txstate.edu / @students.txstate.edu.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-118) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/14)
+* Jira Task: [BA-119:] Display inline error message for invalid email.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-119) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/15)
+* Jira Task: [BA-120:] Add password match validation + error state
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-120) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/20)
+* Jira Task: [BA-121:] Connect form to backend API endpoint POST /register.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-121) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/21)
+* Jira Task: [BA-122:] Handle success state — redirect or confirmation message.
+	* [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-122) | [Bitbucket Commit](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/22)
+
+
+#### **Tim Sparks**: "Fixed local event data functionality. Connected local and cloud event data."
+* Jira Task: BA-109: Test Event Saving
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-109) | [Bitbucket Pull Request #18](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/18)
+* Jira Task: BA-135: Research how to sync local and cloud data with Supabase
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-135) | [Bitbucket Pull Request #23](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/23)
+* Jira Task: BA-136: Create function for pulling global event data to device
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-136) | [Bitbucket Pull Request #25](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/25)
+* Jira Task: BA-137: Create function for pushing event completion data to the cloud
+    * [Jira](https://cs3398-europa-s26.atlassian.net/browse/BA-137) | [Bitbucket Pull Request #31](https://bitbucket.org/%7B67015bb9-a100-417d-a221-dd4f1300a85e%7D/%7Bb73602d4-e22b-44ea-af3f-907aa48272e6%7D/pull-requests/31)
+
+
+## Next Steps for Sprint 3
+
+#### **Nojan**:
+* **Event-Triggered Broadcasts:** Build a database webhook on the `global_events` table that automatically broadcasts a push notification to all users the moment a new campus event goes live.
+
+* **Production-Grade Notification Pipeline:** Migrate the full notification system to an EAS development build, enabling native push delivery, background message handling, and real-device validation across all app states.
+
+
+#### Zunain: 
+
+* **Render a 3D Heatmap that is animated on the map to make the map experience more immmersive.
+* **Link user authentication and all other features of the application and connect them to the map interface.
+
+
+#### Anubhav: 
+* Resolve existing bugs and optimize the data-fetching pipeline to minimize latency, ensuring a fluid UI flow and a responsive, high-fidelity experience for students navigating the campus feed.
+
+* Architect the foundational database schema and relational logic required to support user friendships and private chatting, creating the initial structural framework for peer-to-peer community engagement.
+
+#### Nate: 
+
+* **fix the email validation link.
+* **add a way for the user to be redirected to profile screen once account is created.
+* **connect the users account with profile for full app functionality.
+* **add security measures to account.
+
+#### Tim:
+* Polish global event data code
+* Add more supabase security
+* Fix loading and saving in local and global event lists
+* Fix identical events error
+* Fix fetch error that sometimes occurs on TXST wi-fi
+* Make a dedicated Event screen
+
+
 ### Campus Map
 Interactive map displaying Texas State campus with marked event locations. Users can browse the map to see available events and navigate to specific locations. The map provides real-time updates when new events are added.
 #### User Stories:

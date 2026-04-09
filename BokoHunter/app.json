@@ -2,6 +2,7 @@
   "expo": {
     "name": "BokoHunter",
     "slug": "bokohunter",
+    "scheme": "bokohunter",
     "version": "1.0.0",
     "plugins": [
       "expo-notifications",
@@ -11,7 +12,8 @@
           "locationAlwaysAndWhenInUsePermission": "BokoHunter needs your location to geotag photos.",
           "locationWhenInUsePermission": "BokoHunter needs your location to geotag photos."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,19 +23,27 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
+
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bokohunter.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.bokohunter.app",
-      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FFFFFF"
-      }
+        "backgroundColor": "#501214"
+      },
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -41,9 +51,9 @@
     },
     "extra": {
       "eas": {
-        "projectId": "375d0d0d-9b92-4cad-9c2c-8202236e50c2"
+        "projectId": "51985624-c35f-45c8-b970-6abaa382bf05"
       }
     },
-    "owner": "nojan-devkota"
+    "owner": "bokohunter"
   }
 }

@@ -1,35 +1,122 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import SnapchatTopBar from '../../components/SnapchatTopBar';
-import { colors } from '../../theme/colors';
-
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, FlatList, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import SnapchatTopBar from '../../components/SnapchatTopBar';
+import FeedCard from '../../components/FeedCard';
+import { colors } from '../../theme/colors';
+import { fetchPosts } from '../../services/photoService';
+import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
+import styles from './FeedScreen.styles';
 
-export default function FeedScreen() {
+function EmptyFeed() {
   return (
-    <SafeAreaView style={styles.screenContainer}>
-      <SnapchatTopBar />
-      <ScrollView contentContainerStyle={styles.scrollArea}>
-        <Text style={styles.label}>Campus Stories</Text>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Bobcat Bash</Text>
-          <Text style={styles.cardText}>📸 42 students posted from this location today.</Text>
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Basketball Game Hunt</Text>
-          <Text style={styles.cardText}>🏆 Bonus points for posting before halftime.</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <View style={styles.emptyContainer}>
+      <Ionicons name="compass-outline" size={56} color={colors.slate + '40'} />
+      <Text style={styles.emptyTitle}>No posts yet</Text>
+      <Text style={styles.emptySubtitle}>Go explore campus and share what you find!</Text>
+    </View>
   );
 }
 
+function FooterSpinner() {
+  return (
+    <View style={styles.footerSpinner}>
+      <ActivityIndicator size="small" color={colors.maroon} />
+    </View>
+  );
+}
 
-const styles = StyleSheet.create({
-  screenContainer: { flex: 1, backgroundColor: colors.cloud },
-  scrollArea: { padding: 16, gap: 12 },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
-  card: { backgroundColor: colors.white, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E7DFCC' },
-  cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
-  cardText: { marginTop: 6, color: colors.slate, lineHeight: 20 },
-});
+export default function FeedScreen() {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const [posts, setPosts] = useState([]);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const loadPosts = useCallback(async (pageIndex = 0) => {
+    const isFirstPage = pageIndex === 0;
+    if (isFirstPage) setLoading(true);
+    else setLoadingMore(true);
+
+    const result = await fetchPosts(pageIndex);
+
+    if (result.success) {
+      setPosts(prev => isFirstPage ? result.data : [...prev, ...result.data]);
+      setHasMore(result.hasMore);
+      setPage(pageIndex);
+    }
+
+    if (isFirstPage) setLoading(false);
+    else setLoadingMore(false);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadPosts(0);
+    }, [loadPosts])
+  );
+
+  useEffect(() => {
+    if (route.params?.checkInSuccess) {
+      Alert.alert(
+        "Check-In Shared!",
+        "Others can now see that you attended this event in their campus feed.",
+        [
+          { 
+            text: "Got it", 
+            onPress: () => {
+              navigation.setParams({ checkInSuccess: undefined });
+            } 
+          }
+        ]
+      );
+    }
+  }, [route.params?.checkInSuccess]);
+
+  function handleLoadMore() {
+    if (!loadingMore && hasMore) {
+      loadPosts(page + 1);
+    }
+  }
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.screenContainer}>
+        <SnapchatTopBar />
+        <View style={styles.centeredLoader}>
+          <ActivityIndicator size="large" color={colors.maroon} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.screenContainer}>
+      <SnapchatTopBar />
+      <FlatList
+        data={posts} 
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => <FeedCard post={item} />}
+        
+        
+        ListHeaderComponent={
+          posts.length > 0 ? <Text style={styles.label}>Campus Stories</Text> : null
+        }
+        
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="compass-outline" size={56} color={colors.slate + '40'} />
+            <Text style={styles.emptyTitle}>No posts yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Check in at a campus location on the Map to start the feed!
+            </Text>
+          </View>
+        }
+      />
+    </SafeAreaView>
+  );
+}

@@ -1,27 +1,195 @@
-import React, { useMemo, useState } from 'react';
-import MapView, { Heatmap, Marker } from 'react-native-maps';
+import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
+import MapView, { Heatmap, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import { useMapEvents } from './hooks/useMapEvents';
 import SelectedEventCard from './components/SelectedEventCard';
-import MapLegend from './components/MapLegend';
+// import MapLegend from './components/MapLegend';
 import { getMarkerColorByType } from './utils/mapEventColors';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { campusSpots, toHeatmapPoints } from './data/HeatmapSpots';
 import { Ionicons } from '@expo/vector-icons';
+import UserContext from '../../context/UserContext'
+import { usePosts } from '../../context/PostContext';
+import CheckInModal from './components/CheckInModal';
+import { supabase } from '../../../supabase';
+
 
 export default function MapScreen() {
+  const { user } = useContext(UserContext);
   const events = useMapEvents();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [showHeatmap, setShowHeatmap] = useState(true);
-  const heatPoints = useMemo(() => toHeatmapPoints(campusSpots), []);
+
+  const customMapStyleArray = [
+    {
+        "featureType": "administrative",
+        "elementType": "labels.text.fill",
+        "stylers": [
+            {
+                "color": "#444444"
+            }
+        ]
+    },
+    {
+        "featureType": "landscape",
+        "elementType": "all",
+        "stylers": [
+            {
+                "color": "#f2f2f2"
+            }
+        ]
+    },
+    {
+        "featureType": "poi",
+        "elementType": "all",
+        "stylers": [
+            {
+                "visibility": "off"
+            }
+        ]
+    },
+    {
+        "featureType": "poi.business",
+        "elementType": "labels.text.stroke",
+        "stylers": [
+            {
+                "color": "#ff0000"
+            },
+            {
+                "visibility": "off"
+            }
+        ]
+    },
+        ]
+
+  // const heatPoints = useMemo(() => {
+  // return events.map(event => ({
+  //   latitude: event.lat,
+  //   longitude: event.lng,
+  //   weight: event.weight,
+  //   }));
+  // }, [events]);
+
+  // Use real event data for the heatmap, and artificially spread popular events
+  const heatPoints = useMemo(() => {
+    let expandedPoints = [];
+    
+    events.forEach(event => {
+      // Add the main center point
+      expandedPoints.push({
+        latitude: event.lat,
+        longitude: event.lng,
+        weight: event.weight,
+      });
+
+      // If the event has decent attendance (weight > 0.3) 
+      // generate a cluster of offset points around the center.
+      if (event.weight > 0.3) {
+        
+        // The higher the weight, the further out the spread pushes (0.0004 is roughly half a campus block)
+        const spreadDistance = event.weight * 0.0004; 
+        
+        // Surrounding points get a lower weight so the heat gracefully fades out from the core
+        const fadeWeight = event.weight * 0.6; 
+
+        // Add North, South, East, West spreading points
+        expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng, weight: fadeWeight }); // N
+        expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng, weight: fadeWeight }); // S
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng + spreadDistance, weight: fadeWeight }); // E
+        expandedPoints.push({ latitude: event.lat, longitude: event.lng - spreadDistance, weight: fadeWeight }); // W
+        
+        // 3. If it's EXTREMELY popular (weight > 0.7), add diagonal points to make the spread massive and circular
+        if (event.weight > 0.7) {
+           const edgeWeight = event.weight * 0.4;
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // NE
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // SW
+           expandedPoints.push({ latitude: event.lat + spreadDistance, longitude: event.lng - spreadDistance, weight: edgeWeight }); // NW
+           expandedPoints.push({ latitude: event.lat - spreadDistance, longitude: event.lng + spreadDistance, weight: edgeWeight }); // SE
+        }
+      }
+    });
+
+    return expandedPoints;
+  }, [events]);
+
+
+  const mapRef = useRef(null);
+  const [userLocation, setUserLocation] = useState(null);
+  const [isSatellite, setIsSatellite] = useState(true);
+
+  const { addPoints } = useContext(UserContext);
+  const { addPost } = usePosts();
+
+  const [isModalVisible, setModalVisible] = useState(false);
+  const [checkedInEvent, setCheckedInEvent] = useState(null);
+  const [pendingNavigation, setPendingNavigation] = useState(false);
+  const navigation = useNavigation();
+
+  
+  // immersive camera perspectives
+  const cameraAngles = [
+    { pitch: 0, heading: 0, altitude: 1000, zoom: 17 },   // Top-down, close
+    { pitch: 45, heading: 0, altitude: 500, zoom: 18 },   // Perspective 3D
+    { pitch: 60, heading: 90, altitude: 400, zoom: 19 },  // Side-angled, very close
+  ];
+  const [angleIndex, setAngleIndex] = useState(0);
 
   const selectedEvent = useMemo(
     () => events.find((event) => event.id === selectedEventId) ?? null,
     [events, selectedEventId]
   );
+
+  const handleZoom = async (zoomIn) => {
+    if (!mapRef.current) return;
+    const camera = await mapRef.current.getCamera();
+    
+    // Adjust zoom (Android) or altitude (iOS)
+    if (Platform.OS === 'ios') {
+      camera.altitude *= zoomIn ? 0.5 : 2; 
+    } else {
+      camera.zoom += zoomIn ? 1 : -1;
+    }
+    
+    mapRef.current.animateCamera(camera, { duration: 500 });
+  };
+
+  const cycleCamera = () => {
+    if (!mapRef.current) return;
+    
+    const nextAngle = (angleIndex + 1) % cameraAngles.length;
+    setAngleIndex(nextAngle);
+    
+    // If we have the user's location, center on them with the new angle
+    // Otherwise fallback to a default campus center
+    const centerTarget = userLocation || { latitude: 29.8883, longitude: -97.9384 };
+
+    mapRef.current.animateCamera({
+      center: centerTarget,
+      pitch: cameraAngles[nextAngle].pitch,
+      heading: cameraAngles[nextAngle].heading,
+      altitude: cameraAngles[nextAngle].altitude,
+      zoom: cameraAngles[nextAngle].zoom,
+    }, { duration: 1000 });
+  };
+
+  const handleMarkerPress = (event) => {
+  setSelectedEventId(event.id);
+  
+  if (mapRef.current) {
+    // Pan the camera slightly below the marker so the SelectedEventCard doesn't cover it
+    mapRef.current.animateCamera({
+      center: {
+        latitude: event.lat - 0.0015, // Offset to account for bottom UI card
+        longitude: event.lng,
+      },
+      zoom: 17, // Zoom in closer on selection
+    }, { duration: 500 });
+  }
+};
 
   return (
     <SafeAreaView style={styles.screenContainer}>
@@ -29,26 +197,30 @@ export default function MapScreen() {
       <SnapchatTopBar />
 
       <View style={styles.mapPanel}>
-        <View style={styles.mapHeaderRow}>
-          <Text style={styles.label}>Campus Map (mock)</Text>
-          <TouchableOpacity style={styles.heatToggle} onPress={() => setShowHeatmap((p) => !p)}>
-            <Ionicons name={showHeatmap ? 'flame' : 'flame-outline'} size={18} color={colors.white} />
-            <Text style={styles.heatToggleText}>{showHeatmap ? 'Heat ON' : 'Heat OFF'}</Text>
-          </TouchableOpacity>
-        </View>
+
 
   <MapView
-    style={styles.map}
-    initialRegion={{
-      latitude: 29.8883,
-      longitude: -97.9384,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01,
-    }}
-    onPress={() => setSelectedEventId(null)}
-  >
+  ref={mapRef}
+  style={styles.map}
+  provider={PROVIDER_GOOGLE}
+  mapType={isSatellite ? "hybrid" : "standard"}
+  customMapStyle={customMapStyleArray}
+  showsUserLocation={true}
+  showsMyLocationButton={true}
+  onUserLocationChange={(event) => {
+    // Continuously update the userLocation state as they move
+    setUserLocation(event.nativeEvent.coordinate);
+  }}
+  initialRegion={{
+    latitude: 29.8883,
+    longitude: -97.9384,
+    latitudeDelta: 0.005,
+    longitudeDelta: 0.005,
+  }}
+  onPress={() => setSelectedEventId(null)}
+>
 
-    {showHeatmap && Platform.OS === 'android' && (
+    {showHeatmap && Platform.OS === 'android' && heatPoints.length > 0 && (
             <Heatmap
               points={heatPoints}
               radius={36}
@@ -71,14 +243,119 @@ export default function MapScreen() {
             ? colors.gold
             : getMarkerColorByType(event.type)
         }
-        onPress={() => setSelectedEventId(event.id)}
+        onPress={() => handleMarkerPress(event)}
       />
     ))}
   </MapView>
 
+  {/* Top Overlay Controls */}
+
+        {/* Floating Camera Controls */}
+        <View style={styles.cameraControls}>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(true)}>
+            <Ionicons name="add" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.controlBtn} onPress={() => handleZoom(false)}>
+            <Ionicons name="remove" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.controlBtn, { marginTop: 10 }]} onPress={cycleCamera}>
+            <Ionicons name="videocam" size={24} color={colors.maroon} />
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={[
+              styles.controlBtn, 
+              { 
+                marginTop: 10, 
+                backgroundColor: showHeatmap ? colors.maroon : colors.white 
+              }
+            ]} 
+            onPress={() => setShowHeatmap((p) => !p)}
+          >
+            <Ionicons 
+              name={showHeatmap ? 'flame' : 'flame-outline'} 
+              size={24} 
+              color={showHeatmap ? colors.white : colors.maroon} 
+            />
+          </TouchableOpacity>
+
+            <TouchableOpacity 
+            style={[
+              styles.controlBtn, 
+              { 
+                marginTop: 10, 
+                backgroundColor: isSatellite ? colors.maroon : colors.white 
+              }
+            ]} 
+            onPress={() => setIsSatellite(!isSatellite)}
+          >
+            <Ionicons 
+              name={isSatellite ? 'earth' : 'earth-outline'} 
+              size={24} 
+              color={isSatellite ? colors.white : colors.maroon} 
+            />
+          </TouchableOpacity>
+        </View>
+
   {/* overlay legend OUTSIDE MapView */}
-  <MapLegend />
-  <SelectedEventCard event={selectedEvent} />
+
+  <SelectedEventCard 
+          event={selectedEvent} 
+          userLocation={userLocation}
+          onCheckIn={(eventData) => {
+            // 1. Save the event data
+            setCheckedInEvent(eventData);
+            
+            // 2. Award points in the background
+            const pointsToAward = eventData.points_reward || 50;
+            addPoints(pointsToAward);
+            
+            // 3. Trigger the modal to open
+            setModalVisible(true);
+          }} 
+        />
+
+    <CheckInModal
+          visible={isModalVisible}
+          event={checkedInEvent}
+          pointsAwarded={checkedInEvent?.points_reward || 50}
+          onClose={() => setModalVisible(false)}
+          onPost={async ({ title, description }) => {
+            
+            // Add the post to context
+            addPost({
+              id: Date.now().toString(),
+              title: title || `Checked into ${checkedInEvent?.title}`,
+              description: description,
+              imageUri: checkedInEvent?.image_url,
+              studentName: 'You',
+              tags: [checkedInEvent?.type || 'Event'],
+            });
+
+            // 2. Update the attendee list in Supabase
+            if (checkedInEvent?.id) {
+              // We fetch the current list and add a new placeholder ID (or real User ID)
+              const currentAttendees = checkedInEvent.attendees || [];
+              
+              const { error } = await supabase
+                .from('events')
+                .update({ 
+                  attendees: [...currentAttendees, 'user-id-placeholder'] 
+                })
+                .eq('id', checkedInEvent.id);
+
+              if (error) console.error("Error updating attendees:", error.message);
+            }
+
+            // Hide the modal instantly
+            setModalVisible(false);
+            
+            // Wait 300ms for the modal fade-out animation to finish, THEN navigate
+            setTimeout(() => {
+              navigation.navigate('Feed', { checkInSuccess: true });
+            }, 300);
+          }}
+        />
 </View>
     </SafeAreaView>
   );
@@ -88,8 +365,6 @@ const styles = StyleSheet.create({
   screenContainer: { flex: 1, backgroundColor: colors.cloud },
   mapPanel: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
     paddingBottom: 0,
   },
   label: {
@@ -100,22 +375,32 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-    borderRadius: 16,
   },
-  heatToggle: {
-    backgroundColor: colors.maroon,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 20,
-  },
-  heatToggleText: { color: colors.white, fontSize: 12, fontWeight: '700' },
   mapView: { flex: 1, borderRadius: 16 },
   selectedCard: { backgroundColor: colors.white, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E7DFCC' },
-  label: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate },
+
+  cameraControls: {
+    position: 'absolute',
+    right: 16,
+    top: '35%',
+    gap: 8,
+    zIndex: 5,
+  },
+
+  controlBtn: {
+    backgroundColor: colors.white,
+    padding: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E7DFCC',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+  },
 });
 
