@@ -1,6 +1,21 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
+async function fetchAndEncodeImage(url: string) {
+  const response = await fetch(url);
+  const arrayBuffer = await response.arrayBuffer();
+  const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+  
+  const mimeType = url.toLowerCase().endsWith('png') ? 'image/png' : 'image/jpeg';
+  
+  return {
+    inlineData: {
+      data: base64,
+      mimeType: mimeType
+    }
+  };
+}
+
 serve(async (req) => {
   try {
     // Parse the incoming payload from the Database Trigger
