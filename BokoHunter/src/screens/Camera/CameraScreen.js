@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated, StyleSheet as RNStyleSheet } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
 import * as Location from 'expo-location';
@@ -23,6 +23,17 @@ export default function CameraScreen() {
   const cameraRef = useRef(null);
   const cachedLocation = useRef(null);
   const navigation = useNavigation();
+
+  useEffect(() => {
+    const parent = navigation.getParent();
+    if (capturedPhoto) {
+      parent?.setOptions({ tabBarStyle: { display: 'none' } });
+    } else {
+      parent?.setOptions({
+        tabBarStyle: { backgroundColor: colors.maroon, height: 74, borderTopWidth: 0 },
+      });
+    }
+  }, [capturedPhoto, navigation]);
 
   useEffect(() => {
     (async () => {
@@ -150,33 +161,34 @@ export default function CameraScreen() {
 
   if (capturedPhoto) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={styles.container}>
         <StatusBar style="light" />
-        <View style={styles.previewContainer}>
-          <Image testID="photo-preview" source={{ uri: capturedPhoto.uri }} style={styles.preview} />
-          <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
-            <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
-            <Text style={styles.savedToastText}>Saved to gallery</Text>
-          </Animated.View>
-        </View>
-        <View style={styles.reviewBar}>
-          <TouchableOpacity testID="retake-button" style={styles.retakeButton} onPress={handleRetake}>
-            <Ionicons name="close" size={18} color={colors.white} />
-            <Text style={styles.reviewButtonText}>Retake</Text>
-          </TouchableOpacity>
-          <TouchableOpacity testID="save-button" style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
+        <Image
+          testID="photo-preview"
+          source={{ uri: capturedPhoto.uri }}
+          style={[RNStyleSheet.absoluteFillObject, styles.fullScreenPreview]}
+        />
+        <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
+          <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
+          <Text style={styles.savedToastText}>Saved to gallery</Text>
+        </Animated.View>
+        <View style={styles.actionRibbon}>
+          <TouchableOpacity testID="save-button" style={styles.saveIconButton} onPress={savePhoto} disabled={saving}>
             {saving ? (
-              <ActivityIndicator size="small" color={colors.maroon} />
+              <ActivityIndicator size="small" color={colors.gold} />
             ) : (
-              <Ionicons name="download-outline" size={20} color={colors.maroon} />
+              <Ionicons name="download-outline" size={24} color={colors.gold} />
             )}
           </TouchableOpacity>
-          <TouchableOpacity testID="okay-button" style={styles.okayButton} onPress={handleOkay}>
-            <Ionicons name="checkmark" size={18} color={colors.white} />
-            <Text style={styles.reviewButtonText}>Okay</Text>
+          <TouchableOpacity testID="retake-button" style={styles.retakeIconButton} onPress={handleRetake}>
+            <Ionicons name="refresh" size={26} color={colors.gold} />
+          </TouchableOpacity>
+          <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay}>
+            <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
+            <Text style={styles.uploadButtonText}>Upload to Feed</Text>
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
