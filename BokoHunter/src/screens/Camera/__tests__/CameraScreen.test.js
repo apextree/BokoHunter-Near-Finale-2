@@ -385,10 +385,13 @@ describe('CameraScreen', () => {
 
     // ─── 8. Upload to Feed / Navigate ───
     describe('upload to feed / navigate', () => {
-        it('navigates to CreatePost with the photo URI when Upload is pressed', async () => {
+        it('navigates to CreatePost with photo URI and filter ID when Upload is pressed', async () => {
             const screen = await renderAndCapture();
             fireEvent.press(screen.getByTestId('okay-button'));
-            expect(mockNavigate).toHaveBeenCalledWith('CreatePost', { photoUri: FAKE_PHOTO.uri });
+            expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
+                photoUri: FAKE_PHOTO.uri,
+                filterId: 'normal',
+            });
         });
     });
 

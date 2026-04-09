@@ -54,6 +54,11 @@ const styles = StyleSheet.create({
   fullScreenPreview: {
     resizeMode: 'cover',
   },
+  filterOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 10,
+    margin: 8,
+  },
   savedToast: {
     position: 'absolute',
     bottom: 90,
