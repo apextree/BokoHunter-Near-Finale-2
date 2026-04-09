@@ -30,7 +30,7 @@ jest.mock('expo-media-library', () => ({
 jest.mock('expo-location', () => ({
     requestForegroundPermissionsAsync: jest.fn(),
     getCurrentPositionAsync: jest.fn(),
-    Accuracy: { High: 5 },
+    Accuracy: { High: 5, Balanced: 3 },
 }));
 
 const mockNavigate = jest.fn();
@@ -216,7 +216,7 @@ describe('CameraScreen', () => {
             await renderAndCapture();
 
             expect(Location.getCurrentPositionAsync).toHaveBeenCalledWith({
-                accuracy: 5,
+                accuracy: 3,
             });
             consoleSpy.mockRestore();
         });
@@ -283,10 +283,10 @@ describe('CameraScreen', () => {
 
     // ─── 5. Photo Review Bar ───
     describe('photo review bar', () => {
-        it('shows Retake, Save, and Okay buttons in preview mode', async () => {
+        it('shows Save, Retake, and Upload buttons in preview mode', async () => {
             const screen = await renderAndCapture();
-            expect(screen.getByTestId('retake-button')).toBeTruthy();
             expect(screen.getByTestId('save-button')).toBeTruthy();
+            expect(screen.getByTestId('retake-button')).toBeTruthy();
             expect(screen.getByTestId('okay-button')).toBeTruthy();
         });
 
@@ -379,21 +379,12 @@ describe('CameraScreen', () => {
         });
     });
 
-    // ─── 8. Okay / Navigate ───
-    describe('okay / navigate', () => {
-        it('navigates to the Map screen when Okay is pressed', async () => {
+    // ─── 8. Upload to Feed / Navigate ───
+    describe('upload to feed / navigate', () => {
+        it('navigates to CreatePost with the photo URI when Upload is pressed', async () => {
             const screen = await renderAndCapture();
             fireEvent.press(screen.getByTestId('okay-button'));
-            expect(mockNavigate).toHaveBeenCalledWith('Map');
-        });
-
-        it('clears the captured photo after pressing Okay', async () => {
-            const screen = await renderAndCapture();
-            fireEvent.press(screen.getByTestId('okay-button'));
-
-            await waitFor(() => {
-                expect(screen.getByTestId('camera-view')).toBeTruthy();
-            });
+            expect(mockNavigate).toHaveBeenCalledWith('CreatePost', { photoUri: FAKE_PHOTO.uri });
         });
     });
 
