@@ -2,6 +2,7 @@
   "expo": {
     "name": "BokoHunter",
     "slug": "bokohunter",
+    "scheme": "bokohunter",
     "version": "1.0.0",
     "plugins": [
       "expo-notifications",
