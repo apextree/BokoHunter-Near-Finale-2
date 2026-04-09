@@ -119,6 +119,7 @@ export default function MapScreen() {
 
   const mapRef = useRef(null);
   const [userLocation, setUserLocation] = useState(null);
+  const [isSatellite, setIsSatellite] = useState(true);
 
   const { addPoints } = useContext(UserContext);
   const { addPost } = usePosts();
@@ -202,6 +203,7 @@ export default function MapScreen() {
   ref={mapRef}
   style={styles.map}
   provider={PROVIDER_GOOGLE}
+  mapType={isSatellite ? "hybrid" : "standard"}
   customMapStyle={customMapStyleArray}
   showsUserLocation={true}
   showsMyLocationButton={true}
@@ -274,6 +276,23 @@ export default function MapScreen() {
               name={showHeatmap ? 'flame' : 'flame-outline'} 
               size={24} 
               color={showHeatmap ? colors.white : colors.maroon} 
+            />
+          </TouchableOpacity>
+
+            <TouchableOpacity 
+            style={[
+              styles.controlBtn, 
+              { 
+                marginTop: 10, 
+                backgroundColor: isSatellite ? colors.maroon : colors.white 
+              }
+            ]} 
+            onPress={() => setIsSatellite(!isSatellite)}
+          >
+            <Ionicons 
+              name={isSatellite ? 'earth' : 'earth-outline'} 
+              size={24} 
+              color={isSatellite ? colors.white : colors.maroon} 
             />
           </TouchableOpacity>
         </View>
