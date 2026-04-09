@@ -1,12 +1,16 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../../theme/colors';
 import { LinearGradient } from 'expo-linear-gradient';
+import { getCurrentLocation, getLocationPermission } from '../../../services/locationService';
+import { getDistanceInMeters } from '../../../models/Location';
 
 export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
-  const slideAnim = useRef(new Animated.Value(400)).current; 
+  const slideAnim = useRef(new Animated.Value(400)).current;
+  const [isWithinRadius, setIsWithinRadius] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(true);
 
   useEffect(() => {
     if (event) {
@@ -23,7 +27,41 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
     }
   }, [event]);
 
+  useEffect(() => {
+    const checkUserProximity = async () => {
+      try {
+        const hasPermission = await getLocationPermission();
+        if (!hasPermission) {
+          console.log('Location permission denied');
+          setLocationLoading(false);
+          return;
+        }
+
+        const location = await getCurrentLocation();
+        if (location) {
+          
+          // Calculate distance to event
+          const eventLocation = { latitude: event.lat, longitude: event.lng };
+          const distance = getDistanceInMeters(location, eventLocation);
+          setIsWithinRadius(distance <= EVENT_RADIUS_METERS);
+          
+          console.log(`Distance to event: ${distance.toFixed(1)}m, within radius: ${distance <= EVENT_RADIUS_METERS}`);
+        }
+      } catch (error) {
+        console.error('Error checking proximity:', error);
+      } finally {
+        setLocationLoading(false);
+      }
+    };
+
+    if (event) {
+      checkUserProximity();
+    }
+  }, [event]);
+
   if (!event) return null;
+
+  const EVENT_RADIUS_METERS = 100; // User must be within 100 meters to check in
 
   const points = event.points_reward || 50; 
   // const attendees = event.attendeeCount || Math.floor(Math.random() * 20) + 1; // Mock number
@@ -111,6 +149,22 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
 
           <View style={styles.statItem}>
             <Ionicons 
+              name="location-outline" 
+              size={16} 
+              color={locationLoading ? colors.slate : (isWithinRadius ? colors.gold : colors.maroon)} 
+            />
+            <Text style={[
+              styles.statText, 
+              locationLoading && { color: colors.slate },
+              isWithinRadius && !locationLoading && { color: colors.gold, fontWeight: '700' },
+              !isWithinRadius && !locationLoading && { color: colors.maroon }
+            ]}>
+              {locationLoading ? "Checking..." : (isWithinRadius ? "Nearby" : "Too far")}
+            </Text>
+          </View>
+
+          <View style={styles.statItem}>
+            <Ionicons 
               name="time-outline" 
               size={16} 
               color={status.isEnded ? colors.slate : (status.isStarted ? colors.gold : colors.slate)} 
@@ -125,13 +179,26 @@ export default function SelectedEventCard({ event, userLocation, onCheckIn }) {
           </View>
         </View>
 
+        {/* Coordinates Row */}
+        <View style={styles.coordsRow}>
+          <Text style={styles.coordsText}>
+            Event: {event.lat.toFixed(4)}, {event.lng.toFixed(4)}
+          </Text>
+          <Text style={styles.coordsText}>
+            You: {userLocation ? `${userLocation.latitude.toFixed(4)}, ${userLocation.longitude.toFixed(4)}` : 'Unknown'}
+          </Text>
+        </View>
+
+        {/* Disable Check-In button if event has ended or user is not within radius */}
         <TouchableOpacity 
-          style={[styles.ctaButton, status.isEnded && styles.ctaDisabled]} 
-          disabled={status.isEnded}
+          style={[styles.ctaButton, (status.isEnded || !isWithinRadius) && styles.ctaDisabled]} 
+          disabled={status.isEnded || !isWithinRadius || locationLoading}
           onPress={() => onCheckIn && onCheckIn(event)}
         >
           <Text style={styles.ctaText}>
-            {status.isEnded ? "Event Finished" : "Check In"}
+            {status.isEnded ? "Event Finished" : 
+             locationLoading ? "Checking Location..." : 
+             !isWithinRadius ? "Too Far Away" : "Check In"}
           </Text>
         </TouchableOpacity>
       </View>
@@ -247,5 +314,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
-
+  textDisabled: {
+    color: colors.slate,
+  },
+  ctaDisabled: {
+    backgroundColor: colors.slate,
+  },
+  coordsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  coordsText: {
+    color: colors.slate,
+    fontSize: 11,
+    fontWeight: '500',
+  },
 });

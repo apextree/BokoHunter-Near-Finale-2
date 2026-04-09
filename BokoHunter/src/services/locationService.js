@@ -4,7 +4,7 @@ import { createLocation } from '../models/Location';
 export const getCurrentLocation = async () => {
     try {
             let { coords } = await Location.getCurrentPositionAsync({
-                accuracy: Location.accuracy.Balanced,
+                accuracy: Location.Accuracy.Balanced,
             });
             return createLocation(coords.latitude, coords.longitude);
     }
