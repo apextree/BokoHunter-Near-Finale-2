@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated, StyleSheet as RNStyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated, ScrollView } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
 import * as Location from 'expo-location';
@@ -183,6 +183,34 @@ export default function CameraScreen() {
             <Text style={styles.savedToastText}>Saved to gallery</Text>
           </Animated.View>
         </View>
+        <ScrollView
+          testID="filter-strip"
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterStrip}
+        >
+          {FILTERS.map((filter) => (
+            <TouchableOpacity
+              key={filter.id}
+              testID={`filter-${filter.id}`}
+              style={[
+                styles.filterChip,
+                selectedFilter.id === filter.id && styles.filterChipActive,
+              ]}
+              onPress={() => setSelectedFilter(filter)}
+            >
+              <View style={[styles.filterDot, filter.overlay && { backgroundColor: filter.overlay }]} />
+              <Text
+                style={[
+                  styles.filterChipText,
+                  selectedFilter.id === filter.id && styles.filterChipTextActive,
+                ]}
+              >
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
         <View style={styles.reviewBar}>
           <TouchableOpacity testID="retake-button" style={styles.retakeButton} onPress={handleRetake}>
             <Ionicons name="close" size={18} color={colors.white} />
