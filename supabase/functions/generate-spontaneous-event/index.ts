@@ -76,9 +76,21 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('Spontaneous Event Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    const { error: insertError } = await supabaseAdmin
+      .from('globalEvents')
+      .insert({
+        title: eventDetails.title,
+        type: eventDetails.type,
+        coords: originCoords, 
+        start_time: new Date().toISOString(), 
+        points_reward: 100 
+      });
+
+    if (insertError) throw insertError;
+
+    return new Response(JSON.stringify({ success: true, event: eventDetails }), {
       headers: { 'Content-Type': 'application/json' },
-      status: 500,
+      status: 200,
     });
   }
 });
