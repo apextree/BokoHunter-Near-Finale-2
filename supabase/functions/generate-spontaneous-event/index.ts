@@ -40,10 +40,34 @@ serve(async (req) => {
       throw new Error("Failed to fetch nearby images");
     }
 
-    // 5. Download and encode all 3 images in parallel
+    // Download and encode all 3 images in parallel
     const geminiImageParts = await Promise.all(
       images.map((img: { image_url: string }) => fetchAndEncodeImage(img.image_url))
     );
+
+    const geminiApiKey = Deno.env.get('GEMINI_API_KEY');
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiApiKey}`;
+
+    const geminiResponse = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: "Analyze these photos taken at a college campus right now. Determine what spontaneous event is happening. Reply STRICTLY with a JSON object containing a 'title' (max 4 words, e.g., 'Impromptu Volleyball') and a 'type' (must be one of: 'social', 'sports', 'photo', 'club'). Do not include markdown formatting or backticks." },
+            ...geminiImageParts
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.7,
+          responseMimeType: "application/json" 
+        }
+      })
+    });
+
+    const geminiData = await geminiResponse.json();
+    const resultText = geminiData.candidates[0].content.parts[0].text;
+    const eventDetails = JSON.parse(resultText);
 
     return new Response(JSON.stringify({ success: true, status: 'scaffolded' }), {
       headers: { 'Content-Type': 'application/json' },
