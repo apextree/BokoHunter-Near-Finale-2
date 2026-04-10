@@ -67,6 +67,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
+    // ── 3. Dispatch push notifications ────────────────────────────
+    const result = await sendPushNotifications(
+      tokens,
+      `🎯 New Event: ${title}`,
+      `Happening at ${location}. Tap to see it on the map!`,
+      { screen: "Map", eventId: record.id }
+    );
+
+    console.log(
+      `[on-event-created] Dispatched ${result.ticketCount} notification(s).`
+    );
 
     return new Response(
       JSON.stringify({
