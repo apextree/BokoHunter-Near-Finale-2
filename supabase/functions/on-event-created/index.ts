@@ -82,8 +82,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Webhook received and parsed successfully.",
+        message: `Dispatched ${result.ticketCount} notification(s).`,
         event: { title, location },
+        ticketCount: result.ticketCount,
+        tickets: result.tickets,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
