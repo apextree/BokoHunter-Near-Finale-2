@@ -53,14 +53,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Webhook received. Notification dispatch pending implementation.",
-        event: record,
+        message: "Webhook received and parsed successfully.",
+        event: { title, location },
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
-    console.error("[on-event-created] Error:", err);
-    const message = err instanceof Error ? err.message : "Internal server error";
+    console.error("[on-event-created] Unhandled error:", err);
+
+    const message =
+      err instanceof Error ? err.message : "Internal server error";
     return new Response(
       JSON.stringify({ error: message }),
       { status: 500, headers: { "Content-Type": "application/json" } }
