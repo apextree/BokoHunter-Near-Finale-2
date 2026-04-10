@@ -49,4 +49,10 @@ export function parseWebhookPayload(body: unknown): ParseResult {
   }
 
   const row = record as Record<string, unknown>;
+
+  const title = row.title;
+  if (!title || typeof title !== "string" || title.trim().length === 0) {
+    return { ok: false, error: "'title' is missing or empty in the event record." };
+  }
+
 }
