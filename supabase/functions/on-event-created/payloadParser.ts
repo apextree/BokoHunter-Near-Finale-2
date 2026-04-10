@@ -41,4 +41,12 @@ export function parseWebhookPayload(body: unknown): ParseResult {
   if (!body || typeof body !== "object") {
     return { ok: false, error: "Request body must be a JSON object." };
   }
+
+  const record = (body as Record<string, unknown>)?.record;
+
+  if (!record || typeof record !== "object") {
+    return { ok: false, error: "No 'record' found in webhook payload." };
+  }
+
+  const row = record as Record<string, unknown>;
 }
