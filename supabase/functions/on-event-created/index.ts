@@ -51,6 +51,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
       `[on-event-created] New event — title: "${title}", location: "${location}"`
     );
 
+    // ── 2. Fetch all push tokens ──────────────────────────────────
+    const tokens = await getAllTokens();
+
+    if (tokens.length === 0) {
+      console.log("[on-event-created] No push tokens found. Skipping dispatch.");
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "Webhook received. No users with push tokens found.",
+          event: { title, location },
+          ticketCount: 0,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
 
     return new Response(
       JSON.stringify({
