@@ -31,17 +31,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    if (!record) {
+    // ── 2. Validate & extract event fields ─────────────────────────
+    const result = parseWebhookPayload(rawBody);
+
+    if (!result.ok) {
       return new Response(
-        JSON.stringify({ error: "No record found in webhook payload." }),
+        JSON.stringify({ error: result.error }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    console.log("[on-event-created] New event received:", record);
+    const { title, location } = result.event;
 
-    // TODO: Parse event details and construct notification payload
-    // TODO: Fetch push tokens and dispatch via Expo Push API
+    console.log(
+      `[on-event-created] New event — title: "${title}", location: "${location}"`
+    );
+
+    // TODO: Dispatch push notification via send-push-notification
     // TODO: Add deep-linking data for Map tab routing
 
     return new Response(
