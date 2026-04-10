@@ -37,3 +37,8 @@ export type ParseResult = ParseSuccess | ParseFailure;
  * @param body - The raw JSON body from the webhook POST request.
  * @returns A discriminated union: either a typed EventRecord or an error.
  */
+export function parseWebhookPayload(body: unknown): ParseResult {
+  if (!body || typeof body !== "object") {
+    return { ok: false, error: "Request body must be a JSON object." };
+  }
+}
