@@ -29,9 +29,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     console.log("[on-event-created] New event received:", record);
 
-    // TODO (BA-159): Parse event details and construct notification payload
-    // TODO (BA-160): Fetch push tokens and dispatch via Expo Push API
-    // TODO (BA-161): Add deep-linking data for Map tab routing
+    // TODO: Parse event details and construct notification payload
+    // TODO: Fetch push tokens and dispatch via Expo Push API
+    // TODO: Add deep-linking data for Map tab routing
 
     return new Response(
       JSON.stringify({
