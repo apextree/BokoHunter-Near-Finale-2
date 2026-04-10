@@ -43,14 +43,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const { title, location } = result.event;
+    // ── 1. Extract event details ──────────────────────────────────
+    const title = record.title ?? "New Event";
+    const location = record.location ?? "Campus";
 
     console.log(
       `[on-event-created] New event — title: "${title}", location: "${location}"`
     );
 
-    // TODO: Dispatch push notification via send-push-notification
-    // TODO: Add deep-linking data for Map tab routing
 
     return new Response(
       JSON.stringify({
