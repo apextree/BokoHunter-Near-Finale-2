@@ -1,14 +1,16 @@
 /**
  * on-event-created — Edge Function Entry Point
  *
- * Supabase Database Webhook handler. Triggered automatically when a
- * new row is inserted into the `global_events` table. Delegates
- * payload parsing to payloadParser.ts.
+ * Supabase Database Webhook handler. Triggered automatically when a new
+ * row is inserted into the `global_events` table. Parses the webhook
+ * payload, fetches all Expo push tokens, and broadcasts a notification
+ * to every registered user via the Expo Push API.
  */
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-import { parseWebhookPayload } from "./payloadParser.ts";
+import { getAllTokens } from "../_shared/tokenRepository.ts";
+import { sendPushNotifications } from "../_shared/pushService.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   // ── Only accept POST ──────────────────────────────────────────────
