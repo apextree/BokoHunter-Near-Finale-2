@@ -55,4 +55,17 @@ export function parseWebhookPayload(body: unknown): ParseResult {
     return { ok: false, error: "'title' is missing or empty in the event record." };
   }
 
+  const location = row.location;
+  if (!location || typeof location !== "string" || location.trim().length === 0) {
+    return { ok: false, error: "'location' is missing or empty in the event record." };
+  }
+
+  return {
+    ok: true,
+    event: {
+      title: title.trim(),
+      location: location.trim(),
+      raw: row,
+    },
+  };
 }
