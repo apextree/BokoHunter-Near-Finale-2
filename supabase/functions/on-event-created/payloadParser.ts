@@ -24,3 +24,16 @@ export interface ParseFailure {
   ok: false;
   error: string;
 }
+
+/** Discriminated union — callers use `result.ok` to narrow. */
+export type ParseResult = ParseSuccess | ParseFailure;
+
+// ── Parser ───────────────────────────────────────────────────────────
+
+/**
+ * Parses the raw Supabase Database Webhook body and extracts the
+ * `title` and `location` from the inserted row.
+ *
+ * @param body - The raw JSON body from the webhook POST request.
+ * @returns A discriminated union: either a typed EventRecord or an error.
+ */
