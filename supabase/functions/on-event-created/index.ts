@@ -1,14 +1,17 @@
 /**
  * on-event-created — Edge Function Entry Point
  *
- * Supabase Database Webhook handler. Triggered automatically when a new
- * row is inserted into the `global_events` table. Parses the webhook
- * payload and broadcasts a push notification to all registered users.
+ * Supabase Database Webhook handler. Triggered automatically when a
+ * new row is inserted into the `global_events` table. Delegates
+ * payload parsing to payloadParser.ts.
  */
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+import { parseWebhookPayload } from "./payloadParser.ts";
+
 Deno.serve(async (req: Request): Promise<Response> => {
+  // ── Only accept POST ──────────────────────────────────────────────
   if (req.method !== "POST") {
     return new Response(
       JSON.stringify({ error: "Method not allowed. Use POST." }),
@@ -17,8 +20,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const body = await req.json();
-    const record = body?.record;
+    // ── 1. Parse raw JSON ──────────────────────────────────────────
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON in request body." }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
 
     if (!record) {
       return new Response(
