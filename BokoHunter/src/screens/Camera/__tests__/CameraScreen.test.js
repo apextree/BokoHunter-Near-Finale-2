@@ -54,6 +54,19 @@ jest.mock('@expo/vector-icons', () => {
 
 jest.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 
+jest.mock('react-native-view-shot', () => {
+    const { forwardRef } = require('react');
+    const { View } = require('react-native');
+    const MockViewShot = forwardRef((props, ref) => <View {...props} ref={ref} />);
+    MockViewShot.displayName = 'MockViewShot';
+    return { __esModule: true, default: MockViewShot, captureRef: jest.fn() };
+});
+
+const mockApplyFilter = jest.fn();
+jest.mock('../../../services/filterService', () => ({
+    applyFilter: (...args) => mockApplyFilter(...args),
+}));
+
 // ─── Import mocked modules to configure per-test behavior ───
 import CameraScreen from '../CameraScreen';
 import { useCameraPermissions, __mockTakePictureAsync as mockTakePictureAsync } from 'expo-camera';
@@ -62,6 +75,7 @@ import * as Location from 'expo-location';
 
 // ─── Helpers ───
 const FAKE_PHOTO = { uri: 'file:///fake/photo.jpg' };
+const FAKE_FILTERED_URI = 'file:///tmp/filtered_photo.jpg';
 const FAKE_LOCATION = {
     coords: { latitude: 29.8833, longitude: -97.9414, altitude: 200 },
     timestamp: 1700000000000,
@@ -100,6 +114,7 @@ describe('CameraScreen', () => {
         jest.clearAllMocks();
         mockTakePictureAsync.mockResolvedValue(FAKE_PHOTO);
         Location.getCurrentPositionAsync.mockResolvedValue(FAKE_LOCATION);
+        mockApplyFilter.mockResolvedValue(null);
     });
 
     // ─── 1. Permission States ───
@@ -385,13 +400,64 @@ describe('CameraScreen', () => {
 
     // ─── 8. Upload to Feed / Navigate ───
     describe('upload to feed / navigate', () => {
-        it('navigates to CreatePost with photo URI and filter ID when Upload is pressed', async () => {
+        it('navigates to CreatePost with original URI when filter is normal', async () => {
+            mockApplyFilter.mockResolvedValue(null);
             const screen = await renderAndCapture();
-            fireEvent.press(screen.getByTestId('okay-button'));
-            expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
-                photoUri: FAKE_PHOTO.uri,
-                filterId: 'normal',
+
+            await act(async () => {
+                fireEvent.press(screen.getByTestId('okay-button'));
             });
+
+            await waitFor(() => {
+                expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
+                    photoUri: FAKE_PHOTO.uri,
+                    filterId: 'normal',
+                });
+            });
+        });
+
+        it('navigates to CreatePost with filtered URI when a filter is selected', async () => {
+            mockApplyFilter.mockResolvedValue(FAKE_FILTERED_URI);
+            const screen = await renderAndCapture();
+
+            // Select the grayscale filter
+            fireEvent.press(screen.getByTestId('filter-grayscale'));
+
+            await act(async () => {
+                fireEvent.press(screen.getByTestId('okay-button'));
+            });
+
+            await waitFor(() => {
+                expect(mockApplyFilter).toHaveBeenCalledWith(
+                    expect.anything(),
+                    'grayscale',
+                );
+                expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
+                    photoUri: FAKE_FILTERED_URI,
+                    filterId: 'grayscale',
+                });
+            });
+        });
+
+        it('falls back to original URI when filter application fails', async () => {
+            mockApplyFilter.mockRejectedValue(new Error('Capture failed'));
+            const warnSpy = jest.spyOn(console, 'warn').mockImplementation();
+            const screen = await renderAndCapture();
+
+            // Select a non-normal filter
+            fireEvent.press(screen.getByTestId('filter-sepia'));
+
+            await act(async () => {
+                fireEvent.press(screen.getByTestId('okay-button'));
+            });
+
+            await waitFor(() => {
+                expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
+                    photoUri: FAKE_PHOTO.uri,
+                    filterId: 'sepia',
+                });
+            });
+            warnSpy.mockRestore();
         });
     });
 
