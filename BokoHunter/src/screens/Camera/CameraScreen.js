@@ -7,6 +7,8 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import ViewShot from 'react-native-view-shot';
+import { applyFilter } from '../../services/filterService';
 import { colors } from '../../theme/colors';
 import styles from './CameraScreen.styles';
 import FILTERS from './filters';
@@ -20,9 +22,11 @@ export default function CameraScreen() {
   const [photoLocation, setPhotoLocation] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [applying, setApplying] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
+  const viewShotRef = useRef(null);
   const cachedLocation = useRef(null);
   const navigation = useNavigation();
 
@@ -158,11 +162,23 @@ export default function CameraScreen() {
     setSelectedFilter(FILTERS[0]);
   }
 
-  function handleOkay() {
-    navigation.navigate('CreatePost', {
-      photoUri: capturedPhoto.uri,
-      filterId: selectedFilter.id,
-    });
+  async function handleOkay() {
+    setApplying(true);
+    try {
+      const filteredUri = await applyFilter(viewShotRef, selectedFilter.id);
+      navigation.navigate('CreatePost', {
+        photoUri: filteredUri || capturedPhoto.uri,
+        filterId: selectedFilter.id,
+      });
+    } catch (err) {
+      console.warn('Filter application failed, using original:', err.message);
+      navigation.navigate('CreatePost', {
+        photoUri: capturedPhoto.uri,
+        filterId: selectedFilter.id,
+      });
+    } finally {
+      setApplying(false);
+    }
   }
 
   if (capturedPhoto) {
@@ -170,14 +186,16 @@ export default function CameraScreen() {
       <View style={styles.container}>
         <StatusBar style="light" />
         <View style={styles.previewContainer}>
-          <Image testID="photo-preview" source={{ uri: capturedPhoto.uri }} style={styles.preview} />
-          {selectedFilter.overlay && (
-            <View
-              testID="filter-overlay"
-              style={[styles.filterOverlay, { backgroundColor: selectedFilter.overlay }]}
-              pointerEvents="none"
-            />
-          )}
+          <ViewShot ref={viewShotRef} style={styles.viewShotWrapper} options={{ format: 'jpg', quality: 1 }}>
+            <Image testID="photo-preview" source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+            {selectedFilter.overlay && (
+              <View
+                testID="filter-overlay"
+                style={[styles.filterOverlay, { backgroundColor: selectedFilter.overlay }]}
+                pointerEvents="none"
+              />
+            )}
+          </ViewShot>
           <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
             <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
             <Text style={styles.savedToastText}>Saved to gallery</Text>
@@ -224,9 +242,15 @@ export default function CameraScreen() {
               <Ionicons name="download-outline" size={20} color={colors.maroon} />
             )}
           </TouchableOpacity>
-          <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay}>
-            <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
-            <Text style={styles.uploadButtonText}>Upload to Feed</Text>
+          <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay} disabled={applying}>
+            {applying ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <>
+                <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
+                <Text style={styles.uploadButtonText}>Upload to Feed</Text>
+              </>
+            )}
           </TouchableOpacity>
         </View>
       </View>

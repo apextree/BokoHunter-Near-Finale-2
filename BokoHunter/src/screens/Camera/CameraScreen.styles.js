@@ -67,6 +67,9 @@ const styles = StyleSheet.create({
   filterOverlay: {
     ...StyleSheet.absoluteFillObject,
   },
+  viewShotWrapper: {
+    ...StyleSheet.absoluteFillObject,
+  },
   savedToast: {
     position: 'absolute',
     bottom: 90,
