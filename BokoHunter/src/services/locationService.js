@@ -1,3 +1,6 @@
+// Note: this code may change significantly in the future as
+// we move to using postGIS for storing location data.
+
 import * as Location from 'expo-location';
 import { createLocation } from '../models/Location';
 
