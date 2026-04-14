@@ -9,8 +9,8 @@ export function useMapEvents() {
     const fetchEvents = async () => {
       // Fetch events with the PostGIS geography column instead of joining a separate locations table
       const { data, error } = await supabase
-        .from('global_events')
-        .select('*, event_coords::json');
+        .from('global_events_formatted')
+        .select('*');
 
       if (error) {
         console.error('Error fetching Supabase events:', error);
@@ -20,7 +20,7 @@ export function useMapEvents() {
       // Map the relational database schema into the flat structure the Map UI expects
       const formattedEvents = (data || []).map((dbEvent) => {
 
-        const coords = dbEvent.event_coords?.coordinates;
+        const coords = dbEvent.coords_json?.coordinates;
 
         const mockAttendeeCount = Math.floor(Math.random() * 75) + 5; 
     
@@ -33,8 +33,8 @@ export function useMapEvents() {
         return {
           id: dbEvent.id,
           title: dbEvent.title,
-          lat: coords ? coords[1] : 0,
-          lng: coords ? coords[0] : 0,
+          lat: coords[1],
+          lng: coords[0],
           type: dbEvent.type || 'social',
           startTime: dbEvent.starts_at,
           attendees: demoAttendeesList,
