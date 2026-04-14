@@ -35,7 +35,7 @@ export function useMapEvents() {
           title: dbEvent.title,
           lat: coords[1],
           lng: coords[0],
-          type: dbEvent.type || 'social',
+          eventType: dbEvent.event_type || 'social',
           startTime: dbEvent.starts_at,
           attendees: demoAttendeesList,
           weight: calculatedWeight, // Add weight for the heatmap
