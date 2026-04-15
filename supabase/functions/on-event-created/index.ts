@@ -1,14 +1,16 @@
 /**
  * on-event-created — Edge Function Entry Point
  *
- * Supabase Database Webhook handler. Triggered automatically when a
- * new row is inserted into the `global_events` table. Delegates
- * payload parsing to payloadParser.ts.
+ * Supabase Database Webhook handler. Triggered automatically when a new
+ * row is inserted into the `global_events` table. Parses the webhook
+ * payload, fetches all Expo push tokens, and broadcasts a notification
+ * to every registered user via the Expo Push API.
  */
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-import { parseWebhookPayload } from "./payloadParser.ts";
+import { getAllTokens } from "../_shared/tokenRepository.ts";
+import { sendPushNotifications } from "../_shared/pushService.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   // ── Only accept POST ──────────────────────────────────────────────
@@ -41,20 +43,49 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const { title, location } = result.event;
+    // ── 1. Extract event details ──────────────────────────────────
+    const title = record.title ?? "New Event";
+    const location = record.location ?? "Campus";
 
     console.log(
       `[on-event-created] New event — title: "${title}", location: "${location}"`
     );
 
-    // TODO: Dispatch push notification via send-push-notification
-    // TODO: Add deep-linking data for Map tab routing
+    // ── 2. Fetch all push tokens ──────────────────────────────────
+    const tokens = await getAllTokens();
+
+    if (tokens.length === 0) {
+      console.log("[on-event-created] No push tokens found. Skipping dispatch.");
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: "Webhook received. No users with push tokens found.",
+          event: { title, location },
+          ticketCount: 0,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── 3. Dispatch push notifications ────────────────────────────
+    const result = await sendPushNotifications(
+      tokens,
+      `🎯 New Event: ${title}`,
+      `Happening at ${location}. Tap to see it on the map!`,
+      { screen: "Map", eventId: record.id }
+    );
+
+    console.log(
+      `[on-event-created] Dispatched ${result.ticketCount} notification(s).`
+    );
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Webhook received and parsed successfully.",
+        message: `Dispatched ${result.ticketCount} notification(s).`,
         event: { title, location },
+        ticketCount: result.ticketCount,
+        tickets: result.tickets,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
