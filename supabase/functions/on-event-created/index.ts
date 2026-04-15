@@ -1,14 +1,17 @@
 /**
  * on-event-created — Edge Function Entry Point
  *
- * Supabase Database Webhook handler. Triggered automatically when a new
- * row is inserted into the `global_events` table. Parses the webhook
- * payload and broadcasts a push notification to all registered users.
+ * Supabase Database Webhook handler. Triggered automatically when a
+ * new row is inserted into the `global_events` table. Delegates
+ * payload parsing to payloadParser.ts.
  */
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+import { parseWebhookPayload } from "./payloadParser.ts";
+
 Deno.serve(async (req: Request): Promise<Response> => {
+  // ── Only accept POST ──────────────────────────────────────────────
   if (req.method !== "POST") {
     return new Response(
       JSON.stringify({ error: "Method not allowed. Use POST." }),
@@ -17,33 +20,49 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   try {
-    const body = await req.json();
-    const record = body?.record;
-
-    if (!record) {
+    // ── 1. Parse raw JSON ──────────────────────────────────────────
+    let rawBody: unknown;
+    try {
+      rawBody = await req.json();
+    } catch {
       return new Response(
-        JSON.stringify({ error: "No record found in webhook payload." }),
+        JSON.stringify({ error: "Invalid JSON in request body." }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    console.log("[on-event-created] New event received:", record);
+    // ── 2. Validate & extract event fields ─────────────────────────
+    const result = parseWebhookPayload(rawBody);
 
-    // TODO: Parse event details and construct notification payload
-    // TODO: Fetch push tokens and dispatch via Expo Push API
+    if (!result.ok) {
+      return new Response(
+        JSON.stringify({ error: result.error }),
+        { status: 400, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
+    const { title, location } = result.event;
+
+    console.log(
+      `[on-event-created] New event — title: "${title}", location: "${location}"`
+    );
+
+    // TODO: Dispatch push notification via send-push-notification
     // TODO: Add deep-linking data for Map tab routing
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Webhook received. Notification dispatch pending implementation.",
-        event: record,
+        message: "Webhook received and parsed successfully.",
+        event: { title, location },
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
-    console.error("[on-event-created] Error:", err);
-    const message = err instanceof Error ? err.message : "Internal server error";
+    console.error("[on-event-created] Unhandled error:", err);
+
+    const message =
+      err instanceof Error ? err.message : "Internal server error";
     return new Response(
       JSON.stringify({ error: message }),
       { status: 500, headers: { "Content-Type": "application/json" } }
