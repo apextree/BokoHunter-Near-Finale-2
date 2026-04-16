@@ -45,12 +45,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // ── 1. Extract event details ──────────────────────────────────
-    const title = result.event.title ?? "New Event";
-    const location = result.event.location ?? "Campus";
-    const eventId = result.event.raw.id;
+    const { id: eventId, title, description } = result.event;
 
     console.log(
-      `[on-event-created] New event — title: "${title}", location: "${location}"`
+      `[on-event-created] New event — title: "${title}", type: "${result.event.eventType}"`
     );
 
     // ── 2. Fetch all push tokens ──────────────────────────────────
@@ -62,7 +60,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         JSON.stringify({
           success: true,
           message: "Webhook received. No users with push tokens found.",
-          event: { title, location },
+          event: { title, description },
           ticketCount: 0,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
@@ -73,8 +71,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const dispatchResult = await sendPushNotifications(
       tokens,
       `🎯 New Event: ${title}`,
-      `Happening at ${location}. Tap to see it on the map!`,
-      { type: "GO_TO_MAP", eventId: eventId }
+      description
+        ? `${description}. Tap to see it on the map!`
+        : `Tap to see it on the map!`,
+      { type: "GO_TO_MAP", eventId }
     );
 
     console.log(
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       JSON.stringify({
         success: true,
         message: `Dispatched ${dispatchResult.ticketCount} notification(s).`,
-        event: { title, location },
+        event: { title, description },
         ticketCount: dispatchResult.ticketCount,
         tickets: dispatchResult.tickets,
       }),
