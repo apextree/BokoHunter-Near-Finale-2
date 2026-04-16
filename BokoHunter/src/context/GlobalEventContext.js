@@ -53,7 +53,6 @@ export const GlobalEventProvider = ({ children }) => {
       const { data, error } = await supabase
         .from('global_events')
         .select('*')
-        .eq('is_active', true);
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
