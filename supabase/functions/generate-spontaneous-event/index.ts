@@ -1,5 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*', // Allows requests from any app/website
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
 // Helper function to download an image URL and convert it to Base64 for Gemini
 async function fetchAndEncodeImage(url: string) {
   const response = await fetch(url);
@@ -17,6 +22,18 @@ async function fetchAndEncodeImage(url: string) {
 }
 
 Deno.serve(async (req) => {
+
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
+  }
+
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), { 
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
+      status: 405 
+    });
+  }
+
   try {
     const { lat, lng } = await req.json();
 
@@ -60,12 +77,27 @@ Deno.serve(async (req) => {
         }
       })
     });
-
+    
     const geminiData = await geminiResponse.json();
-    const resultText = geminiData.candidates[0].content.parts[0].text;
-    const eventDetails = JSON.parse(resultText);
 
-    const { error: insertError } = await supabaseAdmin
+    if (!geminiData.candidates || geminiData.candidates.length === 0) {
+      console.error("Gemini API Error or Safety Block:", JSON.stringify(geminiData));
+      throw new Error("AI analysis failed. The images may have triggered a safety filter or the API is unavailable.");
+    }
+
+ 
+    const resultText = geminiData.candidates[0].content.parts[0].text;
+
+    let eventDetails;
+    try {
+      eventDetails = JSON.parse(resultText);
+    } catch (parseError) {
+      console.error("Failed to parse Gemini response:", resultText);
+      throw new Error("AI returned malformed data.");
+    }
+
+
+    const { data: newDbEvent, error: insertError } = await supabaseAdmin
       .from('global_events')
       .insert({
         title: eventDetails.title,
@@ -73,20 +105,22 @@ Deno.serve(async (req) => {
         coords: originCoords, 
         start_time: new Date().toISOString(), 
         points_reward: 100 
-      });
+      })
+      .select()
+      .single();
 
     if (insertError) throw insertError;
 
     // Return the final success response
-    return new Response(JSON.stringify({ success: true, event: eventDetails }), {
-      headers: { 'Content-Type': 'application/json' },
+    return new Response(JSON.stringify({ success: true, eventDetails: newDbEvent }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });
 
   } catch (error) {
     console.error('Spontaneous Event Error:', error);
     return new Response(JSON.stringify({ error: error.message }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     });
   }
