@@ -14,7 +14,7 @@ import { captureRef } from 'react-native-view-shot';
  * @param {React.RefObject} viewRef - ref attached to the ViewShot wrapper
  *   that contains the Image + overlay stack.
  * @param {string} filterId - the selected filter's id (e.g. 'normal',
- *   'grayscale', 'sepia', 'vivid').
+ *   'london', 'salamanca', 'glitch', 'grain', 'vivid').
  * @returns {Promise<string|null>} A new file URI with the filter baked in,
  *   or `null` when no compositing is needed (filterId === 'normal').
  */
