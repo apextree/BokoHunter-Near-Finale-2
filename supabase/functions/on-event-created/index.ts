@@ -72,7 +72,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       tokens,
       `🎯 New Event: ${title}`,
       `Happening at ${location}. Tap to see it on the map!`,
-      { screen: "Map", eventId: record.id }
+      { type: "GO_TO_MAP", eventId: record.id }
     );
 
     console.log(
