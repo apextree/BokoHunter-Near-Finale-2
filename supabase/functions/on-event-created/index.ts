@@ -11,6 +11,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 import { getAllTokens } from "../_shared/tokenRepository.ts";
 import { sendPushNotifications } from "../_shared/pushService.ts";
+import { parseWebhookPayload } from "./payloadParser.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   // ── Only accept POST ──────────────────────────────────────────────
@@ -44,8 +45,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // ── 1. Extract event details ──────────────────────────────────
-    const title = record.title ?? "New Event";
-    const location = record.location ?? "Campus";
+    const title = result.event.title ?? "New Event";
+    const location = result.event.location ?? "Campus";
+    const eventId = result.event.raw.id;
 
     console.log(
       `[on-event-created] New event — title: "${title}", location: "${location}"`
@@ -68,24 +70,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // ── 3. Dispatch push notifications ────────────────────────────
-    const result = await sendPushNotifications(
+    const dispatchResult = await sendPushNotifications(
       tokens,
       `🎯 New Event: ${title}`,
       `Happening at ${location}. Tap to see it on the map!`,
-      { type: "GO_TO_MAP", eventId: record.id }
+      { type: "GO_TO_MAP", eventId: eventId }
     );
 
     console.log(
-      `[on-event-created] Dispatched ${result.ticketCount} notification(s).`
+      `[on-event-created] Dispatched ${dispatchResult.ticketCount} notification(s).`
     );
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: `Dispatched ${result.ticketCount} notification(s).`,
+        message: `Dispatched ${dispatchResult.ticketCount} notification(s).`,
         event: { title, location },
-        ticketCount: result.ticketCount,
-        tickets: result.tickets,
+        ticketCount: dispatchResult.ticketCount,
+        tickets: dispatchResult.tickets,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
