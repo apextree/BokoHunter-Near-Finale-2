@@ -62,7 +62,7 @@ export const GlobalEventProvider = ({ children }) => {
         event.title,
         event.description,
         event.radius,
-        event.is_active,
+        isEventActive(event.starts_at, event.ends_at), // Determine active status based on current time and event's start/end times
         event.points_value,
         event.event_coords,
         event.event_type,
