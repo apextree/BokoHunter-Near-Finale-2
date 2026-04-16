@@ -321,6 +321,12 @@ export default function MapScreen() {
           pointsAwarded={checkedInEvent?.points_reward || 50}
           onClose={() => setModalVisible(false)}
           onPost={async ({ title, description }) => {
+
+            const currentLng = userLocation?.longitude || -97.9384; 
+            const currentLat = userLocation?.latitude || 29.8883;
+            
+            // Format for PostGIS 
+            const locationPoint = `SRID=4326;POINT(${currentLng} ${currentLat})`;
             
             // Add the post to context
             addPost({
@@ -336,9 +342,10 @@ export default function MapScreen() {
             if (checkedInEvent?.id) {
               // We fetch the current list and add a new placeholder ID (or real User ID)
               const currentAttendees = checkedInEvent.attendees || [];
+              // const locationPoint = `SRID=4326;POINT(${longitude} ${latitude})`;
               
               const { error } = await supabase
-                .from('events')
+                .from('global_events')
                 .update({ 
                   attendees: [...currentAttendees, 'user-id-placeholder'] 
                 })

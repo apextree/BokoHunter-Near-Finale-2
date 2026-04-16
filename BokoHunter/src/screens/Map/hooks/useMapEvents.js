@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-
 import { supabase } from '../../../../supabase'; 
 
 export function useMapEvents() {
@@ -23,12 +22,13 @@ export function useMapEvents() {
         const coords = dbEvent.coords_json?.coordinates;
 
         const mockAttendeeCount = Math.floor(Math.random() * 75) + 5; 
-    
-    
         const demoAttendeesList = new Array(mockAttendeeCount).fill('demo-user-id');
-        const attendeesList = dbEvent.attendees || [];
+        
+        // Use actual attendees if available, otherwise use demo
+        const attendeesList = dbEvent.attendees || demoAttendeesList;
+        
         // Calculate a weight for the heatmap based on attendee count (e.g., max 50 people = weight 1.0)
-        const calculatedWeight = Math.min(demoAttendeesList.length / 50, 1.0) || 0.1; // Default to 0.1 so it still shows up
+        const calculatedWeight = Math.min(attendeesList.length / 50, 1.0) || 0.1; 
 
         return {
           id: dbEvent.id,
@@ -37,19 +37,20 @@ export function useMapEvents() {
           lng: coords[0],
           eventType: dbEvent.event_type || 'social',
           startTime: dbEvent.starts_at,
-          attendees: demoAttendeesList,
-          weight: calculatedWeight, // Add weight for the heatmap
+          attendees: attendeesList,
+          weight: calculatedWeight, 
         };
-    });
+      });
 
       setEvents(formattedEvents);
     };
 
-    //  Initial data fetch
+    // Initial data fetch
     fetchEvents();
 
-      const channel = supabase
-      .channel('public:events')
+    // Now listening to the global_events table
+    const channel = supabase
+      .channel('public:global_events') // Renamed channel for clarity
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'global_events' },
