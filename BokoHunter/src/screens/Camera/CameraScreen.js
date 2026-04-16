@@ -195,6 +195,21 @@ export default function CameraScreen() {
                 pointerEvents="none"
               />
             )}
+            {selectedFilter.overlays?.map((band, i) => (
+              <View
+                key={i}
+                testID={`filter-band-${i}`}
+                style={{
+                  position: 'absolute',
+                  top: band.top,
+                  height: band.height,
+                  left: band.left ?? 0,
+                  right: -(band.left ?? 0),
+                  backgroundColor: band.color,
+                }}
+                pointerEvents="none"
+              />
+            ))}
           </ViewShot>
           <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
             <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
@@ -218,7 +233,7 @@ export default function CameraScreen() {
               ]}
               onPress={() => setSelectedFilter(filter)}
             >
-              <View style={[styles.filterDot, filter.overlay && { backgroundColor: filter.overlay }]} />
+              <View style={[styles.filterDot, (filter.overlay || filter.preview) && { backgroundColor: filter.overlay || filter.preview }]} />
               <Text
                 style={[
                   styles.filterChipText,

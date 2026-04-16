@@ -420,8 +420,8 @@ describe('CameraScreen', () => {
             mockApplyFilter.mockResolvedValue(FAKE_FILTERED_URI);
             const screen = await renderAndCapture();
 
-            // Select the grayscale filter
-            fireEvent.press(screen.getByTestId('filter-grayscale'));
+            // Select the london filter
+            fireEvent.press(screen.getByTestId('filter-london'));
 
             await act(async () => {
                 fireEvent.press(screen.getByTestId('okay-button'));
@@ -430,11 +430,11 @@ describe('CameraScreen', () => {
             await waitFor(() => {
                 expect(mockApplyFilter).toHaveBeenCalledWith(
                     expect.anything(),
-                    'grayscale',
+                    'london',
                 );
                 expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
                     photoUri: FAKE_FILTERED_URI,
-                    filterId: 'grayscale',
+                    filterId: 'london',
                 });
             });
         });
@@ -445,7 +445,7 @@ describe('CameraScreen', () => {
             const screen = await renderAndCapture();
 
             // Select a non-normal filter
-            fireEvent.press(screen.getByTestId('filter-sepia'));
+            fireEvent.press(screen.getByTestId('filter-salamanca'));
 
             await act(async () => {
                 fireEvent.press(screen.getByTestId('okay-button'));
@@ -454,7 +454,7 @@ describe('CameraScreen', () => {
             await waitFor(() => {
                 expect(mockNavigate).toHaveBeenCalledWith('CreatePost', {
                     photoUri: FAKE_PHOTO.uri,
-                    filterId: 'sepia',
+                    filterId: 'salamanca',
                 });
             });
             warnSpy.mockRestore();
