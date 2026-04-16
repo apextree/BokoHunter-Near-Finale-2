@@ -1,12 +1,12 @@
 import { navigate, navigateWhenReady } from './NavigationRef';
 
 const routeStrategies = {
-  'GO_TO_MAP': () => navigate('Map'),
-  'GO_TO_FEED': () => navigate('Feed'),
-  'GO_TO_REWARDS': () => navigate('Rewards'),
-  'GO_TO_PROFILE': () => navigate('Profile'),
-  'GO_TO_CAMERA': () => navigate('Camera'),
-  'GO_TO_EVENT': () => navigate('Alerts'),
+  'GO_TO_MAP': (data) => navigate('Map', { eventId: data?.eventId }),
+  'GO_TO_FEED': (data) => navigate('Feed', data),
+  'GO_TO_REWARDS': (data) => navigate('Rewards', data),
+  'GO_TO_PROFILE': (data) => navigate('Profile', data),
+  'GO_TO_CAMERA': (data) => navigate('Camera', data),
+  'GO_TO_EVENT': (data) => navigate('Alerts', data),
 };
 
 
@@ -19,7 +19,7 @@ export const handleNotificationTap = (response) => {
   const executeStrategy = routeStrategies[type];
 
   if (executeStrategy) {
-    executeStrategy();
+    executeStrategy(data);
   } else {
     console.warn(`[NotificationRouter] No strategy for: ${type}. Defaulting to Feed.`);
     navigate('Feed'); // Safety fallback
@@ -38,18 +38,18 @@ export const handleKilledStateTap = (response) => {
   console.log(`[NotificationRouter] Killed-state tap detected. Type: ${type}`);
 
   const killedStateStrategies = {
-    'GO_TO_MAP':     () => navigateWhenReady('Map'),
-    'GO_TO_FEED':    () => navigateWhenReady('Feed'),
-    'GO_TO_REWARDS': () => navigateWhenReady('Rewards'),
-    'GO_TO_PROFILE': () => navigateWhenReady('Profile'),
-    'GO_TO_CAMERA':  () => navigateWhenReady('Camera'),
-    'GO_TO_EVENT':   () => navigateWhenReady('Alerts'),
+    'GO_TO_MAP':     (data) => navigateWhenReady('Map', { eventId: data?.eventId }),
+    'GO_TO_FEED':    (data) => navigateWhenReady('Feed', data),
+    'GO_TO_REWARDS': (data) => navigateWhenReady('Rewards', data),
+    'GO_TO_PROFILE': (data) => navigateWhenReady('Profile', data),
+    'GO_TO_CAMERA':  (data) => navigateWhenReady('Camera', data),
+    'GO_TO_EVENT':   (data) => navigateWhenReady('Alerts', data),
   };
 
   const executeStrategy = killedStateStrategies[type];
 
   if (executeStrategy) {
-    executeStrategy();
+    executeStrategy(data);
   } else {
     console.warn(`[NotificationRouter] No killed-state strategy for: ${type}. Defaulting to Feed.`);
     navigateWhenReady('Feed');
