@@ -9,7 +9,16 @@ export const GlobalEventProvider = ({ children }) => {
   const [globalEvents, setGlobalEvents] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-    //helpers
+  const isEventActive = (start, end) => {
+    const now = new Date();
+    //return now >= new Date(start) && now <= new Date(end);
+    if (start && end) return now >= new Date(start) && now <= new Date(end);
+    if (start) return now >= new Date(start); // If only start time, active after start
+    if (end) return now <= new Date(end); // If only end time, active before end
+    return true; // If no time constraints, always active
+  };
+  
+  //helpers
   const addGlobalEvent = async (newEvent) => {
     const { data, error } = await supabase
       .from('global_events')
