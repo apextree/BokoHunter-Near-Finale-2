@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LogBox } from 'react-native'; // ADDED-Nojan
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -11,6 +11,7 @@ import { CompletedEventProvider } from './src/context/CompletedEventContext';
 import { PostProvider } from './src/context/PostContext';
 import {GlobalEventProvider} from './src/context/GlobalEventContext';
 import { NotificationProvider } from './src/context/NotificationContext';
+import { getUserId } from './src/utils/authWrapper';
 
 const Tab = createBottomTabNavigator(); 
 
@@ -32,6 +33,10 @@ function AppContent() {
   // Current setup uses a null placeholder while auth is under development.
   // TODO: Replace null with actual userId to enable reactive token sync.
   useNotifications(null);
+
+  useEffect(() => {
+    console.log('[App] authWrapper userId:', getUserId());
+  }, []);
 
   return (
     <NavigationContainer ref={navigationRef}>
