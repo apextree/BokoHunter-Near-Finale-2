@@ -1,6 +1,6 @@
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
+// Helper function to download an image URL and convert it to Base64 for Gemini
 async function fetchAndEncodeImage(url: string) {
   const response = await fetch(url);
   const arrayBuffer = await response.arrayBuffer();
@@ -16,18 +16,15 @@ async function fetchAndEncodeImage(url: string) {
   };
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   try {
-    // Parse the incoming payload from the Database Trigger
     const { lat, lng } = await req.json();
 
-    // Initialize the Supabase Client with Service Role Key
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
-    
-    // Construct the PostGIS Point
+
     const originCoords = `SRID=4326;POINT(${lng} ${lat})`;
 
     const { data: images, error: rpcError } = await supabaseAdmin.rpc('get_nearby_images', {
@@ -40,7 +37,6 @@ serve(async (req) => {
       throw new Error("Failed to fetch nearby images");
     }
 
-    // Download and encode all 3 images in parallel
     const geminiImageParts = await Promise.all(
       images.map((img: { image_url: string }) => fetchAndEncodeImage(img.image_url))
     );
@@ -69,15 +65,8 @@ serve(async (req) => {
     const resultText = geminiData.candidates[0].content.parts[0].text;
     const eventDetails = JSON.parse(resultText);
 
-    return new Response(JSON.stringify({ success: true, status: 'scaffolded' }), {
-      headers: { 'Content-Type': 'application/json' },
-      status: 200,
-    });
-
-  } catch (error) {
-    console.error('Spontaneous Event Error:', error);
     const { error: insertError } = await supabaseAdmin
-      .from('globalEvents')
+      .from('global_events')
       .insert({
         title: eventDetails.title,
         type: eventDetails.type,
@@ -88,9 +77,17 @@ serve(async (req) => {
 
     if (insertError) throw insertError;
 
+    // Return the final success response
     return new Response(JSON.stringify({ success: true, event: eventDetails }), {
       headers: { 'Content-Type': 'application/json' },
       status: 200,
+    });
+
+  } catch (error) {
+    console.error('Spontaneous Event Error:', error);
+    return new Response(JSON.stringify({ error: error.message }), {
+      headers: { 'Content-Type': 'application/json' },
+      status: 500,
     });
   }
 });
