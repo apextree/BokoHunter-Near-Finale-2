@@ -1,6 +1,6 @@
 // Global Event model
 
-export const createGlobalEvent = (id, createdAt, title, description, radius, isActive, pointsValue, eventCoords, eventType) => {
+export const createGlobalEvent = (id, createdAt, title, description, radius, isActive, pointsValue, eventCoords, eventType, startsAt, endsAt) => {
     return {
         id,
         createdAt,
@@ -11,5 +11,7 @@ export const createGlobalEvent = (id, createdAt, title, description, radius, isA
         pointsValue,
         eventCoords,
         eventType,
+        startsAt,
+        endsAt,
     };
 };

@@ -23,6 +23,8 @@ export const GlobalEventProvider = ({ children }) => {
         points_value: newEvent.pointsValue,
         event_coords: newEvent.eventCoords,
         event_type: newEvent.eventType,
+        starts_at: newEvent.startsAt,
+        ends_at: newEvent.endsAt,
       }
       ])
       .select('*');
@@ -56,6 +58,8 @@ export const GlobalEventProvider = ({ children }) => {
         event.points_value,
         event.event_coords,
         event.event_type,
+        event.starts_at,
+        event.ends_at,
       ));
       setGlobalEvents(globalEvents);
       console.log('Successfully loaded global events from Supabase', globalEvents);
