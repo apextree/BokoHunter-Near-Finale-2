@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated, StyleSheet as RNStyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, Animated, ScrollView } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as MediaLibrary from 'expo-media-library';
 import * as Location from 'expo-location';
@@ -7,8 +7,11 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import ViewShot from 'react-native-view-shot';
+import { applyFilter } from '../../services/filterService';
 import { colors } from '../../theme/colors';
 import styles from './CameraScreen.styles';
+import FILTERS from './filters';
 
 export default function CameraScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -19,8 +22,11 @@ export default function CameraScreen() {
   const [photoLocation, setPhotoLocation] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState(FILTERS[0]);
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const cameraRef = useRef(null);
+  const viewShotRef = useRef(null);
   const cachedLocation = useRef(null);
   const navigation = useNavigation();
 
@@ -153,39 +159,113 @@ export default function CameraScreen() {
   function handleRetake() {
     setCapturedPhoto(null);
     setPhotoLocation(null);
+    setSelectedFilter(FILTERS[0]);
   }
 
-  function handleOkay() {
-    navigation.navigate('CreatePost', { photoUri: capturedPhoto.uri });
+  async function handleOkay() {
+    setApplying(true);
+    try {
+      const filteredUri = await applyFilter(viewShotRef, selectedFilter.id);
+      navigation.navigate('CreatePost', {
+        photoUri: filteredUri || capturedPhoto.uri,
+        filterId: selectedFilter.id,
+      });
+    } catch (err) {
+      console.warn('Filter application failed, using original:', err.message);
+      navigation.navigate('CreatePost', {
+        photoUri: capturedPhoto.uri,
+        filterId: selectedFilter.id,
+      });
+    } finally {
+      setApplying(false);
+    }
   }
 
   if (capturedPhoto) {
     return (
       <View style={styles.container}>
         <StatusBar style="light" />
-        <Image
-          testID="photo-preview"
-          source={{ uri: capturedPhoto.uri }}
-          style={[RNStyleSheet.absoluteFillObject, styles.fullScreenPreview]}
-        />
-        <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
-          <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
-          <Text style={styles.savedToastText}>Saved to gallery</Text>
-        </Animated.View>
-        <View style={styles.actionRibbon}>
-          <TouchableOpacity testID="save-button" style={styles.saveIconButton} onPress={savePhoto} disabled={saving}>
+        <View style={styles.previewContainer}>
+          <ViewShot ref={viewShotRef} style={styles.viewShotWrapper} options={{ format: 'jpg', quality: 1 }}>
+            <Image testID="photo-preview" source={{ uri: capturedPhoto.uri }} style={styles.preview} />
+            {selectedFilter.overlay && (
+              <View
+                testID="filter-overlay"
+                style={[styles.filterOverlay, { backgroundColor: selectedFilter.overlay }]}
+                pointerEvents="none"
+              />
+            )}
+            {selectedFilter.overlays?.map((band, i) => (
+              <View
+                key={i}
+                testID={`filter-band-${i}`}
+                style={{
+                  position: 'absolute',
+                  top: band.top,
+                  height: band.height,
+                  left: band.left ?? 0,
+                  right: -(band.left ?? 0),
+                  backgroundColor: band.color,
+                }}
+                pointerEvents="none"
+              />
+            ))}
+          </ViewShot>
+          <Animated.View style={[styles.savedToast, { opacity: toastOpacity }]} pointerEvents="none">
+            <Ionicons name="checkmark-circle" size={14} color={colors.maroon} />
+            <Text style={styles.savedToastText}>Saved to gallery</Text>
+          </Animated.View>
+        </View>
+        <ScrollView
+          testID="filter-strip"
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterStripScroll}
+          contentContainerStyle={styles.filterStrip}
+        >
+          {FILTERS.map((filter) => (
+            <TouchableOpacity
+              key={filter.id}
+              testID={`filter-${filter.id}`}
+              style={[
+                styles.filterChip,
+                selectedFilter.id === filter.id && styles.filterChipActive,
+              ]}
+              onPress={() => setSelectedFilter(filter)}
+            >
+              <View style={[styles.filterDot, (filter.overlay || filter.preview) && { backgroundColor: filter.overlay || filter.preview }]} />
+              <Text
+                style={[
+                  styles.filterChipText,
+                  selectedFilter.id === filter.id && styles.filterChipTextActive,
+                ]}
+              >
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+        <View style={styles.reviewBar}>
+          <TouchableOpacity testID="retake-button" style={styles.retakeButton} onPress={handleRetake}>
+            <Ionicons name="close" size={18} color={colors.white} />
+            <Text style={styles.reviewButtonText}>Retake</Text>
+          </TouchableOpacity>
+          <TouchableOpacity testID="save-button" style={styles.downloadButton} onPress={savePhoto} disabled={saving}>
             {saving ? (
-              <ActivityIndicator size="small" color={colors.gold} />
+              <ActivityIndicator size="small" color={colors.maroon} />
             ) : (
-              <Ionicons name="download-outline" size={24} color={colors.gold} />
+              <Ionicons name="download-outline" size={20} color={colors.maroon} />
             )}
           </TouchableOpacity>
-          <TouchableOpacity testID="retake-button" style={styles.retakeIconButton} onPress={handleRetake}>
-            <Ionicons name="refresh" size={26} color={colors.gold} />
-          </TouchableOpacity>
-          <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay}>
-            <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
-            <Text style={styles.uploadButtonText}>Upload to Feed</Text>
+          <TouchableOpacity testID="okay-button" style={styles.uploadButton} onPress={handleOkay} disabled={applying}>
+            {applying ? (
+              <ActivityIndicator size="small" color={colors.white} />
+            ) : (
+              <>
+                <Ionicons name="cloud-upload-outline" size={18} color={colors.white} />
+                <Text style={styles.uploadButtonText}>Upload to Feed</Text>
+              </>
+            )}
           </TouchableOpacity>
         </View>
       </View>

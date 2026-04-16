@@ -51,8 +51,24 @@ const styles = StyleSheet.create({
   spacer: {
     width: 48,
   },
+  previewContainer: {
+    flex: 1,
+    width: '100%',
+    backgroundColor: '#000',
+    overflow: 'hidden',
+  },
+  preview: {
+    ...StyleSheet.absoluteFillObject,
+    resizeMode: 'cover',
+  },
   fullScreenPreview: {
     resizeMode: 'cover',
+  },
+  filterOverlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  viewShotWrapper: {
+    ...StyleSheet.absoluteFillObject,
   },
   savedToast: {
     position: 'absolute',
@@ -71,16 +87,80 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
-  actionRibbon: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 74,
+  filterStripScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
+    maxHeight: 52,
+  },
+  filterStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    gap: 10,
+    backgroundColor: '#000',
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    gap: 6,
+  },
+  filterChipActive: {
+    borderColor: colors.gold,
+    backgroundColor: 'rgba(201, 162, 39, 0.15)',
+  },
+  filterDot: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  filterChipText: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  filterChipTextActive: {
+    color: colors.gold,
+    fontWeight: '700',
+  },
+  reviewBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    height: 74,
+    paddingHorizontal: 8,
+    backgroundColor: 'rgba(0,0,0,0.85)',
+  },
+  retakeButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.maroon,
+    paddingVertical: 10,
+    borderRadius: 24,
+    gap: 6,
+  },
+  downloadButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.gold,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  reviewButtonText: {
+    color: colors.white,
+    fontSize: 14,
+    fontWeight: '600',
   },
   saveIconButton: {
     width: 44,

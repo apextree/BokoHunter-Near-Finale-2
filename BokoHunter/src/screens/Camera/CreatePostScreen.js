@@ -17,6 +17,7 @@ import { useNavigation, useRoute, CommonActions } from '@react-navigation/native
 import { colors } from '../../theme/colors';
 import { supabase } from '../../../supabase';
 import { submitPost } from '../../services/photoService';
+import FILTERS from './filters';
 import styles from './CreatePostScreen.styles';
 
 const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event'];
@@ -24,7 +25,8 @@ const TAGS = ['#Athletics', '#Academic', '#LBJStudentCenter', '#Social', '#Event
 export default function CreatePostScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { photoUri } = route.params;
+  const { photoUri, filterId } = route.params;
+  const filterLabel = FILTERS.find(f => f.id === filterId)?.label;
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -104,11 +106,18 @@ export default function CreatePostScreen() {
             <View style={styles.headerSpacer} />
           </View>
 
-          <Image
-            testID="post-image-preview"
-            source={{ uri: photoUri }}
-            style={styles.imagePreview}
-          />
+          <View style={styles.imagePreviewWrapper}>
+            <Image
+              testID="post-image-preview"
+              source={{ uri: photoUri }}
+              style={styles.imagePreview}
+            />
+            {filterId && filterId !== 'normal' && filterLabel && (
+              <View testID="filter-badge" style={styles.filterBadge}>
+                <Text style={styles.filterBadgeText}>{filterLabel}</Text>
+              </View>
+            )}
+          </View>
 
           <Text style={styles.label}>Title</Text>
           <TextInput
