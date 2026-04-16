@@ -7,10 +7,10 @@ export function useMapEvents() {
 
   useEffect(() => {
     const fetchEvents = async () => {
-      // Fetch events and join the associated location data
+      // Fetch events with the PostGIS geography column instead of joining a separate locations table
       const { data, error } = await supabase
-        .from('events')
-        .select('*, locations(*)');
+        .from('global_events_formatted')
+        .select('*');
 
       if (error) {
         console.error('Error fetching Supabase events:', error);
@@ -19,6 +19,8 @@ export function useMapEvents() {
 
       // Map the relational database schema into the flat structure the Map UI expects
       const formattedEvents = (data || []).map((dbEvent) => {
+
+        const coords = dbEvent.coords_json?.coordinates;
 
         const mockAttendeeCount = Math.floor(Math.random() * 75) + 5; 
     
@@ -31,9 +33,9 @@ export function useMapEvents() {
         return {
           id: dbEvent.id,
           title: dbEvent.title,
-          lat: dbEvent.locations?.latitude || 29.8883, 
-          lng: dbEvent.locations?.longitude || -97.9384,
-          type: dbEvent.type || 'social', 
+          lat: coords[1],
+          lng: coords[0],
+          eventType: dbEvent.event_type || 'social',
           startTime: dbEvent.starts_at,
           attendees: demoAttendeesList,
           weight: calculatedWeight, // Add weight for the heatmap
@@ -50,10 +52,9 @@ export function useMapEvents() {
       .channel('public:events')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'events' },
+        { event: 'INSERT', schema: 'public', table: 'global_events' },
         (payload) => {
-          // When a new event is inserted, re-fetch to grab the joined location data
-          // so the pin drops on the map instantly without a reload.
+          // When a new event is inserted, re-fetch so the pin drops on the map instantly.
           console.log('New event detected!', payload);
           fetchEvents(); 
         }

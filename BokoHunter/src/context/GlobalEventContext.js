@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../../supabase';
+import { createGlobalEvent } from '../models/GlobalEvent';
 
 const GlobalEventContext = createContext(null);
 
@@ -17,10 +18,11 @@ export const GlobalEventProvider = ({ children }) => {
         created_at: newEvent.createdAt,
         title: newEvent.title,
         description: newEvent.description,
-        latitude: newEvent.latitude,
-        longitude: newEvent.longitude,
         radius: newEvent.radius,
         is_active: newEvent.isActive,
+        points_value: newEvent.pointsValue,
+        event_coords: newEvent.eventCoords,
+        event_type: newEvent.eventType,
       }
       ])
       .select('*');
@@ -28,7 +30,7 @@ export const GlobalEventProvider = ({ children }) => {
       console.warn('Failed to add global event to Supabase', error);
     }
     else {
-      setGlobalEvents(prev => [...prev, data]);
+      setGlobalEvents(prev => [...prev, ...data]);
       console.log('Successfully added global event to Supabase', data);
     }
   };
@@ -44,18 +46,17 @@ export const GlobalEventProvider = ({ children }) => {
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
-      const globalEvents = data.map(event => ({
-        id: event.id,
-        createdAt: event.created_at,
-        title: event.title,
-        description: event.description,
-        points: event.points,
-        startTime: event.start_time,
-        latitude: event.latitude,
-        longitude: event.longitude,
-        radius: event.radius,
-        isActive: event.is_active,
-      }));
+      const globalEvents = data.map(event => createGlobalEvent(
+        event.id,
+        event.created_at,
+        event.title,
+        event.description,
+        event.radius,
+        event.is_active,
+        event.points_value,
+        event.event_coords,
+        event.event_type,
+      ));
       setGlobalEvents(globalEvents);
       console.log('Successfully loaded global events from Supabase', globalEvents);
     }
