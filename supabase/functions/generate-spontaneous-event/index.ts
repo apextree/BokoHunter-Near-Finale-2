@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
 
 
     const { data: newDbEvent, error: insertError } = await supabaseAdmin
-      .from('global_events')
+      .from('global_events_formatted')
       .insert({
         title: eventDetails.title,
         type: eventDetails.type,

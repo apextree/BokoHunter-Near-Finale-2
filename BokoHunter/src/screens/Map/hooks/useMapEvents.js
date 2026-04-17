@@ -33,8 +33,8 @@ export function useMapEvents() {
         return {
           id: dbEvent.id,
           title: dbEvent.title,
-          lat: coords[1],
-          lng: coords[0],
+          lat: coords ? coords[1] : 29.8883,
+          lng: coords ? coords[0] : -97.9384,
           eventType: dbEvent.event_type || 'social',
           startTime: dbEvent.starts_at,
           attendees: attendeesList,
@@ -48,9 +48,9 @@ export function useMapEvents() {
     // Initial data fetch
     fetchEvents();
 
-    // Now listening to the global_events table
+    // listening to the global_events table
     const channel = supabase
-      .channel('public:global_events') // Renamed channel for clarity
+      .channel('public:global_events')
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'global_events' },

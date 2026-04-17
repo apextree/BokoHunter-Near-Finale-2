@@ -66,14 +66,6 @@ export default function MapScreen() {
     },
         ]
 
-  // const heatPoints = useMemo(() => {
-  // return events.map(event => ({
-  //   latitude: event.lat,
-  //   longitude: event.lng,
-  //   weight: event.weight,
-  //   }));
-  // }, [events]);
-
   // Use real event data for the heatmap, and artificially spread popular events
   const heatPoints = useMemo(() => {
     let expandedPoints = [];

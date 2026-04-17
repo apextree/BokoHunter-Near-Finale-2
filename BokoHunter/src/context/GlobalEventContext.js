@@ -20,6 +20,11 @@ export const GlobalEventProvider = ({ children }) => {
   
   //helpers
   const addGlobalEvent = async (newEvent) => {
+
+    const lng = newEvent.eventCoords?.lng || -97.9384;
+    const lat = newEvent.eventCoords?.lat || 29.8883;
+    const postGisCoords = `SRID=4326;POINT(${lng} ${lat})`;
+
     const { data, error } = await supabase
       .from('global_events')
       .insert([{
@@ -30,10 +35,8 @@ export const GlobalEventProvider = ({ children }) => {
         radius: newEvent.radius,
         is_active: newEvent.isActive,
         points_value: newEvent.pointsValue,
-        event_coords: newEvent.eventCoords,
-        event_type: newEvent.eventType,
-        starts_at: newEvent.startsAt,
-        ends_at: newEvent.endsAt,
+        coords: postGisCoords,
+        type: newEvent.eventType,
       }
       ])
       .select('*');
@@ -51,24 +54,32 @@ export const GlobalEventProvider = ({ children }) => {
     setIsLoaded(false);
     try {
       const { data, error } = await supabase
-        .from('global_events')
+        .from('global_events_formatted')
         .select('*')
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
-      const globalEvents = data.map(event => createGlobalEvent(
-        event.id,
-        event.created_at,
-        event.title,
-        event.description,
-        event.radius,
-        isEventActive(event.starts_at, event.ends_at), // Determine active status based on current time and event's start/end times
-        event.points_value,
-        event.event_coords,
-        event.event_type,
-        event.starts_at,
-        event.ends_at,
-      ));
+
+
+      const formattedData = (data || []).map(event => {
+        // Extract lat/lng from the GeoJSON representation
+        const coordsArray = event.coords_json?.coordinates;
+        const parsedCoords = coordsArray 
+          ? { lng: coordsArray[0], lat: coordsArray[1] } 
+          : { lng: -97.9384, lat: 29.8883 };
+
+        return createGlobalEvent(
+          event.id,
+          event.created_at,
+          event.title,
+          event.description,
+          event.radius,
+          event.is_active,
+          event.points_value,
+          parsedCoords, // Pass the clean object to model
+          event.event_type,
+        );
+      });
       setGlobalEvents(globalEvents);
       console.log('Successfully loaded global events from Supabase', globalEvents);
     }
