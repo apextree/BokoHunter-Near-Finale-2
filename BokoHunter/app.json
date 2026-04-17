@@ -4,6 +4,7 @@
     "slug": "bokohunter",
     "scheme": "bokohunter",
     "version": "1.0.0",
+    "scheme": "bokohunter",
     "plugins": [
       "expo-notifications",
       [
