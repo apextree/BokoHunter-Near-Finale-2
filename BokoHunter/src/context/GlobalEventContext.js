@@ -9,7 +9,16 @@ export const GlobalEventProvider = ({ children }) => {
   const [globalEvents, setGlobalEvents] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-    //helpers
+  const isEventActive = (start, end) => {
+    const now = new Date();
+    //return now >= new Date(start) && now <= new Date(end);
+    if (start && end) return now >= new Date(start) && now <= new Date(end);
+    if (start) return now >= new Date(start); // If only start time, active after start
+    if (end) return now <= new Date(end); // If only end time, active before end
+    return true; // If no time constraints, always active
+  };
+  
+  //helpers
   const addGlobalEvent = async (newEvent) => {
     const { data, error } = await supabase
       .from('global_events')
@@ -23,6 +32,8 @@ export const GlobalEventProvider = ({ children }) => {
         points_value: newEvent.pointsValue,
         event_coords: newEvent.eventCoords,
         event_type: newEvent.eventType,
+        starts_at: newEvent.startsAt,
+        ends_at: newEvent.endsAt,
       }
       ])
       .select('*');
@@ -42,7 +53,6 @@ export const GlobalEventProvider = ({ children }) => {
       const { data, error } = await supabase
         .from('global_events')
         .select('*')
-        .eq('is_active', true);
       if (error) {
         console.warn('Failed to load global events from Supabase', error);
       }
@@ -52,10 +62,12 @@ export const GlobalEventProvider = ({ children }) => {
         event.title,
         event.description,
         event.radius,
-        event.is_active,
+        isEventActive(event.starts_at, event.ends_at), // Determine active status based on current time and event's start/end times
         event.points_value,
         event.event_coords,
         event.event_type,
+        event.starts_at,
+        event.ends_at,
       ));
       setGlobalEvents(globalEvents);
       console.log('Successfully loaded global events from Supabase', globalEvents);
