@@ -398,8 +398,13 @@ entrypoint = "./functions/send-push-notification/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/send-push-notification/*.html" ]
 
-[functions.on-event-created]
+[functions.generate-spontaneous-event]
 enabled = true
-verify_jwt = false
-import_map = "./functions/on-event-created/deno.json"
-entrypoint = "./functions/on-event-created/index.ts"
+verify_jwt = true
+import_map = "./functions/generate-spontaneous-event/deno.json"
+# Uncomment to specify a custom file path to the entrypoint.
+# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
+entrypoint = "./functions/generate-spontaneous-event/index.ts"
+# Specifies static files to be bundled with the function. Supports glob patterns.
+# For example, if you want to serve static HTML pages in your function:
+# static_files = [ "./functions/generate-spontaneous-event/*.html" ]
