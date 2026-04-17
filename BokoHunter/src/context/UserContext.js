@@ -1,6 +1,6 @@
 import React, { createContext, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { supabase } from '../../supabase';
 const STORAGE_KEY = '@user_data';
 
 // context for storing user-related global state such as points
@@ -10,6 +10,7 @@ export const UserProvider = ({ children }) => {
   const [currentPoints, setCurrentPoints] = useState(0);
   const [allTimePoints, setAllTimePoints] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [session, setSession] = useState(null);
 
   const addPoints = async (amount) => {
     if (!isLoaded)
@@ -99,6 +100,17 @@ export const UserProvider = ({ children }) => {
     saveUserData();
   }, [currentPoints, allTimePoints, isLoaded]);
 
+  React.useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const { data: {subscription} } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
   return (
     <UserContext.Provider
       value={{
@@ -111,6 +123,8 @@ export const UserProvider = ({ children }) => {
         resetAllPoints,
         loadUserData,
         saveUserData,
+        session,
+        setSession,
       }}
     >
       {children}
