@@ -37,3 +37,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
 
+    if (payload.record.user_id && payload.record.user_id === authorId) {
+      return new Response(JSON.stringify({ skipped: true, reason: "User interacted with their own post." }), {
+        status: 200, headers: { "Content-Type": "application/json" }
+      });
+    }
