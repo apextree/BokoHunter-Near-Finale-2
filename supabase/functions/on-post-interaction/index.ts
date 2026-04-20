@@ -18,3 +18,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return new Response(JSON.stringify({ error: "Invalid payload format. Missing 'table' or 'record.post_id'" }), {
         status: 400, headers: { "Content-Type": "application/json" }
       });
+    }
+    // Select Strategy 
+    let strategy;
+    try {
+      strategy = getStrategy(payload.table);
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "Strategy Error" }), {
+        status: 400, headers: { "Content-Type": "application/json" }
+      });
+    }
