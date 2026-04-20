@@ -16,3 +16,19 @@ export interface InteractionStrategy {
   handles(tableName: string): boolean;
   buildNotification(record: WebhookRecord): { title: string; body: string };
 }
+
+/**
+ * Strategy for the 'likes' table
+ */
+export class LikeStrategy implements InteractionStrategy {
+  handles(tableName: string): boolean {
+    return tableName.toLowerCase() === "likes";
+  }
+
+  buildNotification(record: WebhookRecord): { title: string; body: string } {
+    return {
+      title: "Someone liked your post!",
+      body: "Another student showed some love on your campus discovery.",
+    };
+  }
+}
