@@ -7,3 +7,12 @@ export interface WebhookRecord {
   user_id?: string | null;
   content?: string; // injected when the table is 'comments'
 }
+
+/**
+ * By using this interface, we can add new interaction types (shares, saved)
+ * without modifying the existing switch/if logic in the orchestrator.
+ */
+export interface InteractionStrategy {
+  handles(tableName: string): boolean;
+  buildNotification(record: WebhookRecord): { title: string; body: string };
+}
