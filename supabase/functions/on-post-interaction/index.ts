@@ -50,3 +50,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
 
+    const { title, body } = strategy.buildNotification(payload.record);
+    
+    const dispatchResult = await sendPushNotifications(tokens, title, body, {
+      type: "POST_INTERACTION",
+      postId: payload.record.post_id,
+      interactionTable: payload.table
+    });
+
+    console.log(`[on-post-interaction] Dispatched notification to author ${authorId}.`);
+
+    return new Response(JSON.stringify({ success: true, tickets: dispatchResult.tickets }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
