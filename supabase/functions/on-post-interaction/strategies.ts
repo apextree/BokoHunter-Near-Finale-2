@@ -32,3 +32,21 @@ export class LikeStrategy implements InteractionStrategy {
     };
   }
 }
+
+/**
+ * Strategy for the 'comments' table
+ */
+export class CommentStrategy implements InteractionStrategy {
+  handles(tableName: string): boolean {
+    return tableName.toLowerCase() === "comments";
+  }
+
+  buildNotification(record: WebhookRecord): { title: string; body: string } {
+    const snippet = record.content ? `"${record.content}"` : "Tap to read what they said.";
+    return {
+      title: "New comment on your post!",
+      body: `Someone commented: ${snippet}`,
+    };
+  }
+}
+
