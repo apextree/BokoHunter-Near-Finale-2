@@ -28,3 +28,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
         status: 400, headers: { "Content-Type": "application/json" }
       });
     }
+
+    // Resolve Target
+    const authorId = await getPostAuthorId(payload.record.post_id);
+    if (!authorId) {
+      return new Response(JSON.stringify({ skipped: true, reason: "Post author not found." }), {
+        status: 200, headers: { "Content-Type": "application/json" }
+      });
+    }
+
