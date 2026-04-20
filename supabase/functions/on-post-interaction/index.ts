@@ -13,8 +13,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
     const payload: WebhookPayload = await req.json();
 
-  return new Response(JSON.stringify({ status: "ok" }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
-});
+    // Validate Payload
+    if (!payload.table || !payload.record || !payload.record.post_id) {
+      return new Response(JSON.stringify({ error: "Invalid payload format. Missing 'table' or 'record.post_id'" }), {
+        status: 400, headers: { "Content-Type": "application/json" }
+      });
