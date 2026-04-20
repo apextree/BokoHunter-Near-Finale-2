@@ -1,0 +1,15 @@
+import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+/**
+ * Ensures we have an Admin client to bypass RLS when querying relationships
+ */
+function getSupabaseAdmin(): SupabaseClient {
+  const url = Deno.env.get("SUPABASE_URL") ?? Deno.env.get("SB_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SB_SERVICE_ROLE_KEY");
+
+  if (!url || !key) {
+    throw new Error("Missing Supabase credentials for repository layer.");
+  }
+  return createClient(url, key);
+}
+
