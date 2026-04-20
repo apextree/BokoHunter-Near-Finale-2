@@ -50,3 +50,17 @@ export class CommentStrategy implements InteractionStrategy {
   }
 }
 
+/**
+ * Evaluates the incoming table payload to locate the appropriate processing strategy.
+ */
+export function getStrategy(tableName: string): InteractionStrategy {
+  const strategies = [new LikeStrategy(), new CommentStrategy()];
+  
+  const strategy = strategies.find(s => s.handles(tableName));
+  
+  if (!strategy) {
+    throw new Error(`[StrategyFactory] No interaction strategy defined for table: ${tableName}`);
+  }
+
+  return strategy;
+}
