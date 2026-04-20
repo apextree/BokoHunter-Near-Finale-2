@@ -42,3 +42,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
         status: 200, headers: { "Content-Type": "application/json" }
       });
     }
+
+    const tokens = await getTokensByUserIds([authorId]);
+    if (tokens.length === 0) {
+      return new Response(JSON.stringify({ skipped: true, reason: "Post author has no registered push token." }), {
+        status: 200, headers: { "Content-Type": "application/json" }
+      });
+    }
+
