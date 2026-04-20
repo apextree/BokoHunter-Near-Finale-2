@@ -13,3 +13,17 @@ function getSupabaseAdmin(): SupabaseClient {
   return createClient(url, key);
 }
 
+export async function getPostAuthorId(postId: string): Promise<string | null> {
+  const supabase = getSupabaseAdmin();
+
+  const { data, error } = await supabase
+    .from("posts")
+    .select("photos(user_id)")
+    .eq("id", postId)
+    .single();
+
+  if (error || !data) {
+    return null;
+  const photosData = data.photos as { user_id: string } | null;
+  return photosData?.user_id || null;
+}
