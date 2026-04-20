@@ -13,9 +13,14 @@ function getSupabaseAdmin(): SupabaseClient {
   return createClient(url, key);
 }
 
+/**
+ * SINGLE RESPONSIBILITY: Data access layer for Post records.
+ * Retrieves the user_id (author) of the original post so we know who to notify.
+ */
 export async function getPostAuthorId(postId: string): Promise<string | null> {
   const supabase = getSupabaseAdmin();
 
+  // The posts table maps to photo_id, and photos maps to user_id
   const { data, error } = await supabase
     .from("posts")
     .select("photos(user_id)")
@@ -27,6 +32,7 @@ export async function getPostAuthorId(postId: string): Promise<string | null> {
     return null;
   }
 
+  // Handle Supabase nested response structure cleanly
   const photosData = data.photos as { user_id: string } | null;
   return photosData?.user_id || null;
 }
