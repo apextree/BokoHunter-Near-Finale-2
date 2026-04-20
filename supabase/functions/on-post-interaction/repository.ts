@@ -23,7 +23,10 @@ export async function getPostAuthorId(postId: string): Promise<string | null> {
     .single();
 
   if (error || !data) {
+    console.error(`[repository] Failed to lookup post author for post ${postId}:`, error?.message);
     return null;
+  }
+
   const photosData = data.photos as { user_id: string } | null;
   return photosData?.user_id || null;
 }
