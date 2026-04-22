@@ -30,9 +30,9 @@ Notifications.setNotificationHandler({
 // AppContent is a separate component so that useNotifications (which calls
 // useNotificationFeed internally) runs inside the NotificationProvider tree.
 function AppContent() {
-  // Current setup uses a null placeholder while auth is under development.
-  // TODO: Replace null with actual userId to enable reactive token sync.
-  useNotifications(null);
+  // Fetches current userId to enable reactive token sync on login.
+  const userId = getUserId();
+  useNotifications(userId);
 
   useEffect(() => {
     console.log('[App] authWrapper userId:', getUserId());

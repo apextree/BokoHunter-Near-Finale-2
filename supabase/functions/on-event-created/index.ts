@@ -11,6 +11,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 import { getAllTokens } from "../_shared/tokenRepository.ts";
 import { sendPushNotifications } from "../_shared/pushService.ts";
+import { parseWebhookPayload } from "./payloadParser.ts";
 
 Deno.serve(async (req: Request): Promise<Response> => {
   // ── Only accept POST ──────────────────────────────────────────────
@@ -44,11 +45,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // ── 1. Extract event details ──────────────────────────────────
-    const title = record.title ?? "New Event";
-    const location = record.location ?? "Campus";
+    const { id: eventId, title, description } = result.event;
 
     console.log(
-      `[on-event-created] New event — title: "${title}", location: "${location}"`
+      `[on-event-created] New event — title: "${title}", type: "${result.event.eventType}"`
     );
 
     // ── 2. Fetch all push tokens ──────────────────────────────────
@@ -60,7 +60,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         JSON.stringify({
           success: true,
           message: "Webhook received. No users with push tokens found.",
-          event: { title, location },
+          event: { title, description },
           ticketCount: 0,
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
@@ -68,24 +68,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // ── 3. Dispatch push notifications ────────────────────────────
-    const result = await sendPushNotifications(
+    const dispatchResult = await sendPushNotifications(
       tokens,
       `🎯 New Event: ${title}`,
-      `Happening at ${location}. Tap to see it on the map!`,
-      { screen: "Map", eventId: record.id }
+      description
+        ? `${description}. Tap to see it on the map!`
+        : `Tap to see it on the map!`,
+      { type: "GO_TO_MAP", eventId }
     );
 
     console.log(
-      `[on-event-created] Dispatched ${result.ticketCount} notification(s).`
+      `[on-event-created] Dispatched ${dispatchResult.ticketCount} notification(s).`
     );
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: `Dispatched ${result.ticketCount} notification(s).`,
-        event: { title, location },
-        ticketCount: result.ticketCount,
-        tickets: result.tickets,
+        message: `Dispatched ${dispatchResult.ticketCount} notification(s).`,
+        event: { title, description },
+        ticketCount: dispatchResult.ticketCount,
+        tickets: dispatchResult.tickets,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
