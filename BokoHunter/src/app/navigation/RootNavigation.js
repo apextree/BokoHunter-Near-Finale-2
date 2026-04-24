@@ -11,6 +11,9 @@ import CreatePostScreen from '../../screens/Camera/CreatePostScreen';
 import NotificationsScreen from '../../screens/Notifications/NotificationsScreen';
 import ProfileScreen from '../../screens/Profile/ProfileScreen';
 import { colors } from '../../theme/colors';
+import React, { useContext } from 'react';
+import UserContext from '../../context/UserContext';
+import SignUpScreen from '../../screens/Profile/SignUpScreen';
 
 const Tab = createBottomTabNavigator();
 const CameraStack = createNativeStackNavigator();
@@ -25,6 +28,11 @@ function CameraStackNavigator() {
 }
 
 export default function RootNavigator() {
+  const { session } = useContext(UserContext);
+
+  if (!session) {
+    return <SignUpScreen />;
+  }
   return (
     <Tab.Navigator
       initialRouteName="Map"
