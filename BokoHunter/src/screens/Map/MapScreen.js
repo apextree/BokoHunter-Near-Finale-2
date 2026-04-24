@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
 import MapView, { Heatmap, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -65,6 +65,31 @@ export default function MapScreen() {
         ]
     },
         ]
+
+  const handleSearchResultPress = (searchItem) => {
+    if (searchItem.search_type === 'event') {
+      // Find the fully populated event object from our local map state
+      const targetEvent = events.find(e => e.id === searchItem.id);
+      
+      if (targetEvent && mapRef.current) {
+        // Automatically select the pin to open the SelectedEventCard
+        setSelectedEventId(targetEvent.id);
+        
+        // Pan the camera smoothly to the event
+        mapRef.current.animateCamera({
+          center: {
+            latitude: targetEvent.lat - 0.0015, // Account for bottom UI card offset
+            longitude: targetEvent.lng,
+          },
+          zoom: 18, 
+        }, { duration: 800 });
+      }
+    } else if (searchItem.search_type === 'person') {
+      // If it's a person, navigate to their profile!
+      // (Make sure 'UserProfile' matches the name of the route in your navigation stack)
+      navigation.navigate('UserProfile', { userId: searchItem.id });
+    }
+  };
 
   // Use real event data for the heatmap, and artificially spread popular events
   const heatPoints = useMemo(() => {
@@ -182,6 +207,29 @@ export default function MapScreen() {
     }, { duration: 500 });
   }
 };
+
+const route = useRoute();
+
+useEffect(() => {
+    if (route.params?.searchEventId && events.length > 0) {
+      const targetEvent = events.find(e => e.id === route.params.searchEventId);
+      
+      if (targetEvent && mapRef.current) {
+        setSelectedEventId(targetEvent.id);
+        
+        mapRef.current.animateCamera({
+          center: {
+            latitude: targetEvent.lat - 0.0015,
+            longitude: targetEvent.lng,
+          },
+          zoom: 18, 
+        }, { duration: 800 });
+      }
+
+      // Clear the param so it doesn't re-trigger if the map re-renders!
+      navigation.setParams({ searchEventId: undefined });
+    }
+  }, [route.params?.searchEventId, events]);
 
   return (
     <SafeAreaView style={styles.screenContainer}>

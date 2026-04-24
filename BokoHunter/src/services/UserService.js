@@ -10,12 +10,13 @@ export const savePushToken = async (userId, token) => {
   try {
     const { data, error } = await supabase
       .from('profiles') 
-      .upsert({ 
+      .update({ 
         id: userId, 
         expo_push_token: token 
       }, { 
         onConflict: 'id' 
-      });
+      })
+      .eq('id', userId);
 
     if (error) throw error;
 
