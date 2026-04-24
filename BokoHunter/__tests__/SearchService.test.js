@@ -1,8 +1,8 @@
-import { fetchSearchResults } from '../SearchService';
-import { supabase } from '../../../supabase';
+import { fetchSearchResults } from '../src/services/SearchService';
+import { supabase } from '../supabase';
 
 // Utilize the global Supabase mock
-jest.mock('../../../supabase', () => ({
+jest.mock('../supabase', () => ({
   supabase: {
     rpc: jest.fn()
   }
