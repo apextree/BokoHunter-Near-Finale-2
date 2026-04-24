@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect, useContext } from 'react';
+import UniversalSearchBar from '../../components/UniversalSearchBar';
 import MapView, { Heatmap, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -65,6 +66,31 @@ export default function MapScreen() {
         ]
     },
         ]
+
+  const handleSearchResultPress = (searchItem) => {
+    if (searchItem.search_type === 'event') {
+      // Find the fully populated event object from our local map state
+      const targetEvent = events.find(e => e.id === searchItem.id);
+      
+      if (targetEvent && mapRef.current) {
+        // Automatically select the pin to open the SelectedEventCard
+        setSelectedEventId(targetEvent.id);
+        
+        // Pan the camera smoothly to the event
+        mapRef.current.animateCamera({
+          center: {
+            latitude: targetEvent.lat - 0.0015, // Account for bottom UI card offset
+            longitude: targetEvent.lng,
+          },
+          zoom: 18, 
+        }, { duration: 800 });
+      }
+    } else if (searchItem.search_type === 'person') {
+      // If it's a person, navigate to their profile!
+      // (Make sure 'UserProfile' matches the name of the route in your navigation stack)
+      navigation.navigate('UserProfile', { userId: searchItem.id });
+    }
+  };
 
   // Use real event data for the heatmap, and artificially spread popular events
   const heatPoints = useMemo(() => {
@@ -187,6 +213,8 @@ export default function MapScreen() {
     <SafeAreaView style={styles.screenContainer}>
       <StatusBar style="light" />
       <SnapchatTopBar />
+
+      <UniversalSearchBar onResultPress={handleSearchResultPress} />
 
       <View style={styles.mapPanel}>
 
