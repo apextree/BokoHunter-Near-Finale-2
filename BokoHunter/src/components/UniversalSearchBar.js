@@ -5,6 +5,7 @@ import { supabase } from '../../supabase';
 import { useDebounce } from '../hooks/debounceHook';
 import { colors } from '../theme/colors'; 
 import { Ionicons } from '@expo/vector-icons';
+import { fetchSearchResults } from '../services/SearchService';
 
 // Passing in onResultPress as a prop
 export default function UniversalSearchBar({ onResultPress }) {
@@ -21,9 +22,7 @@ export default function UniversalSearchBar({ onResultPress }) {
       }
       setIsSearching(true);
       console.log(`Searching database for: ${debouncedSearchTerm}`);
-      const { data, error } = await supabase.rpc('search_boko_hunter', {
-        search_term: debouncedSearchTerm
-      });
+      const { data, error } = await fetchSearchResults(debouncedSearchTerm);
 
       if (error) {
         console.error('Supabase Search Error:', error); 
