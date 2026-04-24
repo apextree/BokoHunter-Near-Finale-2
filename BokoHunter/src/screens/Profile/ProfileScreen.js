@@ -5,13 +5,15 @@ import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
 import SignUpScreen from './SignUpScreen';
+import { supabase } from '../../../supabase';
+
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  const { session, currentPoints, allTimePoints, isLoaded } = useContext(UserContext);
+  const { session, currentPoints, allTimePoints, sessionLoading } = useContext(UserContext);
 
-if (!isLoaded) {
+if (sessionLoading) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
       <ActivityIndicator size="large" color={colors.maroon} />
@@ -22,6 +24,10 @@ if (!isLoaded) {
   if (!session) {
     return <SignUpScreen />;
   }
+
+  const handleLogout = async () => {
+      await supabase.auth.signOut();
+  };
 
     return (
     <SafeAreaView style={styles.screenContainer}>
@@ -49,7 +55,9 @@ if (!isLoaded) {
         </View>
 
         {/* Logout button */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity
+          onPress={handleLogout}
+          style={styles.logoutButton}>
           <Ionicons name="log-out-outline" size={20} color={colors.white} />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>

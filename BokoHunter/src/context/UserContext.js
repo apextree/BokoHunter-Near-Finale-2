@@ -11,6 +11,8 @@ export const UserProvider = ({ children }) => {
   const [allTimePoints, setAllTimePoints] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const [session, setSession] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+
 
   const addPoints = async (amount) => {
     if (!isLoaded)
@@ -107,6 +109,7 @@ export const UserProvider = ({ children }) => {
 
     const { data: {subscription} } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
+      setSessionLoading(false);
     });
 
     return () => subscription.unsubscribe();
@@ -125,6 +128,7 @@ export const UserProvider = ({ children }) => {
         saveUserData,
         session,
         setSession,
+        sessionLoading,
       }}
     >
       {children}
