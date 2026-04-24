@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Button, View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Button, View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
@@ -9,7 +9,15 @@ import SignUpScreen from './SignUpScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  const { session, currentPoints, allTimePoints } = useContext(UserContext);
+  const { session, currentPoints, allTimePoints, isLoaded } = useContext(UserContext);
+
+if (!isLoaded) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
+      <ActivityIndicator size="large" color={colors.maroon} />
+    </SafeAreaView>
+  );
+}
 
   if (!session) {
     return <SignUpScreen />;
