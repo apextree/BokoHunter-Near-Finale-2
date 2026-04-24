@@ -1,5 +1,6 @@
 import React, { useContext } from 'react';
-import { Button, View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Button, View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
@@ -8,9 +9,55 @@ import SignUpScreen from './SignUpScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  return <SignUpScreen />;
+  const { session, currentPoints, allTimePoints, isLoaded } = useContext(UserContext);
+
+if (!isLoaded) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
+      <ActivityIndicator size="large" color={colors.maroon} />
+    </SafeAreaView>
+  );
 }
 
+  if (!session) {
+    return <SignUpScreen />;
+  }
+
+    return (
+    <SafeAreaView style={styles.screenContainer}>
+      <ScrollView contentContainerStyle={styles.scrollArea}>
+
+        {/* Header */}
+        <Text style={styles.label}>My Profile</Text>
+
+        {/* Account info card */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Account</Text>
+          <Text style={styles.cardText}>
+            Name: {session.user.user_metadata.full_name}
+          </Text>
+          <Text style={styles.cardText}>
+            Email: {session.user.email}
+          </Text>
+        </View>
+
+        {/* Points card */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Points</Text>
+          <Text style={styles.cardText}>Current Points: {currentPoints}</Text>
+          <Text style={styles.cardText}>All Time Points: {allTimePoints}</Text>
+        </View>
+
+        {/* Logout button */}
+        <TouchableOpacity style={styles.logoutButton}>
+          <Ionicons name="log-out-outline" size={20} color={colors.white} />
+          <Text style={styles.logoutText}>Log Out</Text>
+        </TouchableOpacity>
+
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
 
 const styles = StyleSheet.create({
   screenContainer: { flex: 1, backgroundColor: colors.cloud },
@@ -19,4 +66,15 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: 14, padding: 14, borderWidth: 1, borderColor: '#E7DFCC' },
   cardTitle: { color: colors.maroon, fontWeight: '700', fontSize: 16 },
   cardText: { marginTop: 6, color: colors.slate, lineHeight: 20 },
+    logoutButton: {
+    flexDirection: 'row',
+    backgroundColor: colors.maroon,
+    borderRadius: 14,
+    padding: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  logoutText: { color: colors.white, fontWeight: '700', fontSize: 16 },
 });

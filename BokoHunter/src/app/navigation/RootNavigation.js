@@ -11,7 +11,7 @@ import CreatePostScreen from '../../screens/Camera/CreatePostScreen';
 import NotificationsScreen from '../../screens/Notifications/NotificationsScreen';
 import ProfileScreen from '../../screens/Profile/ProfileScreen';
 import { colors } from '../../theme/colors';
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import UserContext from '../../context/UserContext';
 import SignUpScreen from '../../screens/Profile/SignUpScreen';
 
