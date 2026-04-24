@@ -91,3 +91,22 @@ export default function UniversalSearchBar({ onResultPress }) {
     </View>
   );
 }
+
+
+
+const styles = StyleSheet.create({
+  container: { 
+    position: 'absolute', 
+    top: 100, 
+    left: 16, 
+    right: 16, 
+    zIndex: 999,      
+    elevation: 999, 
+  },
+  searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderRadius: 20, paddingHorizontal: 15, paddingVertical: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, elevation: 5 },
+  input: { flex: 1, marginLeft: 10, fontSize: 16, color: '#333' },
+  dropdown: { marginTop: 8, backgroundColor: colors.white, borderRadius: 16, padding: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, elevation: 6 },
+  resultItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 8, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
+  resultTitle: { fontSize: 16, fontWeight: '600', color: '#333' },
+  resultSubtitle: { fontSize: 12, color: colors.slate, marginTop: 2 }
+});
