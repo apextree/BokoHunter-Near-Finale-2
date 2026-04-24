@@ -94,14 +94,18 @@ export default function UniversalSearchBar({ onResultPress }) {
 
 
 
+
+
 const styles = StyleSheet.create({
-  container: { 
-    position: 'absolute', 
-    top: 100, 
-    left: 16, 
-    right: 16, 
-    zIndex: 999,      
-    elevation: 999, 
+  container: {
+    position: 'absolute',
+    top: 62,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    zIndex: 9999,
+    elevation: 9999,
   },
   searchBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderRadius: 20, paddingHorizontal: 15, paddingVertical: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.15, elevation: 5 },
   input: { flex: 1, marginLeft: 10, fontSize: 16, color: '#333' },
