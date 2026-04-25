@@ -1,44 +1,45 @@
-Unit Test Plan for Sprint 3 (BokoHunter)
+# Unit Test Plan for Sprint 3 (BokoHunter)
 
 ## Zunain Nazir
 
-Features being unit-tested: Search Functionality and Spontaneous Event Generation
+**Features being unit-tested:** Search Functionality and Spontaneous Event Generation
 
-Code to Test: useDebounce hook, Supabase RPC API call, Deno Edge Function, Gemini API Reponse Parser
+**Environments Used:** * Frontend (React Native): `Jest` & `@testing-library/react-native`
+* Backend (Edge Functions): Native `Deno.test` with `--allow-env` and `--allow-net` flags.
 
-1. SearchService.fetchSearchResults(searchTerm)
+### Frontend Tests (Jest)
 
-    Testing Focus: The API call execution and error handling.
-    Fields Used: searchTerm (String).
-    Return Objects: Assert that the method returns a mapped Array of objects containing exactly { id: String, title_or_name: String, search_type: String, extra_info: String }.
-    Scenarios to Test: 
-        Returns a properly structured array when the RPC call succeeds.
-        Returns an empty array [] when search_term is under 2 characters or undefined.
-        Catches and returns a defined error object when the Supabase network request fails.
+**1. SearchService.fetchSearchResults(searchTerm)**
+* **Testing Focus:** The API call execution, database decoupling, and error handling.
+* **Fields Used:** `searchTerm` (String).
+* **Return Objects:** Asserts that the method returns a mapped Array of objects containing exactly `{ id: String, title_or_name: String, search_type: String, extra_info: String }`.
+* **Scenarios Tested:** * Returns a properly structured array when the RPC call succeeds via global Supabase mock.
+    * Returns an empty array `[]` and blocks the network request when `search_term` is under 2 characters.
+    * Catches and returns a defined error object when the Supabase network request fails.
 
-2. useDebounce(value, delay) Hook
+**2. useDebounce(value, delay) Hook**
+* **Testing Focus:** Time-based React state updates using fake timers.
+* **Fields Used:** `value` (String), `delay` (Integer).
+* **Return Objects:** `debouncedValue` (String).
+* **Scenarios Tested:** Ensures the returned `debouncedValue` does not update until the exact millisecond delay has passed without further input modifications.
 
-    Testing Focus: Time-based state updates.
-    Fields Used: value (String), delay (Integer).
-    Return Objects: debouncedValue (String).
-    Scenarios to Test: Ensure the returned debouncedValue does not update until the exact millisecond delay has passed without further input modifications.
+### Backend Tests (Deno)
 
-3. fetchAndEncodeImage(url)
+**3. fetchAndEncodeImage(url)**
+* **Testing Focus:** Network fetching and Base64 encoding.
+* **Fields Used:** `url` (String).
+* **Return Objects:** Returns an object structured as `{ inlineData: { data: String, mimeType: String } }`.
+* **Scenarios Tested:** Successfully formats a PNG URL to `image/png` and a JPEG URL to `image/jpeg` using intercepted HTTP requests.
 
-    Testing Focus: Network fetching and Base64 encoding.
-    Fields Used: url (String).
-    Return Objects: Must return an object structured as { inlineData: { data: String, mimeType: String } }.
-    Scenarios to Test: Successfully formats a PNG URL to image/png and a JPEG URL to image/jpeg.
-
-4. Deno.serve POST Handler (API Call)
-
-    Testing Focus: HTTP routing, CORS headers, API payload processing, and AI safety guardrails.
-    Fields Used: JSON Request Body { lat: Number, lng: Number }.
-    Return Objects: HTTP Response Object containing JSON.stringify({ success: true, eventDetails: Object }) or JSON.stringify({ error: String }).
-    Scenarios to Test:
-        Returns a 405 Method Not Allowed when receiving a GET request.
-        Returns a 500 status with a safety block error message if geminiData.candidates is empty.
-        Returns a 200 status with the full database row object (newDbEvent) when all API calls succeed.
+**4. handleRequest(req: Request) (Edge Function Handler)**
+* *Note: Logic was extracted from `Deno.serve` into this named, exported function to enable isolated unit testing without spinning up a live server.*
+* **Testing Focus:** HTTP routing, CORS headers, API payload processing, and AI safety guardrails. Requires injected mock environment variables (`SUPABASE_URL`, `GEMINI_API_KEY`).
+* **Fields Used:** Simulated standard HTTP `Request` objects containing JSON bodies `{ lat: Number, lng: Number }`.
+* **Return Objects:** HTTP `Response` Object containing JSON payload (`success` boolean and `eventDetails` object, or `error` string).
+* **Scenarios Tested:**
+    * Returns a `405 Method Not Allowed` when receiving a `GET` request.
+    * Returns a `500` status with a safety block error message if Gemini's `promptFeedback` indicates a safety block.
+    * Returns a `200` status with the successfully inserted database row object (`newDbEvent`) when Supabase RPC, Gemini AI, and Supabase Insert all succeed.
 
 ## Anubhav Dhungana
 
