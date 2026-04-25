@@ -36,4 +36,13 @@ describe('notificationSetup — registerForPushNotificationsAsync', () => {
       data: 'ExponentPushToken[abc123]',
     });
   });
+
+  it('returns the Expo push token on the success path', async () => {
+    const token = await registerForPushNotificationsAsync();
+
+    expect(token).toBe('ExponentPushToken[abc123]');
+    expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledWith({
+      projectId: 'test-project-id',
+    });
+  });
 });
