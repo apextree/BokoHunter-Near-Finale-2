@@ -54,3 +54,12 @@ Code to Test: authWrapper utility, photoService, and SignUpScreen logic.
     Scenarios to Test:
         Returns the correct UUID when a mocked Supabase session is present.
         Returns null when the session is empty or undefined.
+
+2. photoService.submitPost(uri, metadata)
+
+    Testing Focus: Complex metadata mapping and database record synchronization.
+    Fields Used: uri (String), metadata (Object: { title, user_id, latitude, longitude }).
+    Return Objects: { success: boolean, data: { photo: Object, post: Object } }.
+    Scenarios to Test:
+        Verify the return object contains the same latitude and longitude provided in input.
+        Verify the user_id is correctly associated with both records in the return data.
