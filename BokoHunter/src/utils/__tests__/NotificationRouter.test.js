@@ -18,4 +18,23 @@ describe('NotificationRouter — handleNotificationTap', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
+  it('routes \"GO_TO_MAP\" to the Map screen with the eventId param', () => {
+    const response = buildResponse({ type: 'GO_TO_MAP', eventId: 'abc-123' });
+
+    handleNotificationTap(response);
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('Map', { eventId: 'abc-123' });
+  });
+
+  it('routes \"GO_TO_REWARDS\" by forwarding the full data object as params', () => {
+    const data = { type: 'GO_TO_REWARDS', points: 50, source: 'streak' };
+    const response = buildResponse(data);
+
+    handleNotificationTap(response);
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('Rewards', data);
+  });
 });
