@@ -58,4 +58,32 @@ describe('NotificationContext — addNotification', () => {
     expect(result.current.notifications[0].title).toBe('notif-24');
     expect(result.current.notifications[19].title).toBe('notif-5');
   });
+
+  it('persists the updated feed to AsyncStorage under the @notification_feed key', async () => {
+    const { result } = renderHook(() => useNotificationFeed(), { wrapper });
+
+    await waitFor(() => expect(AsyncStorage.getItem).toHaveBeenCalled());
+
+    AsyncStorage.setItem.mockClear();
+
+    act(() => {
+      result.current.addNotification({
+        title: 'Persisted',
+        body: 'should be saved',
+        data: { type: 'GO_TO_FEED' },
+      });
+    });
+
+    await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalled());
+
+    const lastCall =
+      AsyncStorage.setItem.mock.calls[AsyncStorage.setItem.mock.calls.length - 1];
+    const [key, serialized] = lastCall;
+    expect(key).toBe(STORAGE_KEY);
+
+    const parsed = JSON.parse(serialized);
+    expect(parsed).toHaveLength(result.current.notifications.length);
+    expect(parsed[0].title).toBe('Persisted');
+    expect(parsed[0].data).toEqual({ type: 'GO_TO_FEED' });
+  });
 });
