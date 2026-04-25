@@ -1,8 +1,9 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState, useContext } from 'react';
+import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Entypo, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import FeedScreen from '../../screens/Feed/FeedScreen';
 import RewardsScreen from '../../screens/Rewards/RewardsScreen';
 import MapScreen from '../../screens/Map/MapScreen';
@@ -11,9 +12,9 @@ import CreatePostScreen from '../../screens/Camera/CreatePostScreen';
 import NotificationsScreen from '../../screens/Notifications/NotificationsScreen';
 import ProfileScreen from '../../screens/Profile/ProfileScreen';
 import { colors } from '../../theme/colors';
-import { useContext } from 'react';
 import UserContext from '../../context/UserContext';
 import SignUpScreen from '../../screens/Profile/SignUpScreen';
+import LoginScreen from '../../screens/Profile/LoginScreen';
 
 const Tab = createBottomTabNavigator();
 const CameraStack = createNativeStackNavigator();
@@ -28,10 +29,21 @@ function CameraStackNavigator() {
 }
 
 export default function RootNavigator() {
-  const { session } = useContext(UserContext);
+  const { session, isSessionLoaded } = useContext(UserContext);
+  const [authMode, setAuthMode] = useState('signup');
+
+  if (!isSessionLoaded) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={colors.maroon} />
+      </SafeAreaView>
+    );
+  }
 
   if (!session) {
-    return <SignUpScreen />;
+    return authMode === 'login'
+      ? <LoginScreen onSwitchToSignUp={() => setAuthMode('signup')} />
+      : <SignUpScreen onSwitchToLogin={() => setAuthMode('login')} />;
   }
   return (
     <Tab.Navigator
