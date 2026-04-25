@@ -45,4 +45,22 @@ describe('notificationSetup — registerForPushNotificationsAsync', () => {
       projectId: 'test-project-id',
     });
   });
+
+  it('throws \"Notification permission not granted\" when permissions are denied', async () => {
+    checkPermissions.mockResolvedValue(false);
+
+    await expect(registerForPushNotificationsAsync()).rejects.toThrow(
+      'Notification permission not granted'
+    );
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  it('throws \"Project ID missing in app.json\" when the EAS projectId is undefined', async () => {
+    Constants.expoConfig = { extra: { eas: {} } };
+
+    await expect(registerForPushNotificationsAsync()).rejects.toThrow(
+      'Project ID missing in app.json'
+    );
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
 });
