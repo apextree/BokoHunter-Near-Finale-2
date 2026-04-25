@@ -37,4 +37,19 @@ describe('NotificationRouter — handleNotificationTap', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('Rewards', data);
   });
+
+  it('falls back to the Feed screen and warns when the type is unknown', () => {
+    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const response = buildResponse({ type: 'GO_TO_MARS' });
+
+    handleNotificationTap(response);
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('Feed');
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.stringContaining('No strategy for: GO_TO_MARS')
+    );
+
+    warnSpy.mockRestore();
+  });
 });
