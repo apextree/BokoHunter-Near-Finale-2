@@ -6,7 +6,7 @@ import { colors } from '../../theme/colors';
 import { supabase, isValidTxStateEmail } from '../../../supabase';
 import FloatingInput from './FloatingInput';
 
-export default function SignUpScreen() {
+export default function SignUpScreen({ onSwitchToLogin }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,8 +42,9 @@ export default function SignUpScreen() {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(),
+      const trimmedEmail = email.trim().toLowerCase();
+      const { data, error } = await supabase.auth.signUp({
+        email: trimmedEmail,
         password,
         options: {
           data: { full_name: name.trim() },
@@ -52,13 +53,28 @@ export default function SignUpScreen() {
 
       if (error) {
         setServerError(error.message);
-      } else {
-        console.log('Sign-up successful!');
+        return;
       }
-    }  catch (e) {
-  console.log('caught error:', e.message);
-  setServerError('Something went wrong. Please try again.');
-}
+
+      if (data?.user) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .insert({
+            id: data.user.id,
+            username: trimmedEmail.split('@')[0],
+            display_name: name.trim(),
+          });
+
+        if (profileError) {
+          console.warn('Profile insert failed:', profileError.message);
+        }
+      }
+    } catch (e) {
+      console.log('caught error:', e.message);
+      setServerError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
 
@@ -159,6 +175,14 @@ export default function SignUpScreen() {
             <Text style={{ color: colors.maroon, fontWeight: '800' }}>Create Account</Text>
           )}
         </TouchableOpacity>
+
+        {onSwitchToLogin && (
+          <TouchableOpacity onPress={onSwitchToLogin} style={{ marginTop: 16, alignItems: 'center' }}>
+            <Text style={{ color: colors.maroon, fontSize: 14 }}>
+              Already have an account? <Text style={{ fontWeight: '800' }}>Login</Text>
+            </Text>
+          </TouchableOpacity>
+        )}
 
       </ScrollView>
     </SafeAreaView>
