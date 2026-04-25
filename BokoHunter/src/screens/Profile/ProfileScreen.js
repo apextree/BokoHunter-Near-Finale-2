@@ -1,55 +1,72 @@
-import React, { useContext } from 'react';
-import { Button, View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import SnapchatTopBar from '../../components/SnapchatTopBar';
 import { colors } from '../../theme/colors';
 import UserContext from '../../context/UserContext';
-import SignUpScreen from './SignUpScreen';
+import { supabase } from '../../../supabase';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
   const { session, currentPoints, allTimePoints, isLoaded } = useContext(UserContext);
+  const [profile, setProfile] = useState(null);
 
-if (!isLoaded) {
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
-      <ActivityIndicator size="large" color={colors.maroon} />
-    </SafeAreaView>
-  );
-}
+  useEffect(() => {
+    if (!session?.user?.id) return;
 
-  if (!session) {
-    return <SignUpScreen />;
+    (async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username, display_name')
+        .eq('id', session.user.id)
+        .single();
+
+      if (!error && data) setProfile(data);
+    })();
+  }, [session?.user?.id]);
+
+  if (!isLoaded) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={colors.maroon} />
+      </SafeAreaView>
+    );
   }
 
+  if (!session) {
     return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.cloud, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ color: colors.slate }}>Not signed in.</Text>
+      </SafeAreaView>
+    );
+  }
+
+  const displayName = profile?.display_name || session.user.user_metadata?.full_name || '—';
+  const username = profile?.username || session.user.email?.split('@')[0] || '—';
+
+  return (
     <SafeAreaView style={styles.screenContainer}>
       <ScrollView contentContainerStyle={styles.scrollArea}>
 
-        {/* Header */}
         <Text style={styles.label}>My Profile</Text>
 
-        {/* Account info card */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Account</Text>
-          <Text style={styles.cardText}>
-            Name: {session.user.user_metadata.full_name}
-          </Text>
-          <Text style={styles.cardText}>
-            Email: {session.user.email}
-          </Text>
+          <Text style={styles.cardText}>Name: {displayName}</Text>
+          <Text style={styles.cardText}>Username: {username}</Text>
+          <Text style={styles.cardText}>Email: {session.user.email}</Text>
         </View>
 
-        {/* Points card */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Points</Text>
           <Text style={styles.cardText}>Current Points: {currentPoints}</Text>
           <Text style={styles.cardText}>All Time Points: {allTimePoints}</Text>
         </View>
 
-        {/* Logout button */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={() => supabase.auth.signOut()}
+        >
           <Ionicons name="log-out-outline" size={20} color={colors.white} />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>

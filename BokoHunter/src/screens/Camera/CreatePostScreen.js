@@ -17,6 +17,7 @@ import { useNavigation, useRoute, CommonActions } from '@react-navigation/native
 import { colors } from '../../theme/colors';
 import { supabase } from '../../../supabase';
 import { submitPost } from '../../services/photoService';
+import { getCurrentLocation } from '../../services/locationService';
 import FILTERS from './filters';
 import styles from './CreatePostScreen.styles';
 
@@ -44,23 +45,21 @@ export default function CreatePostScreen() {
   async function handleShare() {
     setIsSubmitting(true);
     try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user) {
+        Alert.alert('Authentication Error', 'You must be signed in to post.');
+        return;
+      }
 
-      //// ============================================================
-      //// THIS IS A TEMPORARY SOLUTION TO GET THE POST TO WORK
-      //// ============================================================
-      //// Anubhav: The Auth Needs to be implemented later - Apr 1, 2026
-
-      // const { data: { user }, error: authError } = await supabase.auth.getUser();
-      // if (authError || !user) {
-      //   Alert.alert('Authentication Error', 'You must be signed in to post.');
-      //   return;
-      // }
+      const location = await getCurrentLocation();
 
       const result = await submitPost(photoUri, {
-        // user_id: user.id,
+        user_id: user.id,
         title: title.trim(),
         description: description.trim(),
         tags: selectedTags,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
       });
 
       if (!result.success) {
