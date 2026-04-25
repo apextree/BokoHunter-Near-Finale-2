@@ -1,12 +1,20 @@
 import { supabase } from '../../supabase.js';
 
+async function getAuthUserId() {
+  const { data: { user } } = await supabase.auth.getUser();
+  return user?.id ?? null;
+}
+
 export async function toggleLike(postId, currentlyLiked) {
+  const userId = await getAuthUserId();
+  if (!userId) return { success: false, error: 'Not authenticated' };
+
   if (currentlyLiked) {
     const { data: target, error: findError } = await supabase
       .from('likes')
       .select('id')
       .eq('post_id', postId)
-      .is('user_id', null)
+      .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -25,7 +33,7 @@ export async function toggleLike(postId, currentlyLiked) {
 
   const { error: insertError } = await supabase
     .from('likes')
-    .insert([{ post_id: postId, user_id: null }]);
+    .insert([{ post_id: postId, user_id: userId }]);
 
   if (insertError) return { success: false, error: insertError.message };
   return { success: true, liked: true };
@@ -42,9 +50,12 @@ export async function fetchLikeCount(postId) {
 }
 
 export async function addComment(postId, content) {
+  const userId = await getAuthUserId();
+  if (!userId) return { success: false, error: 'Not authenticated' };
+
   const { data, error } = await supabase
     .from('comments')
-    .insert([{ post_id: postId, user_id: null, content }])
+    .insert([{ post_id: postId, user_id: userId, content }])
     .select()
     .single();
 
