@@ -16,6 +16,7 @@ import UserContext from '../../context/UserContext';
 import SignUpScreen from '../../screens/Profile/SignUpScreen';
 import LoginScreen from '../../screens/Profile/LoginScreen';
 
+const AUTH_MODE = { SIGN_UP: 'signup', LOGIN: 'login' };
 const Tab = createBottomTabNavigator();
 const CameraStack = createNativeStackNavigator();
 
@@ -30,7 +31,7 @@ function CameraStackNavigator() {
 
 export default function RootNavigator() {
   const { session, isSessionLoaded } = useContext(UserContext);
-  const [authMode, setAuthMode] = useState('signup');
+  const [authMode, setAuthMode] = useState(AUTH_MODE.SIGN_UP);
 
   if (!isSessionLoaded) {
     return (
@@ -41,9 +42,9 @@ export default function RootNavigator() {
   }
 
   if (!session) {
-    return authMode === 'login'
-      ? <LoginScreen onSwitchToSignUp={() => setAuthMode('signup')} />
-      : <SignUpScreen onSwitchToLogin={() => setAuthMode('login')} />;
+    return authMode === AUTH_MODE.LOGIN
+      ? <LoginScreen onSwitchToSignUp={() => setAuthMode(AUTH_MODE.SIGN_UP)} />
+      : <SignUpScreen onSwitchToLogin={() => setAuthMode(AUTH_MODE.LOGIN)} />;
   }
   return (
     <Tab.Navigator
