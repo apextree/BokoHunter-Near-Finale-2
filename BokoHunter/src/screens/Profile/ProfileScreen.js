@@ -21,7 +21,11 @@ export default function ProfileScreen() {
         .eq('id', session.user.id)
         .single();
 
-      if (!error && data) setProfile(data);
+      if (error) {
+        console.warn('Profile fetch failed:', error.message);
+      } else if (data) {
+        setProfile(data);
+      }
     })();
   }, [session?.user?.id]);
 
