@@ -63,3 +63,12 @@ Code to Test: authWrapper utility, photoService, and SignUpScreen logic.
     Scenarios to Test:
         Verify the return object contains the same latitude and longitude provided in input.
         Verify the user_id is correctly associated with both records in the return data.
+
+3. SignUpScreen.handleSignUp() Logic
+
+    Testing Focus: Profile synchronization between Auth and Public tables.
+    Fields Used: email (String), password (String), name (String).
+    Return Objects: Success/Error state updates.
+    Scenarios to Test:
+        Verify that a successful auth.signUp triggers a subsequent profiles table insertion.
+        Ensure serverError state is populated if TxState email validation fails.
