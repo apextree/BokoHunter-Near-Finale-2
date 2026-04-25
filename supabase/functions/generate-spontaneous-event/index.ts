@@ -1,12 +1,11 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*', // Allows requests from any app/website
+  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Helper function to download an image URL and convert it to Base64 for Gemini
-async function fetchAndEncodeImage(url: string) {
+export async function fetchAndEncodeImage(url: string) {
   const response = await fetch(url);
   const arrayBuffer = await response.arrayBuffer();
   const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
@@ -21,8 +20,7 @@ async function fetchAndEncodeImage(url: string) {
   };
 }
 
-Deno.serve(async (req) => {
-
+export async function handleRequest(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -39,7 +37,14 @@ Deno.serve(async (req) => {
 
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+          detectSessionInUrl: false
+        }
+      }
     );
 
     const originCoords = `SRID=4326;POINT(${lng} ${lat})`;
@@ -77,17 +82,18 @@ Deno.serve(async (req) => {
         }
       })
     });
-    
+
     const geminiData = await geminiResponse.json();
 
+    // Check if Gemini returned a valid response or if it was blocked
     if (!geminiData.candidates || geminiData.candidates.length === 0) {
       console.error("Gemini API Error or Safety Block:", JSON.stringify(geminiData));
       throw new Error("AI analysis failed. The images may have triggered a safety filter or the API is unavailable.");
     }
 
- 
     const resultText = geminiData.candidates[0].content.parts[0].text;
-
+    
+    // Guardrail: Ensure the text parses correctly into JSON
     let eventDetails;
     try {
       eventDetails = JSON.parse(resultText);
@@ -96,9 +102,8 @@ Deno.serve(async (req) => {
       throw new Error("AI returned malformed data.");
     }
 
-
     const { data: newDbEvent, error: insertError } = await supabaseAdmin
-      .from('global_events_formatted')
+      .from('global_events')
       .insert({
         title: eventDetails.title,
         type: eventDetails.type,
@@ -111,7 +116,6 @@ Deno.serve(async (req) => {
 
     if (insertError) throw insertError;
 
-    // Return the final success response
     return new Response(JSON.stringify({ success: true, eventDetails: newDbEvent }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
@@ -119,9 +123,16 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error('Spontaneous Event Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    
+    // Safely type-check the error to satisfy strict TypeScript rules
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
+    
+    return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     });
   }
-});
+}
+
+// Pass the extracted function directly to Deno.serve
+Deno.serve(handleRequest);
