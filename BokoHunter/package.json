@@ -23,7 +23,7 @@
       "default",
       ["jest-html-reporter", {
         "pageTitle": "BokoHunter Unit Test Report",
-        "outputPath": "./test-reports/test-report.html"
+        "outputPath": "./docs/testing/test-report.html"
       }]
     ]
   },
