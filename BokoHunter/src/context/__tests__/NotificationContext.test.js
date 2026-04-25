@@ -38,4 +38,24 @@ describe('NotificationContext — addNotification', () => {
     expect(result.current.notifications[0].title).toBe('B');
     expect(result.current.notifications[1].title).toBe('A');
   });
+
+  it('caps the feed at 20 items and discards the oldest entries first', async () => {
+    const { result } = renderHook(() => useNotificationFeed(), { wrapper });
+
+    await waitFor(() => expect(AsyncStorage.getItem).toHaveBeenCalled());
+
+    act(() => {
+      for (let i = 0; i < 25; i++) {
+        result.current.addNotification({
+          title: `notif-${i}`,
+          body: `body-${i}`,
+          data: { i },
+        });
+      }
+    });
+
+    expect(result.current.notifications).toHaveLength(20);
+    expect(result.current.notifications[0].title).toBe('notif-24');
+    expect(result.current.notifications[19].title).toBe('notif-5');
+  });
 });
