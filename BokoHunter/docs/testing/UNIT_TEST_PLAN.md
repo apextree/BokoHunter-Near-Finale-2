@@ -39,3 +39,18 @@ Code to Test: useDebounce hook, Supabase RPC API call, Deno Edge Function, Gemin
         Returns a 405 Method Not Allowed when receiving a GET request.
         Returns a 500 status with a safety block error message if geminiData.candidates is empty.
         Returns a 200 status with the full database row object (newDbEvent) when all API calls succeed.
+
+## Anubhav Dhungana
+
+Features being unit-tested: Authentication Identity, Post Data Integrity, and Coordinate Persistence.
+
+Code to Test: authWrapper utility, photoService, and SignUpScreen logic.
+
+1. authWrapper.getUserId()
+
+    Testing Focus: Session object parsing and identity retrieval.
+    Fields Used: session.user.id (String).
+    Return Objects: Returns a UUID String if a valid session exists, or null if unauthenticated.
+    Scenarios to Test:
+        Returns the correct UUID when a mocked Supabase session is present.
+        Returns null when the session is empty or undefined.
