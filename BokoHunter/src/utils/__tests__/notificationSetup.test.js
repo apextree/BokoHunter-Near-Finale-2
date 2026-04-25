@@ -24,3 +24,16 @@ jest.mock('expo-constants', () => ({
 jest.mock('../../services/NotificationService', () => ({
   checkPermissions: jest.fn(),
 }));
+
+describe('notificationSetup — registerForPushNotificationsAsync', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    Device.isDevice = true;
+    Constants.expoConfig = { extra: { eas: { projectId: 'test-project-id' } } };
+    checkPermissions.mockResolvedValue(true);
+    Notifications.getExpoPushTokenAsync.mockResolvedValue({
+      data: 'ExponentPushToken[abc123]',
+    });
+  });
+});
